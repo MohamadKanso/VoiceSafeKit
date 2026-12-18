@@ -161,6 +161,12 @@ are mostly `DATE_TIME` and `PERSON` hits on ordinary requests. Reproduce everyth
 `python benchmarks/asr.py score --presidio --data benchmarks/data/spokenpii-asr-heldout.jsonl`.
 Better still, add transcripts from your own STT engine.
 
+**Real voices (in progress).** Every set above was read by a computer voice. SpokenPII-Human
+is 44 lines of fake personal data in more natural phrasing, recorded by real people in one
+take on a phone: [the script](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/human/SCRIPT.md).
+Recordings in any accent are very welcome. Open an issue and we'll arrange how to send it;
+only the transcript is published, never the audio.
+
 ## What it catches
 
 | Category | Detectors |

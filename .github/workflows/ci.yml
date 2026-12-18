@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Every Monday, against the newest Pipecat, LiveKit, LiteLLM and Open WebUI
+  # releases, so an upstream change that breaks an integration shows up here
+  # (and in the maintainer's inbox) before a user hits it.
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 jobs:
   test:

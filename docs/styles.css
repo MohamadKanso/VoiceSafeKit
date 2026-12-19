@@ -996,3 +996,61 @@ h2:hover .heading-link, .heading-link:focus-visible { opacity: 1; }
   .home-map .map-card { padding: 16px; }
   .map-card strong { margin: 8px 0 0; font-size: 16px; }
 }
+
+/* progress page: phase map (3 x 3) */
+
+.home-map.phase-map { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 24px; }
+.home-map.phase-map .map-card:nth-child(n) { border-left: 1px solid var(--line-soft); border-top: 1px solid var(--line-soft); grid-column: auto; }
+.home-map.phase-map .map-card:nth-child(3n+1) { border-left: 0; }
+.home-map.phase-map .map-card:nth-child(-n+3) { border-top: 0; }
+.progress .progress-section[id] { scroll-margin-top: 72px; }
+
+@media (max-width: 760px) {
+  .home-map.phase-map { grid-template-columns: 1fr; }
+  .home-map.phase-map .map-card:nth-child(n) { border-left: 0; border-top: 1px solid var(--line-soft); padding: 14px 18px; display: grid; grid-template-columns: 30px 1fr; column-gap: 8px; align-items: baseline; }
+  .home-map.phase-map .map-card:first-child { border-top: 0; }
+  .phase-map .map-card strong { margin: 0; font-size: 16px; }
+  .phase-map .map-card p { display: block; grid-column: 2; margin-top: 4px; font-size: 12px; }
+}
+
+/* progress page on phones */
+@media (max-width: 620px) {
+  .progress-hero { padding: 48px 0 32px; }
+  .progress-hero p:not(.eyebrow) { margin-top: 14px; font-size: 16px; }
+  .progress-summary-grid { gap: 10px; margin: 20px 0 40px; }
+  .progress-summary-grid article { padding: 18px; }
+  .progress-summary-grid strong { margin: 6px 0; font-size: 20px; }
+  .progress-summary-grid p { margin: 0; }
+  .progress-summary-grid + .progress-note { margin-top: -24px; }
+  .progress-section { padding: 24px 0 40px; }
+  .progress-timeline { gap: 10px; }
+  .progress-item { gap: 12px; padding: 18px; }
+  .progress-marker { justify-self: start; min-width: 36px; height: 26px; padding: 0 6px; }
+  .status-chip { margin-bottom: 8px; }
+  .progress-item h3 { margin-bottom: 8px; font-size: 19px; line-height: 1.3; }
+  .progress-item p { margin: 0; }
+  .section-next { margin-top: 28px; }
+}
+
+/* live checker and footer on phones */
+@media (max-width: 620px) {
+  .score-row { grid-template-columns: 1fr 1fr; }
+  .score-cell { padding: 14px; }
+  .score-cell strong { font-size: 22px; }
+  .finding-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .finding-stat { padding: 10px; }
+  .finding-stat strong { font-size: 18px; }
+  .findings { max-height: none; overflow: visible; padding-right: 0; }
+  #findingStats { margin-bottom: 10px; }
+  .steps { gap: 12px; }
+  .steps article { padding: 22px; }
+  .bench-grid h3 { margin: 18px 0 8px; font-size: 38px; }
+  .code-grid article { padding: 14px; }
+  .code-panel.small { margin-top: 12px; padding: 12px; font-size: 11px; }
+  .code-panel { padding: 16px; font-size: 12px; }
+  .learn-card { padding: 22px; }
+  .learn-card h3 { margin: 18px 0 12px; }
+  .section-lede { font-size: 15px; }
+  footer { gap: 12px 20px; }
+  footer span { flex-basis: 100%; text-align: center; }
+}

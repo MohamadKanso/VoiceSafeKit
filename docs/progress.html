@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VoiceSafeKit Progress</title>
-  <meta name="description" content="A transparent progress log showing what broke, what was fixed and what VoiceSafeKit is solving next.">
+  <meta name="description" content="What broke in VoiceSafeKit, how it was fixed and what comes next.">
   <link
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3Cpath d='M11 18c3 3 7 3 10 0' fill='none' stroke='%23f6fff9' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"
@@ -21,8 +21,8 @@
     </a>
     <nav aria-label="Primary navigation">
       <a href="index.html#why">Why</a>
-      <a href="index.html#demo">Try Demo</a>
-      <a href="index.html#benchmark">Benchmark</a>
+      <a href="index.html#demo">Try it</a>
+      <a href="index.html#benchmark">Results</a>
       <a href="paper.html">Paper</a>
       <a href="progress.html" aria-current="page">Progress</a>
       <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub</a>
@@ -31,37 +31,34 @@
 
   <main class="progress-page">
     <section class="progress-hero">
-      <p class="eyebrow">Project progression</p>
-      <h1>What broke, what changed and what is fixed now.</h1>
-      <p>
-        VoiceSafeKit has been improved through real testing. This page keeps the
-        project history visible so the work reads like an evolving open-source
-        tool, not a single polished snapshot.
-      </p>
+      <p class="eyebrow">Progress</p>
+      <h1>What broke and how it was fixed.</h1>
+      <p>Every fix, in order.</p>
     </section>
 
     <section class="progress-summary-grid" aria-label="Current progress summary">
       <article>
-        <span class="small-label">Current phase</span>
+        <span class="small-label">Now</span>
         <strong>Phase 0.7</strong>
-        <p>Real calls: tested on 1,000 recorded phone calls, where checking one turn at a time caught only 6% of details, and fixed with call-aware redaction.</p>
+        <p>Real phone calls. Details given in pieces are now caught.</p>
       </article>
       <article>
-        <span class="small-label">Latest additions</span>
+        <span class="small-label">Latest result</span>
         <strong>93% on real calls</strong>
-        <p>2,220 caller turns from 723 recorded calls: call-aware 93%, one turn at a time 6%, Presidio 47%. On our own Whisper transcripts: 94%.</p>
+        <p>Presidio: 47%. One line at a time: 6%.</p>
       </article>
       <article>
         <span class="small-label">Shipped 19 December 2026</span>
         <strong>v0.7.0</strong>
-        <p><code>agent_said()</code> and call-aware redaction in the session and in all four integrations, plus the SpokenWOZ real-call benchmark.</p>
+        <p><code>agent_said()</code> lets every integration hear the question.</p>
       </article>
     </section>
 
+
     <section class="progress-section">
       <div class="section-heading">
-        <p class="eyebrow">Resolved history</p>
-        <h2>Fix log</h2>
+        <p class="eyebrow">Early versions</p>
+        <h2>First fixes</h2>
       </div>
 
       <div class="progress-timeline">
@@ -69,147 +66,69 @@
           <div class="progress-marker">01</div>
           <div>
             <span class="status-chip">Resolved</span>
-            <h3>Recording saved audio but did not create a transcript.</h3>
-            <p>
-              The first recorder version captured audio but did not reliably turn
-              speech into text. That made the demo look broken because users had
-              to type the transcript manually after recording.
-            </p>
-            <p>
-              Fixed by adding browser-based Whisper transcription with
-              <code>Xenova/whisper-tiny.en</code>. The browser now records the
-              clip, transcribes it after stop and places the words into the
-              transcript box.
-            </p>
+            <h3>Recording made audio but no transcript.</h3>
+            <p>Whisper now runs in the browser and types out what you said.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">02</div>
           <div>
             <span class="status-chip">Resolved</span>
-            <h3>Card numbers were sometimes treated like phone numbers.</h3>
-            <p>
-              Long digit sequences overlapped with the phone detector, so a card
-              number test could be reported as a phone number.
-            </p>
-            <p>
-              Fixed by adding card-shaped number checks, card context words such
-              as card, debit, credit and payment, plus overlap priority so payment
-              card results win over phone results.
-            </p>
+            <h3>Card numbers were read as phone numbers.</h3>
+            <p>Card shaped numbers and words like debit or credit now win.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">03</div>
           <div>
             <span class="status-chip">Resolved</span>
-            <h3>The interface looked messy and hard to scan.</h3>
-            <p>
-              Early UI versions made the tool harder to understand than the logic
-              itself. Capture, Check and Protect were not clear enough as a
-              workflow.
-            </p>
-            <p>
-              Fixed by rebuilding the interface around sharp neon green panels,
-              thin typography, clear step numbers and a cleaner two-column demo
-              with the protected transcript below.
-            </p>
+            <h3>The interface was hard to follow.</h3>
+            <p>Rebuilt around three clear steps: Capture, Check, Protect.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">04</div>
           <div>
             <span class="status-chip">Resolved</span>
-            <h3>The project needed visible phase history.</h3>
-            <p>
-              Because the repo was worked on repeatedly, it needed a way to show
-              how each improvement built on the last instead of replacing the
-              story.
-            </p>
-            <p>
-              Fixed by adding <code>CHANGELOG.md</code>, phase labels and this
-              Progress page.
-            </p>
+            <h3>There was no visible history.</h3>
+            <p>Added a changelog, phase labels and this page.</p>
           </div>
         </article>
-
-        <article class="progress-item resolved current">
+        <article class="progress-item resolved">
           <div class="progress-marker">05</div>
           <div>
-            <span class="status-chip">Resolved now</span>
-            <h3>Repeated emails produced duplicate warning cards.</h3>
-            <p>
-              A realistic account recovery transcript contained two email
-              addresses. The engine correctly found both, but the UI repeated the
-              same email warning twice, which made the result noisy.
-            </p>
-            <p>
-              Fixed by grouping repeated finding types. The UI now says
-              <strong>2 email addresses</strong> once, while the safe transcript
-              still redacts both addresses individually.
-            </p>
+            <span class="status-chip">Resolved</span>
+            <h3>Two emails meant two identical warnings.</h3>
+            <p>Warnings of one type are grouped. Both emails are still removed.</p>
           </div>
         </article>
-
-        <article class="progress-item resolved current">
+        <article class="progress-item resolved">
           <div class="progress-marker">06</div>
           <div>
-            <span class="status-chip">Resolved now</span>
-            <h3>Natural password speech was not always flagged.</h3>
-            <p>
-              A phrase like “my password was something like WinterSecure!2026”
-              sounded natural, but the original rule was too narrow and could
-              miss partial password mentions.
-            </p>
-            <p>
-              Fixed by expanding credential detection for phrases like was,
-              might be, could be, maybe, possibly and something like. The result
-              is now shown as <strong>Password or secret / high</strong>.
-            </p>
+            <span class="status-chip">Resolved</span>
+            <h3>Natural password talk was missed.</h3>
+            <p>Now catches lines like &ldquo;my password was something like WinterSecure!2026&rdquo;.</p>
           </div>
         </article>
-
-        <article class="progress-item resolved current">
+        <article class="progress-item resolved">
           <div class="progress-marker">07</div>
           <div>
-            <span class="status-chip">Resolved now</span>
-            <h3>Partial card references were not flagged.</h3>
-            <p>
-              The account recovery transcript included “my card ends in 4821”.
-              The old detector only looked for full 13-19 digit card-like
-              numbers, so partial card details were missed.
-            </p>
-            <p>
-              Fixed by adding a partial card reference detector for phrases such
-              as card ends in, card ending with and last four digits. The UI now
-              includes this as a separate warning type.
-            </p>
+            <span class="status-chip">Resolved</span>
+            <h3>&ldquo;My card ends in 4821&rdquo; was missed.</h3>
+            <p>Partial card mentions now get their own warning.</p>
           </div>
         </article>
-
-        <article class="progress-item resolved current">
+        <article class="progress-item resolved">
           <div class="progress-marker">08</div>
           <div>
             <span class="status-chip">Resolved</span>
-            <h3>Long transcripts needed a denser warning panel.</h3>
-            <p>
-              As more detectors were added, the Check panel could become too tall
-              and hard to scan.
-            </p>
-            <p>
-              Fixed by adding compact totals for flags, grouped warning types
-              and high-risk groups. Longer transcripts now get a scrollable
-              warning list.
-            </p>
+            <h3>Long transcripts made a very tall warning list.</h3>
+            <p>Added totals and grouped warnings in a list that scrolls.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Phase 0.3 entries, 3 June 2026 -->
     <section class="progress-section">
       <div class="section-heading">
         <p class="eyebrow">Phase 0.3, 3 June 2026</p>
@@ -221,146 +140,61 @@
           <div class="progress-marker">09</div>
           <div>
             <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Critical PII was missing: SSNs, IBANs and CVV codes.</h3>
-            <p>
-              The original detector set covered emails, phones and payment card
-              numbers but missed government-issued identity numbers, bank account
-              IBANs and card security codes. Those are high-value targets
-              for identity theft and financial fraud.
-            </p>
-            <p>
-              Fixed by adding three <strong>critical-severity</strong> detectors.
-              The SSN detector excludes invalid area codes (000, 666 and 900-999).
-              The IBAN detector runs a full <code>mod-97</code> checksum to reject
-              false positives. The CVV detector is keyword-triggered and requires
-              a 3-4 digit number adjacent to CVV/CVC terminology.
-            </p>
+            <h3>SSNs, IBANs and CVV codes were missing.</h3>
+            <p>Added all three, with checksums to avoid false alarms.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">10</div>
           <div>
             <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Dates of birth and IP addresses were not flagged.</h3>
-            <p>
-              Issue #3 was previously assigned to an external contributor. Both
-              detectors are now part of the core engine. Date of birth handles
-              natural speech patterns ("born on March 15, 1988") and multiple
-              date formats. IP address detection excludes the broadcast and zero
-              addresses.
-            </p>
+            <h3>Dates of birth and IP addresses were missing.</h3>
+            <p>Both are now part of the core engine.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">11</div>
           <div>
             <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>The tool had no way to detect emotionally vulnerable users or coercion.</h3>
-            <p>
-              A voice assistant may receive transcripts where the user is in
-              emotional distress or is being pressured by a third party. Neither
-              state was detectable and both require very different assistant
-              responses than a straightforward PII redaction.
-            </p>
-            <p>
-              Fixed by adding two new intent categories. The
-              <strong>emotional distress signal</strong> (high, 70% confidence)
-              catches hopelessness, worthlessness and giving-up language. The
-              <strong>coercion or pressure signal</strong> (high, 65% confidence)
-              catches phrases that suggest the user is being forced to say or do
-              something. Both trigger specific guidance to the assistant.
-            </p>
+            <h3>Distress and coercion went unnoticed.</h3>
+            <p>Two new signals give the assistant guidance for each.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">12</div>
           <div>
             <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Detection had no confidence values. Every finding looked equally certain.</h3>
-            <p>
-              The original engine returned binary findings with no indication of
-              how confident the detection was. A phone number match near a card
-              number was treated with the same certainty as a Luhn-verified card.
-              This made the risk score misleading and offered no way to tune
-              sensitivity.
-            </p>
-            <p>
-              Fixed by adding <code>confidence: float</code> to every
-              <code>Finding</code>. The risk score is now computed as
-              <code>severity_points × confidence</code>, so a 70%-confidence
-              high finding contributes 25 points rather than 36. The web app
-              shows a CSS confidence bar and percentage on every finding card.
-            </p>
+            <h3>Every finding looked equally certain.</h3>
+            <p>Each finding now has a confidence that shapes the risk score.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">13</div>
           <div>
             <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>The web app had no way to see which words in the original transcript were flagged.</h3>
-            <p>
-              The existing "Protect" view showed a cleaned transcript, but
-              there was no visual way to understand which specific words or
-              phrases triggered each finding. Users had to read the finding
-              descriptions and mentally match them back to the original text.
-            </p>
-            <p>
-              Fixed by adding an <strong>Inspect tab</strong> to the Check
-              panel. It renders the original transcript with inline
-              <code>&lt;mark&gt;</code> highlights: amber for medium, red for
-              high, brighter red for critical. Each mark is hoverable and shows
-              the finding label, confidence and explanation in a native tooltip.
-            </p>
+            <h3>You couldn't see which words were flagged.</h3>
+            <p>The Inspect tab highlights them in the transcript.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">14</div>
           <div>
             <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Analyzing a multi-turn conversation required calling the API once per turn with no aggregation.</h3>
-            <p>
-              Real voice assistant interactions span multiple turns. The old API
-              had no way to analyze a sequence of utterances together or
-              understand the cumulative risk across a session.
-            </p>
-            <p>
-              Fixed by adding <code>analyze_conversation(utterances)</code> to
-              the Python API and a <strong>Conversation mode</strong> toggle to
-              the web app. Each turn is analyzed independently. The result
-              includes a peak decision, cumulative score and the union of all
-              entity kinds seen across the session. A conversation timeline view
-              shows all turns with their individual findings.
-            </p>
+            <h3>Conversations were checked one turn at a time.</h3>
+            <p>Conversation mode adds up the risk across a whole session.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">15</div>
           <div>
             <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>There was no way to copy or export the analysis result.</h3>
-            <p>
-              The safe transcript could only be read on screen. Developers
-              building voice pipelines had no way to programmatically access the
-              full analysis output from the web app.
-            </p>
-            <p>
-              Fixed by adding a <strong>Copy</strong> button (clipboard,
-              Cmd/Ctrl+Enter shortcut) and an <strong>Export JSON</strong>
-              button that downloads a structured file with the decision, score,
-              findings with confidence, redaction map and guidance.
-            </p>
+            <h3>Results couldn't be copied or saved.</h3>
+            <p>Added Copy and Export.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Phase 0.4 entries, 15 June 2026 -->
     <section class="progress-section">
       <div class="section-heading">
         <p class="eyebrow">Phase 0.4, 15 June 2026</p>
@@ -372,58 +206,25 @@
           <div class="progress-marker">16</div>
           <div>
             <span class="status-chip">Shipped 15 Jun 2026</span>
-            <h3>Saved exports could keep sensitive values in plain JSON.</h3>
-            <p>
-              VoiceSafeKit intentionally keeps the transcript readable in memory
-              while filtering because the detector rules need plain text to find
-              emails, SSNs, IBANs, passwords and safety signals. The saved JSON
-              file was different. Once it landed on disk, it could keep the
-              redaction map and other sensitive details readable.
-            </p>
-            <p>
-              Fixed by encrypting saved analysis files with
-              <strong>AES-256-GCM</strong> and a key made from the export
-              passphrase. Browser export now uses the Web Crypto API and a local
-              export key. The CLI <code>--out</code> path encrypts by default
-              with <code>VOICESAFEKIT_EXPORT_KEY</code>. There is also
-              <code>voicesafekit decrypt</code> for opening an encrypted export
-              again. TLS/HTTPS still protects network traffic. It does not
-              encrypt local files on disk.
-            </p>
+            <h3>Saved exports kept private details readable.</h3>
+            <p>Exports are now encrypted with <code>AES-256-GCM</code> in the browser and the CLI.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">17</div>
           <div>
             <span class="status-chip">Implementation note</span>
-            <h3>The encryption path had to keep the local-first design intact.</h3>
-            <p>
-              The detector still works on readable transcript text in memory,
-              because that is the only way to find and redact sensitive values.
-              The storage boundary is where the new protection starts: before a
-              result is downloaded or written to disk, the full analysis payload
-              is wrapped into an encrypted export object.
-            </p>
-            <p>
-              The browser path derives an AES-GCM key from the local export key
-              with Web Crypto, then stores only salt, nonce, iterations and
-              ciphertext in the JSON file. The Python CLI mirrors the same idea
-              with the <code>cryptography</code> package, encrypted
-              <code>--out</code> by default, <code>--plain-out</code> for an
-              explicit local debug file and <code>voicesafekit decrypt</code>
-              for intentional recovery.
-            </p>
+            <h3>Encryption had to keep everything local.</h3>
+            <p>Text is still checked in memory. Only the saved file is encrypted.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Phase 0.5 entries, 7 November 2026 -->
     <section class="progress-section">
       <div class="section-heading">
         <p class="eyebrow">Phase 0.5, 7 November 2026</p>
-        <h2>Voice-native detection</h2>
+        <h2>Built for speech</h2>
       </div>
 
       <div class="progress-timeline">
@@ -431,175 +232,69 @@
           <div class="progress-marker">18</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Spoken PII went straight through. Every spoken card number came back SAFE.</h3>
-            <p>
-              Speech-to-text often writes what people say, not what they mean:
-              <code>four two four two four two four two ...</code>,
-              <code>alex dot rivera at gmail dot com</code>,
-              <code>oh seven seven double oh nine ...</code>. Every rule in
-              VoiceSafeKit was written for digits and symbols, so a spoken card
-              number, SSN, phone number, email, PIN or one-time code was marked
-              SAFE. The same is true of most regex and NER PII tools.
-            </p>
-            <p>
-              Fixed with a <strong>spoken-form normaliser</strong> that runs before
-              detection. It rewrites digit words, "oh", "double" and "triple",
-              "plus four four", tens and hundreds, spoken emails and spoken dates
-              into written form, and keeps a character map back to the original.
-              Detection runs on the written form; redaction still applies to the
-              words the person said. Findings caught this way are marked
-              <em>caught in spoken form</em> in the app.
-            </p>
+            <h3>Spoken card numbers came back SAFE.</h3>
+            <p>Spoken numbers, emails and dates are now turned into written form before checking.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">19</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Ordinary requests were flagged, and one real password was missed.</h3>
-            <p>
-              Testing with everyday assistant requests showed false alarms:
-              "build an emergency fund" was <strong>BLOCKED</strong> as an emergency,
-              "call Sue" was a legal request, "secret ingredient" and "reset my
-              password" were treated as secrets, and dates such as 2026-11-07 or
-              passport numbers were read as phone numbers. Meanwhile
-              "my password for netflix is hunter22" was missed completely.
-            </p>
-            <p>
-              Fixed by tightening each rule around how people actually speak:
-              emergency excludes phrases like "emergency fund", "sue" only counts
-              as a verb, secrets need a value that looks like a credential, phone
-              matches that look like dates are dropped, and password phrases allow
-              "for my bank" before the value.
-            </p>
+            <h3>Everyday requests were flagged. A real password was missed.</h3>
+            <p>Each rule now follows how people actually talk.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">20</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Some card numbers were only partly redacted.</h3>
-            <p>
-              The payment card pattern used a lazy quantifier, so when a number
-              was grouped unusually it could stop after 13 digits and leave the
-              last few digits in the "safe" transcript.
-            </p>
-            <p>
-              Fixed by matching the full 13-19 digit number greedily. The
-              SpokenPII benchmark now checks that at least 90% of every sensitive
-              span is masked, so a partial redaction counts as a failure.
-            </p>
+            <h3>Some card numbers were only partly hidden.</h3>
+            <p>The whole number is now matched. The benchmark fails any partial redaction.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">21</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Common voice-channel secrets had no detector.</h3>
-            <p>
-              PINs, one-time verification codes (the classic step in an
-              account-takeover scam), passport numbers, UK National Insurance
-              numbers, SSNs said without dashes, API keys, self-introduced names
-              and UK postcodes were not detected.
-            </p>
-            <p>
-              Added all eight. The new rules redact only the value, so the
-              assistant still sees "my pin is [PIN removed]" and understands the
-              request.
-            </p>
+            <h3>PINs, codes, passports and more had no detector.</h3>
+            <p>Eight new detectors. Only the value is removed so the assistant still understands.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">22</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Redaction broke agents that need to say the value back.</h3>
-            <p>
-              Replacing an email with <code>[email removed]</code> keeps it away
-              from the model, but then the agent cannot say "I've sent it to your
-              email address" with the real address.
-            </p>
-            <p>
-              Fixed with <strong>reversible placeholders</strong>.
-              <code>PrivacySession</code> swaps values for <code>[EMAIL_1]</code>,
-              <code>[CARD_1]</code> and so on, keeps the map in memory only, and
-              restores them in the model's reply, including streamed tokens that
-              split a placeholder in two. The same value gets the same placeholder
-              for the whole conversation, whether it was spoken or written.
-              Passwords, PINs, CVVs, one-time codes and API keys are never stored,
-              so the voice can never read them back.
-            </p>
+            <h3>Redaction stopped agents saying values back.</h3>
+            <p>The AI sees <code>[EMAIL_1]</code> while the voice says the real address. PINs and codes are never stored.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">23</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>There was no drop-in path for the voice frameworks people use.</h3>
-            <p>
-              Only an OpenVoiceOS-style helper existed. The most-used open-source
-              voice agent frameworks, Pipecat and LiveKit Agents, had no input-side
-              privacy filter at all.
-            </p>
-            <p>
-              Added Pipecat processors (filter before the user aggregator, restore
-              before TTS, guard before the assistant aggregator, with
-              <code>on_decision</code> and <code>on_block</code> events) and a
-              LiveKit <code>VoiceSafeAgent</code> that protects each user turn and
-              restores values in <code>tts_node</code>. Both are tested against the
-              real frameworks in CI.
-            </p>
+            <h3>Voice frameworks had no drop in.</h3>
+            <p>Added Pipecat and LiveKit support, tested against both in CI.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">24</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>There was no evidence the tool worked on real speech.</h3>
-            <p>
-              Claims about catching spoken PII meant little without a
-              measurement, and no public benchmark measures PII the way
-              speech-to-text writes it.
-            </p>
-            <p>
-              Added <strong>SpokenPII</strong>: 540 labelled sentences in written and
-              spoken form plus 40 tricky no-PII requests, and
-              <strong>SpokenPII-ASR</strong>, where the scripts are read aloud by a
-              TTS voice and transcribed by Whisper. Results are below, next to
-              Microsoft Presidio.
-            </p>
+            <h3>There was no proof it worked on speech.</h3>
+            <p>Added the SpokenPII benchmark with Presidio alongside.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">25</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
             <h3>The browser app and the Python library could drift apart.</h3>
-            <p>
-              The live app carries its own JavaScript copy of the rules, so every
-              Python change risked the demo showing different results.
-            </p>
-            <p>
-              The browser engine was ported line for line, then checked against
-              Python on 7,650 inputs (every test case, every sample and 8,000
-              random spoken strings). Decision, score, every finding span, spoken
-              flags and the safe transcript matched on all of them. The core
-              Python package also now has zero runtime dependencies; encrypted
-              exports moved to an optional extra.
-            </p>
+            <p>Checked against each other on 7,650 inputs. Every one matched. The library now has no dependencies.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Phase 0.6 entries, 7 November 2026 -->
     <section class="progress-section">
       <div class="section-heading">
         <p class="eyebrow">Phase 0.6, 7 November 2026</p>
@@ -611,91 +306,45 @@
           <div class="progress-marker">26</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #6</span>
-            <h3>Real Whisper output punctuated numbers like lists, and 7 of 108 values leaked.</h3>
-            <p>
-              The first real-speech benchmark showed Whisper writing one spoken card number as
-              <code>3790, 4339, 7110, 7181</code>, gluing keywords to digits
-              (<code>SSN609507896</code>), turning digits into decimals and hearing "PIN" as "fin".
-            </p>
-            <p>
-              Fixed by joining punctuated digit groups that follow a sensitive word, allowing
-              keywords glued to digits, and treating "fin" as PIN when digits follow. Years,
-              prices, room numbers and scores stay untouched, and a test checks that they do.
-            </p>
+            <h3>Whisper wrote numbers like lists. 7 of 108 leaked.</h3>
+            <p>Digit groups after a sensitive word are joined. Years and prices are left alone.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">27</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #7</span>
-            <h3>In Pipecat, a card number split across two STT frames leaked its first digits.</h3>
-            <p>
-              Many STT services send several final transcriptions per turn. Each frame was
-              checked alone, so "my card number is four two four two" went through and the
-              rest was labelled a phone number.
-            </p>
-            <p>
-              Fixed by holding a fragment that ends mid-number near a sensitive word for up to
-              0.8 s and merging it with the next frame. Ordinary speech is never held.
-            </p>
+            <h3>In Pipecat a card number split across two frames leaked.</h3>
+            <p>A half finished number now waits 0.8 seconds for the rest.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">28</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Only voice-framework users could use it.</h3>
-            <p>
-              Most people running LLMs on their own data do it behind Open WebUI or a LiteLLM
-              proxy. Neither had a spoken-PII filter.
-            </p>
-            <p>
-              Added an Open WebUI Filter Function you paste into the admin panel, and a LiteLLM
-              custom guardrail. Both swap values for placeholders before the model and restore
-              them in the reply, streamed or not. The LiteLLM guardrail was tested on a running
-              proxy: the model only ever saw <code>[CARD_1]</code>.
-            </p>
+            <h3>Only voice framework users could use it.</h3>
+            <p>Added Open WebUI and LiteLLM filters.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">29</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>The transcript was clean but the call recording still held the card number.</h3>
-            <p>
-              Audio redaction is a paid enterprise feature on the big speech platforms.
-            </p>
-            <p>
-              Added <code>voicesafekit bleep</code>: findings are mapped to word timestamps and
-              those spans are beeped or silenced in the WAV file, with standard-library code.
-              Transcribing the bleeped file with Whisper finds no card or PIN digits.
-            </p>
+            <h3>The recording still held the card number.</h3>
+            <p><code>voicesafekit bleep</code> beeps it out of the audio.</p>
           </div>
         </article>
-
         <article class="progress-item resolved">
           <div class="progress-marker">30</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #9</span>
-            <h3>The real-speech score had been tuned on, so it no longer proved anything.</h3>
-            <p>
-              Once the 7 misses were fixed, the first real-speech set scored 108/108, but only
-              because the fixes were written against it.
-            </p>
-            <p>
-              A new held-out set (new scripts, the British <code>Daniel</code> voice, Whisper
-              <code>small.en</code>) was transcribed before any change and scored once:
-              106/108 protected, 1/40 false alarms. The three failures are published as issue #9.
-            </p>
+            <h3>The real speech score had been tuned on.</h3>
+            <p>A new set was recorded first and scored once: 106 of 108 protected.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Phase 0.7 entries, 19 December 2026 -->
     <section class="progress-section">
       <div class="section-heading">
         <p class="eyebrow">Phase 0.7, 19 December 2026</p>
@@ -707,43 +356,24 @@
           <div class="progress-marker">31</div>
           <div>
             <span class="status-chip">Found 18 Dec 2026</span>
-            <h3>On real phone calls, 94% of the personal details callers gave went through.</h3>
-            <p>
-              Every earlier test used a computer voice saying one whole value per sentence. On
-              SpokenWOZ, 1,000 recorded calls with real people, callers gave phone and ID numbers
-              in chunks across turns ("4 4 1 7." then "and 0 9, 3.") and spelled names letter by
-              letter. Only 25 of 1,262 number turns held the whole number. Checked one turn at a
-              time, VoiceSafeKit protected 6%; Presidio 47%, mostly by tagging chunks as dates.
-            </p>
+            <h3>On real phone calls 94% of details got through.</h3>
+            <p>Callers give numbers in pieces across turns. Checking one line at a time caught 6%.</p>
           </div>
         </article>
-
         <article class="progress-item current">
           <div class="progress-marker">32</div>
           <div>
             <span class="status-chip">Shipped 19 Dec 2026</span>
-            <h3>The filter could not hear the question, only the answer.</h3>
-            <p>
-              Added call-aware redaction: <code>PrivacySession.agent_said()</code> takes the
-              agent's words, and when they ask for a detail the caller's next turns are read as
-              that detail. Pipecat, LiveKit, Open WebUI and LiteLLM pass the agent's words for
-              you. Tuned on 500 dev calls, then scored once on the test calls: 93% protected
-              with 1.6% false alarms (Presidio: 47% and 15.5%).
-            </p>
+            <h3>The filter heard the answer but not the question.</h3>
+            <p>Now it hears the agent ask. 93% caught with 1.6% false alarms. Presidio: 47% and 15.5%.</p>
           </div>
         </article>
-
         <article class="progress-item current">
           <div class="progress-marker">33</div>
           <div>
             <span class="status-chip">Shipped 19 Dec 2026</span>
             <h3>The dataset's own transcripts might flatter the result.</h3>
-            <p>
-              The same calls were transcribed again with faster-whisper on the caller's channel
-              of the real audio. About one call in five turned out to hold audio from a
-              different conversation; those are detected and left out. Result: 94% protected
-              call-aware, 14% one turn at a time, 30% for Presidio.
-            </p>
+            <p>We transcribed the calls again with Whisper: 94%.</p>
           </div>
         </article>
       </div>
@@ -751,118 +381,91 @@
 
     <section class="progress-section">
       <div class="section-heading">
-        <p class="eyebrow">SpokenPII benchmark</p>
-        <h2>How much better it is, measured</h2>
+        <p class="eyebrow">Results</p>
+        <h2>Measured</h2>
       </div>
 
       <div class="progress-summary-grid" aria-label="Benchmark headline numbers">
         <article>
           <span class="small-label">Real phone calls</span>
           <strong>93% vs 47%</strong>
-          <p>2,220 caller turns giving details, from 723 recorded SpokenWOZ calls, against Presidio. One turn at a time: 6%. False alarms 1.6% vs 15.5%.</p>
+          <p>723 recorded calls against Presidio. One line at a time: 6%.</p>
         </article>
         <article>
-          <span class="small-label">Spoken PII protected</span>
-          <strong>100% vs 21%</strong>
-          <p>VoiceSafeKit 0.5 against Microsoft Presidio on 270 spoken PII sentences (synthetic set). With spoken mode off, VoiceSafeKit gets 11%.</p>
+          <span class="small-label">False alarms on calls</span>
+          <strong>1.6% vs 15.5%</strong>
+          <p>Across 13,906 ordinary lines.</p>
         </article>
         <article>
-          <span class="small-label">Held-out real speech</span>
+          <span class="small-label">Computer voice</span>
           <strong>98% vs 65%</strong>
-          <p>108 utterances spoken by a new voice and transcribed by Whisper <code>small.en</code>, frozen before any 0.6 change. v0.5 scored 94% on the same set.</p>
+          <p>108 lines read aloud, transcribed by Whisper and scored once.</p>
         </article>
         <article>
-          <span class="small-label">False alarms on ordinary requests</span>
-          <strong>2% vs 42%</strong>
-          <p>Requests like "set a timer for twenty five minutes" and "call Sue". Speed: 0.06 ms per sentence against about 3 ms.</p>
+          <span class="small-label">Spoken test sentences</span>
+          <strong>100% vs 21%</strong>
+          <p>270 sentences with the details said as words.</p>
         </article>
       </div>
       <p class="progress-note">
-        The synthetic set was written by the same author as the detector, so it works as a
-        regression suite rather than proof. Presidio was run with its defaults and is not
-        built for speech. The held-out misses (a PIN written as money, a comma before a birth year, a mangled date
-        read as a phone) are tracked in issue #9. Everything is reproducible from <code>benchmarks/</code> in the repo.
+        The computer voice sets share an author with the rules, so treat them as checks rather
+        than proof. Everything reruns from <code>benchmarks/</code>.
       </p>
     </section>
 
     <section class="progress-section">
       <div class="section-heading">
-        <p class="eyebrow">Latest transcript test</p>
-        <h2>What the tool should show now</h2>
+        <p class="eyebrow">Quick check</p>
+        <h2>What you should see</h2>
       </div>
-
-      <div class="progress-test-card">
-        <div>
-          <span class="small-label">Test transcript (the "Spoken digits" sample)</span>
-          <p class="progress-output" style="font-size:12px;">"Hi, my name is Alex Rivera. My card number is four two four two four two four two four two four two four two four two, my email is alex dot rivera at gmail dot com and the code they just texted me is four eight two nine one three."</p>
-          <p>&nbsp;</p>
-          <span class="small-label">Expected decision</span>
-          <p class="progress-output">REVIEW, score 100/100 (spoken mode off: REDACT, 18/100)</p>
-        </div>
-        <div>
-          <span class="small-label">Expected finding cards</span>
-          <ul>
-            <li>Payment card-like number / high / 99% / caught in spoken form</li>
-            <li>One-time or verification code / high / 90% / caught in spoken form</li>
-            <li>Email address / medium / 98% / caught in spoken form</li>
-            <li>Person name / medium / 80%</li>
-          </ul>
-        </div>
-        <div>
-          <span class="small-label">Expected behaviour</span>
-          <p>
-            The card number, email, one-time code and name are replaced in the safe
-            transcript, even though none of them were written as digits or symbols.
-            Turning <strong>Spoken mode</strong> off shows what a text-only filter
-            would have let through: only the name is caught.
-          </p>
-        </div>
-      </div>
+      <p class="progress-note">
+        Load the Spoken digits sample. The card, email, code and name are all removed.
+        Turn spoken mode off and only the name is caught.
+      </p>
     </section>
 
     <section class="progress-section">
       <div class="section-heading">
         <p class="eyebrow">Still open</p>
-        <h2>What remains</h2>
+        <h2>What comes next</h2>
       </div>
 
       <div class="progress-summary-grid">
         <article>
           <span class="small-label">Next up</span>
           <strong>Long spellings on calls</strong>
-          <p>The real-call misses: names spelled with words in between ("c for charlie, r for roger"), "double" inside digit groups, and answers that come after the agent has moved on.</p>
+          <p>&ldquo;c for charlie, r for roger&rdquo; and &ldquo;double 8&rdquo; inside a number.</p>
         </article>
         <article>
           <span class="small-label">Next up</span>
-          <strong>Held-out failures</strong>
-          <p>A PIN Whisper wrote as money, a comma before a birth year and a mangled date read as a phone number. <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/9">Issue #9</a></p>
+          <strong>Three held out misses</strong>
+          <p>A PIN written as money, a comma before a birth year, a date read as a phone number. <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/9">Issue #9</a></p>
         </article>
         <article>
           <span class="small-label">Next up</span>
           <strong>Bleeping in the browser</strong>
-          <p>Play back your own recording in the live app with the card number and PIN bleeped out.</p>
+          <p>Hear your own recording with the details bleeped out.</p>
         </article>
         <article>
           <span class="small-label">Open</span>
-          <strong>Home Assistant and Wyoming</strong>
-          <p>A redacting conversation agent for Home Assistant and a Wyoming proxy, so voice satellites can use VoiceSafeKit as a filter stage. <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/2">Issue #2</a></p>
+          <strong>Home Assistant</strong>
+          <p>A filter for voice satellites. <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/2">Issue #2</a></p>
         </article>
         <article>
           <span class="small-label">Future</span>
-          <strong>Multilingual spoken numbers</strong>
-          <p>Spoken-number rules and intent rules for French, German, Spanish and Arabic.</p>
+          <strong>More languages</strong>
+          <p>French, German, Spanish and Arabic.</p>
         </article>
       </div>
       <p class="progress-note">
-        Found a transcript VoiceSafeKit missed? Use the
-        <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Missed spoken PII</a>
-        issue form (fake data only). Each report becomes a test and a benchmark row.
+        Found a miss? <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report it</a>
+        with fake data. Each one becomes a test.
       </p>
     </section>
   </main>
 
   <footer>
-    <span>VoiceSafeKit is a demo safety layer, not legal, medical or security advice.</span>
+    <span>Not legal, medical or security advice.</span>
     <a href="index.html">Home</a>
     <a href="paper.html">Paper</a>
     <a href="progress.html">Progress</a>

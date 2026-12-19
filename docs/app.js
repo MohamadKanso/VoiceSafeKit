@@ -639,7 +639,7 @@ const intentRules = [
     severity: "high",
     confidence: 0.65,
     explanation:
-      "The transcript may suggest the user is being pressured, manipulated, or coerced into sharing information.",
+      "The user may be under pressure to share this.",
     replacement: "[coercion signal]",
     singleMatch: true,
     pattern:
@@ -878,7 +878,7 @@ function guidance(findings) {
       (k) => kinds.has(k)
     )
   )
-    items.push("Never echo financial identifiers, government IDs, or credentials back to the user.");
+    items.push("Never repeat card numbers, IDs or passwords back to the user.");
   if (kinds.has("otp"))
     items.push(
       "A one-time code was read out. Legitimate services never ask for these by voice; warn the user this is a common scam pattern."
@@ -1024,7 +1024,7 @@ async function getTranscriber() {
 
 async function startRecording() {
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    setStatus("Microphone not available in this browser. The text checker still works.");
+    setStatus("No microphone here. Typing still works.");
     startRecordingButton.disabled = true;
     return;
   }
@@ -1046,7 +1046,7 @@ async function startRecording() {
   mediaRecorder.start();
   recorderCard.classList.add("recording");
   stopRecordingButton.disabled = false;
-  setStatus("Recording. Speak now, then press stop and the transcript appears below.");
+  setStatus("Recording. Press stop when you are done.");
 }
 
 function stopRecording() {
@@ -1077,7 +1077,7 @@ async function handleAudioReady() {
       transcriptInput.value = existing ? `${existing} ${text}` : text;
       setStatus("Done. Transcript ready.");
     } else {
-      setStatus("Nothing was picked up. Try speaking more clearly or check your mic.");
+      setStatus("Nothing heard. Check your mic and try again.");
     }
   } catch (error) {
     setStatus(`Transcription failed: ${error.message}`);
@@ -1153,7 +1153,7 @@ function addTurn() {
 function renderTurnHistory() {
   if (!turnHistoryEl) return;
   if (!conversationTurns.length) {
-    turnHistoryEl.innerHTML = `<p class="turn-history-empty">No turns yet. Type and click "Add Turn +".</p>`;
+    turnHistoryEl.innerHTML = `<p class="turn-history-empty">No turns yet.</p>`;
     return;
   }
   turnHistoryEl.innerHTML = conversationTurns
@@ -1467,7 +1467,7 @@ function groupedFindings(findings) {
 function setSample(name) {
   transcriptInput.value = samples[name] || "";
   sampleButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.sample === name));
-  setStatus("Sample loaded. You can edit it or record over it.");
+  setStatus("Sample loaded.");
   refresh();
 }
 
@@ -1519,7 +1519,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-  setStatus("Microphone not available in this browser. The text checker still works.");
+  setStatus("No microphone here. Typing still works.");
   startRecordingButton.disabled = true;
 }
 

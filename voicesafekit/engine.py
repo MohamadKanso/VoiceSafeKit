@@ -308,7 +308,7 @@ def _guidance(findings: list[Finding]) -> list[str]:
         "national_insurance", "api_key",
     } & kinds:
         guidance.append(
-            "Never echo financial identifiers, government IDs, or credentials back to the user."
+            "Never repeat card numbers, IDs or passwords back to the user."
         )
     if "otp" in kinds:
         guidance.append(

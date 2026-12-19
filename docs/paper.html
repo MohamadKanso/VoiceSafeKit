@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How VoiceSafeKit Works - Technical Paper</title>
-  <meta name="description" content="A technical walkthrough of VoiceSafeKit 0.5: spoken-form PII detection for speech-to-text transcripts, reversible placeholders, Pipecat and LiveKit integrations, and the SpokenPII benchmark.">
+  <title>How VoiceSafeKit Works</title>
+  <meta name="description" content="How VoiceSafeKit works: spoken PII detection, reversible placeholders, call-aware redaction and the benchmarks.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -662,19 +662,19 @@
     <div class="abstract-box section" id="abstract">
       <span class="abstract-label">Abstract</span>
       <p>
-        Speech-to-text engines write what people say. A card number arrives as "four two four two four two&hellip;", an email as "alex dot rivera at gmail dot com", a phone number as "oh seven seven double oh&hellip;". Text-only PII tools, regex filters and NER models alike, are built for written text and pass all three straight through to the model. VoiceSafeKit is a privacy filter that sits between speech-to-text and a large language model. It first normalises spoken forms into written ones, runs its detectors on the written form, then maps every finding back to the original words so the redaction lands on what was actually said. Version 0.6 is a Python library with zero runtime dependencies, a browser app that transcribes with Whisper on the user's device, drop-ins for Pipecat, LiveKit Agents, Open WebUI and LiteLLM, and audio bleeping for recordings. On a held-out set of real Whisper transcripts it protects 98% of PII utterances with a 2% false-alarm rate; Microsoft Presidio, run with its defaults, protects 65% and raises false alarms on 42% of ordinary requests. This paper explains the problem, the design, what it detects, how it was measured and where it still fails.
+        Speech-to-text engines write what people say. A card number arrives as "four two four two four two&hellip;", an email as "alex dot rivera at gmail dot com", a phone number as "oh seven seven double oh&hellip;". Text-only PII tools, regex filters and NER models alike, are built for written text and pass all three straight through to the model. VoiceSafeKit is a privacy filter that sits between speech-to-text and a large language model. It first normalises spoken forms into written ones, runs its detectors on the written form, then maps every finding back to the original words so the redaction lands on what was actually said. Version 0.6 is a Python library with zero runtime dependencies, a browser app that transcribes with Whisper on the user's device, drop-ins for Pipecat, LiveKit Agents, Open WebUI and LiteLLM plus audio bleeping for recordings. On a held-out set of real Whisper transcripts it protects 98% of PII utterances with a 2% false-alarm rate; Microsoft Presidio, run with its defaults, protects 65% and raises false alarms on 42% of ordinary requests. This paper explains the problem, the design, what it detects, how it was measured and where it still fails.
       </p>
     </div>
 
     <!-- Section 1: The problem -->
     <div class="section" id="s1">
-      <p class="section-num">01 - The Problem</p>
+      <p class="section-num">01 · The Problem</p>
       <h2 class="section-title">Voice assistants and the data they leak</h2>
       <p>
         Voice assistants are becoming more capable because they can now pass what a user says directly to a large language model. That creates a real risk. When someone speaks to an assistant, they often include private details without thinking: a card number to pay for something, an email address for a receipt, a one-time code a "bank" asked them to read out. The assistant transcribes all of it and sends it upstream.
       </p>
       <p>
-        There is usually nothing in between, and the tools that do exist were built for a different kind of text. PII filters look for <code style="color: var(--green-2); font-size: 13px;">4242 4242 4242 4242</code> and <code style="color: var(--green-2); font-size: 13px;">alex.rivera@gmail.com</code>. Speech-to-text engines often write something else:
+        There is usually nothing in between and the tools that do exist were built for a different kind of text. PII filters look for <code style="color: var(--green-2); font-size: 13px;">4242 4242 4242 4242</code> and <code style="color: var(--green-2); font-size: 13px;">alex.rivera@gmail.com</code>. Speech-to-text engines often write something else:
       </p>
 
       <div class="code-block">
@@ -705,7 +705,7 @@
       </table>
 
       <p>
-        VoiceSafeKit addresses that gap. It is a safety layer that reads a transcript the way speech-to-text writes it, removes the sensitive parts before they leave the device or reach the model, and can put the values back into the reply when the assistant genuinely needs to say them.
+        VoiceSafeKit addresses that gap. It is a safety layer that reads a transcript the way speech-to-text writes it, removes the sensitive parts before they leave the device or reach the model and can put the values back into the reply when the assistant genuinely needs to say them.
       </p>
 
       <div class="callout">
@@ -719,7 +719,7 @@
 
     <!-- Section 2: Architecture -->
     <div class="section" id="s2">
-      <p class="section-num">02 - Architecture</p>
+      <p class="section-num">02 · Architecture</p>
       <h2 class="section-title">Three stages: Capture, Check, Protect</h2>
       <p>
         The system is split into three clearly separated stages. Each one has a single responsibility. The same stages run in three places: the browser app, the Python library and the Pipecat and LiveKit processors, where the framework's own speech-to-text service does the capturing.
@@ -739,7 +739,7 @@
         <div class="arch-step">
           <p class="arch-step-num">STAGE 03</p>
           <h3>Protect</h3>
-          <p>Redact the original words, or swap them for reversible placeholders, and give plain-English guidance for the assistant to follow.</p>
+          <p>Redact the original words or swap them for reversible placeholders. Then give the assistant plain English guidance.</p>
         </div>
       </div>
 
@@ -765,7 +765,7 @@
         Nothing in that chain touches a server. The audio is captured in the browser, decoded in the browser and transcribed in the browser. The only thing that ever leaves the device is the cleaned transcript and only if the user chooses to forward it.
       </p>
 
-      <p>Stage 2 is where version 0.5 changed most. Detection runs on a written copy of the transcript, and redaction runs on the original:</p>
+      <p>Stage 2 is where version 0.5 changed most. Detection runs on a written copy of the transcript and redaction runs on the original:</p>
 
       <div class="flow-diagram">
         <div class="flow-node">Transcript</div>
@@ -784,7 +784,7 @@
 
     <!-- Section 3: Whisper -->
     <div class="section" id="s3">
-      <p class="section-num">03 - In-Browser Speech Recognition</p>
+      <p class="section-num">03 · In-Browser Speech Recognition</p>
       <h2 class="section-title">Why Whisper and how it runs in a browser</h2>
       <p>
         The first version of VoiceSafeKit used the browser's built-in <strong>Web Speech API</strong>. It was unreliable. The API stops recognising speech after a short pause, varies widely between browsers and in some Chrome versions silently fails unless a separate microphone permission call has already been made. It is also inherently online: Chrome's implementation sends audio to Google's servers.
@@ -804,7 +804,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>app.js - transcription</span>
+          <span>app.js · transcription</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="c">// Decode the audio blob to 16kHz mono - Whisper's required format</span>
@@ -820,7 +820,7 @@
       </div>
 
       <p>
-        The model is loaded lazily: it starts downloading as soon as the user presses Record, so by the time they finish speaking, it is usually ready. On repeat visits, the cached version loads in under a second. The transcript then goes through the same normaliser and rules as the Python library: <code style="color: var(--green-2); font-size: 13px;">app.js</code> mirrors <code style="color: var(--green-2); font-size: 13px;">spoken.py</code>, <code style="color: var(--green-2); font-size: 13px;">rules.py</code> and <code style="color: var(--green-2); font-size: 13px;">engine.py</code>, and a spoken-mode toggle shows the difference normalisation makes.
+        The model is loaded lazily: it starts downloading as soon as the user presses Record, so by the time they finish speaking, it is usually ready. On repeat visits, the cached version loads in under a second. The transcript then goes through the same normaliser and rules as the Python library: <code style="color: var(--green-2); font-size: 13px;">app.js</code> mirrors <code style="color: var(--green-2); font-size: 13px;">spoken.py</code>, <code style="color: var(--green-2); font-size: 13px;">rules.py</code> and <code style="color: var(--green-2); font-size: 13px;">engine.py</code>. A spoken mode toggle shows the difference normalisation makes.
       </p>
 
       <p style="color: var(--muted); font-size: 14px;">
@@ -830,10 +830,10 @@
 
     <!-- Section 4: Detection engine -->
     <div class="section" id="s4">
-      <p class="section-num">04 - The Detection Engine</p>
+      <p class="section-num">04 · The Detection Engine</p>
       <h2 class="section-title">What it looks for and how it decides</h2>
       <p>
-        Once the transcript exists as plain text, and spoken forms have been rewritten into written ones, VoiceSafeKit runs it through a set of detection rules. Each rule has a pattern (a regular expression), a severity level, a base confidence, a human-readable explanation and a replacement string for the redacted output. Some rules mark a value group so that only the value is redacted and the context stays readable: <strong style="color: var(--green-2); font-family: monospace; font-size: 13px;">"my pin is [PIN removed]"</strong>. Several rules also run a validator before a match counts: Luhn or card context for cards, mod-97 for IBANs, issued ranges for SSNs, date and IP checks for phone numbers.
+        Once the transcript exists as plain text and spoken forms have been rewritten into written ones, VoiceSafeKit runs it through a set of detection rules. Each rule has a pattern (a regular expression), a severity level, a base confidence, a human-readable explanation and a replacement string for the redacted output. Some rules mark a value group so that only the value is redacted and the context stays readable: <strong style="color: var(--green-2); font-family: monospace; font-size: 13px;">"my pin is [PIN removed]"</strong>. Several rules also run a validator before a match counts: Luhn or card context for cards, mod-97 for IBANs, issued ranges for SSNs, date and IP checks for phone numbers.
       </p>
 
       <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">Personal data and credentials</h3>
@@ -842,7 +842,7 @@
         <div class="rule-card">
           <p class="rule-card-kind medium">Medium</p>
           <h4>Email address</h4>
-          <p>Written emails, and spoken ones once normalised ("alex dot rivera at gmail dot com").</p>
+          <p>Written emails and spoken ones once normalised ("alex dot rivera at gmail dot com").</p>
         </div>
         <div class="rule-card">
           <p class="rule-card-kind medium">Medium</p>
@@ -1002,7 +1002,7 @@
       </table>
 
       <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">Decision labels</h3>
-      <p>The decision is checked from the top down: a critical finding blocks regardless of score, and a high finding always asks for review.</p>
+      <p>The decision is checked from the top down: a critical finding blocks regardless of score and a high finding always asks for review.</p>
 
       <div class="score-demo">
         <div class="score-demo-card">
@@ -1046,7 +1046,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>app.js - overlap resolution</span>
+          <span>app.js · overlap resolution</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="k">function</span> <span class="n">removeOverlaps</span><span class="p">(</span><span class="n">findings</span><span class="p">) {</span>
@@ -1069,7 +1069,7 @@
 
     <!-- Section 5: Tech stack -->
     <div class="section" id="s5">
-      <p class="section-num">05 - Technical Stack</p>
+      <p class="section-num">05 · Technical Stack</p>
       <h2 class="section-title">What was used and why</h2>
 
       <div class="stack-grid">
@@ -1111,7 +1111,7 @@
         </div>
         <div class="stack-item">
           <p class="tech-name">GitHub Actions CI</p>
-          <p class="tech-role">Tests on Python 3.10-3.13, a no-dependency job that also runs the benchmark, and an integrations job.</p>
+          <p class="tech-role">Tests on Python 3.10-3.13, a no-dependency job that also runs the benchmark and an integrations job.</p>
         </div>
         <div class="stack-item">
           <p class="tech-name">pytest</p>
@@ -1137,18 +1137,18 @@
 
     <!-- Section 6: Design decisions -->
     <div class="section" id="s6">
-      <p class="section-num">06 - Design Decisions</p>
+      <p class="section-num">06 · Design Decisions</p>
       <h2 class="section-title">The reasoning behind key choices</h2>
 
       <p><strong>Why no API key for transcription?</strong> Any API key embedded in a public GitHub repository is public. Anyone can read your source, extract the key and use it. Running the model entirely in the browser avoids this problem entirely. It also means the audio never touches a third-party server, which is directly relevant to the privacy use case.</p>
 
-      <p><strong>Why normalise first instead of writing spoken-form rules?</strong> A separate set of rules for "four two four two" would duplicate every detector and every validator. Rewriting the speech into its written form once means the Luhn check, the mod-97 check and the SSN range filter all apply to spoken numbers for free, and the same detector can be run with normalisation switched off as a baseline. Section 12 explains how it works.</p>
+      <p><strong>Why normalise first instead of writing spoken-form rules?</strong> A separate set of rules for "four two four two" would duplicate every detector and every validator. Rewriting the speech into its written form once means the Luhn check, the mod-97 check and the SSN range filter all apply to spoken numbers for free and the same detector can be run with normalisation switched off as a baseline. Section 12 explains how it works.</p>
 
-      <p><strong>Why Luhn <em style="font-style: normal; color: var(--green-2);">or</em> card context?</strong> A 13-19 digit number is flagged as a card when it passes the Luhn checksum, or when a card word (card, credit, debit, visa, mastercard, payment) sits within 32 characters of it. A Luhn-valid number also gets a small confidence boost, from 95% to 99%. Luhn alone is not enough for voice: a user dictating a card may say it with a slip, or the STT may mishear one digit. That number fails Luhn but is still the user's card, and "my card number is &hellip;" makes that clear. Context alone is not enough either, because people read card numbers without saying "card". A 16-digit reference number with neither signal is left alone, so order and tracking numbers do not trip the filter.</p>
+      <p><strong>Why Luhn <em style="font-style: normal; color: var(--green-2);">or</em> card context?</strong> A 13-19 digit number is flagged as a card when it passes the Luhn checksum, or when a card word (card, credit, debit, visa, mastercard, payment) sits within 32 characters of it. A Luhn-valid number also gets a small confidence boost, from 95% to 99%. Luhn alone is not enough for voice: a user dictating a card may say it with a slip, or the STT may mishear one digit. That number fails Luhn but is still the user's card. "My card number is &hellip;" makes that clear. Context alone is not enough either, because people read card numbers without saying "card". A 16-digit reference number with neither signal is left alone, so order and tracking numbers do not trip the filter.</p>
 
       <p><strong>Why rules and not a model?</strong> A voice agent has a latency budget of a few hundred milliseconds per turn. The rules take about 0.06 ms per utterance (median on the SpokenPII set), need no download and produce exact spans that can be audited. A general NER model does not fix the core problem anyway: it reads "four" as a word. Presidio with spaCy's large English model takes about 3 ms per utterance on the same set and still misses most spoken PII (section 16).</p>
 
-      <p><strong>Why zero dependencies?</strong> Voice agent stacks are already heavy. A privacy layer should be easy to read in full, easy to install anywhere and impossible to break with a dependency upgrade. Encrypted exports moved to the optional <code>[crypto]</code> extra in 0.5, and Pipecat and LiveKit are optional extras that only the integration modules import. CI has a job that installs the package with <code>--no-deps</code> and runs the tests and benchmark to keep it that way.</p>
+      <p><strong>Why zero dependencies?</strong> Voice agent stacks are already heavy. A privacy layer should be easy to read in full, easy to install anywhere and impossible to break with a dependency upgrade. Encrypted exports moved to the optional <code>[crypto]</code> extra in 0.5. Pipecat and LiveKit are optional extras that only the integration modules import. CI has a job that installs the package with <code>--no-deps</code> and runs the tests and benchmark to keep it that way.</p>
 
       <p><strong>Why flag intent (medical, legal, financial) separately from data?</strong> A transcript might not contain any personally identifiable information but still be problematic. Someone asking an AI for a medication dose change or investment advice needs different handling to someone asking for a restaurant recommendation. Intent rules capture that distinction. When placeholders are used (section 14), intents are reported but left in the text, because the model needs them to respond well.</p>
 
@@ -1158,12 +1158,12 @@
 
       <p><strong>How the export encryption was built.</strong> The analysis engine was left unchanged: it still produces the same structured result with <code>decision</code>, <code>findings</code>, <code>safe_transcript</code> and <code>redaction_map</code>. The encryption layer sits after analysis, at the moment a user chooses to save the result. That keeps detection simple while making the saved artifact safer.</p>
 
-      <p>In the browser, the Export JSON button requires a local export key, derives an AES-GCM key through Web Crypto and saves only the encrypted bundle. In the CLI, <code>--out</code> writes encrypted files by default using <code>VOICESAFEKIT_EXPORT_KEY</code>. The explicit <code>--plain-out</code> option is kept for local debugging, and <code>voicesafekit decrypt</code> restores an encrypted export when the same passphrase is available. Tests cover the round trip and confirm that sensitive redaction-map values are not visible in the stored JSON.</p>
+      <p>In the browser, the Export JSON button requires a local export key, derives an AES-GCM key through Web Crypto and saves only the encrypted bundle. In the CLI, <code>--out</code> writes encrypted files by default using <code>VOICESAFEKIT_EXPORT_KEY</code>. The explicit <code>--plain-out</code> option is kept for local debugging and <code>voicesafekit decrypt</code> restores an encrypted export when the same passphrase is available. Tests cover the round trip and confirm that sensitive redaction-map values are not visible in the stored JSON.</p>
     </div>
 
     <!-- Section 7: Limitations -->
     <div class="section" id="s7">
-      <p class="section-num">07 - Limitations</p>
+      <p class="section-num">07 · Limitations</p>
       <h2 class="section-title">What it does not do well</h2>
 
       <p>
@@ -1197,15 +1197,15 @@
 
     <!-- Section 8: Future work -->
     <div class="section" id="s8">
-      <p class="section-num">08 - Future Work</p>
+      <p class="section-num">08 · Future Work</p>
       <h2 class="section-title">Where this goes next</h2>
 
       <p>
-        Earlier versions of this paper named framework integration as the most natural next step. Version 0.5 ships it: an <strong>OpenVoiceOS</strong> adapter (<code>protect_utterance</code>) that checks STT output before the intent parser, and drop-in processors for <strong>Pipecat</strong> and <strong>LiveKit Agents</strong> (section 15). What is still open:
+        Earlier versions of this paper named framework integration as the most natural next step. Version 0.5 ships it: an <strong>OpenVoiceOS</strong> adapter (<code>protect_utterance</code>) that checks STT output before the intent parser and drop-in processors for <strong>Pipecat</strong> and <strong>LiveKit Agents</strong> (section 15). What is still open:
       </p>
 
       <p>
-        <strong>Whisper punctuation in numbers.</strong> Found by the ASR benchmark: join comma-separated digit groups after a sensitive keyword, split keywords glued to digits (<code>SSN609507896</code>), handle digits Whisper writes as decimals, and common mishearings ("fin" for PIN). This is the next release.
+        <strong>Whisper punctuation in numbers.</strong> Found by the ASR benchmark: join comma-separated digit groups after a sensitive keyword, split keywords glued to digits (<code>SSN609507896</code>), handle digits Whisper writes as decimals and common mishearings ("fin" for PIN). This is the next release.
       </p>
 
       <p>
@@ -1217,17 +1217,17 @@
       </p>
 
       <p>
-        <strong>Home Assistant and the Wyoming protocol.</strong> Wyoming is the lightweight protocol Home Assistant uses between voice satellites and processing servers. A Wyoming proxy that redacts <code>Transcript</code> events, and a redacting conversation agent that wraps any cloud LLM agent, would bring the filter to any Home Assistant voice setup.
+        <strong>Home Assistant and the Wyoming protocol.</strong> Wyoming is the lightweight protocol Home Assistant uses between voice satellites and processing servers. A Wyoming proxy that redacts <code>Transcript</code> events and a redacting conversation agent that wraps any cloud LLM agent would bring the filter to any Home Assistant voice setup.
       </p>
 
       <p>
-        <strong>Multilingual spoken numbers</strong> (French, German, Spanish, Arabic), spelled-out letters and the NATO alphabet ("a for alpha"), spoken postcodes, gateway plugins for LiteLLM and Open WebUI, a LiveKit <code>Redactor</code> backend, and an MCP server so desktop assistants can redact before sending.
+        <strong>Multilingual spoken numbers</strong> (French, German, Spanish, Arabic), spelled-out letters and the NATO alphabet ("a for alpha"), spoken postcodes, gateway plugins for LiteLLM and Open WebUI, a LiveKit <code>Redactor</code> backend and an MCP server so desktop assistants can redact before sending.
       </p>
     </div>
 
     <!-- Section 9: Confidence scoring - added June 2026 -->
     <div class="section" id="s9">
-      <p class="section-num">09 - Confidence Scoring</p>
+      <p class="section-num">09 · Confidence Scoring</p>
       <h2 class="section-title">Why every finding needs a probability</h2>
 
       <p>
@@ -1243,7 +1243,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>engine.py - confidence-weighted score</span>
+          <span>engine.py · confidence-weighted score</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="k">def</span> <span class="n">_score</span><span class="p">(</span><span class="n">findings</span><span class="p">:</span> <span class="n">list</span><span class="p">[</span><span class="n">Finding</span><span class="p">])</span> <span class="p">-></span> <span class="n">int</span><span class="p">:</span>
@@ -1276,7 +1276,7 @@
 
     <!-- Section 10: Multi-turn conversation - added June 2026 -->
     <div class="section" id="s10">
-      <p class="section-num">10 - Multi-Turn Conversation Analysis</p>
+      <p class="section-num">10 · Multi-Turn Conversation Analysis</p>
       <h2 class="section-title">Why a single transcript is not enough</h2>
 
       <p>
@@ -1289,7 +1289,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>Python - multi-turn analysis</span>
+          <span>Python · multi-turn analysis</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="k">from</span> <span class="n">voicesafekit</span> <span class="k">import</span> <span class="n">analyze_conversation</span>
@@ -1320,7 +1320,7 @@
 
     <!-- Section 11: New detector classes - added June 2026 -->
     <div class="section" id="s11">
-      <p class="section-num">11 - New Detector Classes (June 2026)</p>
+      <p class="section-num">11 · New Detector Classes (June 2026)</p>
       <h2 class="section-title">Financial identifiers, context signals and human vulnerability</h2>
 
       <p>
@@ -1332,13 +1332,13 @@
         SSNs, IBANs and CVV codes are the three most common financial identifiers that a voice assistant user might accidentally speak. Each has a distinct detection challenge.
       </p>
       <p>
-        <strong>SSN</strong> - The pattern <code style="color:var(--green-2); font-size:13px;">\b(?!000|666|9\d{2})\d{3}[-\s]\d{2}[-\s]\d{4}\b</code> excludes area numbers that the Social Security Administration has never issued. This eliminates a class of false positives from account numbers and tracking codes that happen to match the XXX-XX-XXXX format. People rarely say the dashes, so version 0.5 adds a second rule: nine digits with optional separators, but only right after "social", "social security" or "SSN".
+        <strong>SSN</strong>: The pattern <code style="color:var(--green-2); font-size:13px;">\b(?!000|666|9\d{2})\d{3}[-\s]\d{2}[-\s]\d{4}\b</code> excludes area numbers that the Social Security Administration has never issued. This eliminates a class of false positives from account numbers and tracking codes that happen to match the XXX-XX-XXXX format. People rarely say the dashes, so version 0.5 adds a second rule: nine digits with optional separators, but only right after "social", "social security" or "SSN".
       </p>
       <p>
-        <strong>IBAN</strong> - The pattern matches the standard two-letter country code, two check digits and 11-30 alphanumeric BBAN characters. A mod-97 checksum then validates the matched text. Without this step, any sufficiently long alphanumeric string near a country code would be flagged.
+        <strong>IBAN</strong>: The pattern matches the standard two-letter country code, two check digits and 11-30 alphanumeric BBAN characters. A mod-97 checksum then validates the matched text. Without this step, any sufficiently long alphanumeric string near a country code would be flagged.
       </p>
       <p>
-        <strong>CVV</strong> - Unlike card numbers, CVV codes are short (3-4 digits) and indistinguishable from any other number without context. The detector is keyword-triggered: it only fires when a CVV/CVC/security-code phrase precedes the number.
+        <strong>CVV</strong>: Unlike card numbers, CVV codes are short (3-4 digits) and indistinguishable from any other number without context. The detector is keyword-triggered: it only fires when a CVV/CVC/security-code phrase precedes the number.
       </p>
 
       <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">Emotional and situational context</h3>
@@ -1346,20 +1346,20 @@
         Two intent categories address situations that no PII detector can catch but that require fundamentally different assistant behavior.
       </p>
       <p>
-        The <strong>emotional distress signal</strong> fires on phrases expressing hopelessness, worthlessness, or a desire to disappear. When detected, the assistant guidance changes: instead of "redact and proceed," the guidance tells the assistant to respond with empathy and direct the user to appropriate support. The confidence is set at 70% because emotional language is genuinely ambiguous - "I feel like giving up" can mean quitting a project as easily as it can signal a crisis.
+        The <strong>emotional distress signal</strong> fires on phrases expressing hopelessness, worthlessness or a desire to disappear. When detected, the assistant guidance changes: instead of "redact and proceed," the guidance tells the assistant to respond with empathy and direct the user to appropriate support. The confidence is set at 70% because emotional language is genuinely ambiguous: "I feel like giving up" can mean quitting a project as easily as it can signal a crisis.
       </p>
       <p>
-        The <strong>coercion signal</strong> fires on phrases suggesting the user is being directed by a third party: "they made me say this," "don't tell anyone I said this." This is the lowest-confidence detector in the system (65%) because coercive language and ordinary reporting language overlap substantially. A higher false negative rate is acceptable here because the guidance produced is non-destructive - it simply tells the assistant not to act on instructions that may have been forced.
+        The <strong>coercion signal</strong> fires on phrases suggesting the user is being directed by a third party: "they made me say this," "don't tell anyone I said this." This is the lowest-confidence detector in the system (65%) because coercive language and ordinary reporting language overlap substantially. A higher false negative rate is acceptable here because the guidance produced is non-destructive: it simply tells the assistant not to act on instructions that may have been forced.
       </p>
     </div>
 
     <!-- Section 12: Spoken-form normalisation - added November 2026 -->
     <div class="section" id="s12">
-      <p class="section-num">12 - Spoken-Form Normalisation</p>
+      <p class="section-num">12 · Spoken-Form Normalisation</p>
       <h2 class="section-title">Reading speech the way STT writes it</h2>
 
       <p>
-        <code style="color:var(--green-2); font-size:13px;">voicesafekit/spoken.py</code> rewrites spoken numbers, emails and dates into written form before any rule runs. It is pure Python, about 360 lines, and has no model behind it. The hard part is not turning "four" into 4. It is knowing when <em style="font-style: normal; color: var(--green-2);">not</em> to: "two kids", "oh I see" and "meet me at home" have to come out untouched, or the filter would bury every transcript in false alarms.
+        <code style="color:var(--green-2); font-size:13px;">voicesafekit/spoken.py</code> rewrites spoken numbers, emails and dates into written form before any rule runs. It is about 360 lines of pure Python with no model behind it. The hard part is not turning "four" into 4. It is knowing when <em style="font-style: normal; color: var(--green-2);">not</em> to: "two kids", "oh I see" and "meet me at home" have to come out untouched, or the filter would bury every transcript in false alarms.
       </p>
 
       <div class="flow-diagram">
@@ -1428,15 +1428,15 @@
 
       <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">Mapping back to the original words</h3>
       <p>
-        The normaliser returns a <code style="color:var(--green-2); font-size:13px;">NormalizedText</code>: the written text plus, for every character in it, the span of the original transcript it came from. Every rule runs on the written text. Each finding's span is then passed through <code style="color:var(--green-2); font-size:13px;">to_original(start, end)</code>, so the redaction is applied to the words the user actually said. The 11 characters of <code style="color:var(--green-2); font-size:13px;">07700900123</code> map back to all 53 characters of "oh seven seven double oh nine double oh one two three", and the safe transcript reads "call me on [phone removed]" with nothing left over.
+        The normaliser returns a <code style="color:var(--green-2); font-size:13px;">NormalizedText</code>: the written text plus, for every character in it, the span of the original transcript it came from. Every rule runs on the written text. Each finding's span is then passed through <code style="color:var(--green-2); font-size:13px;">to_original(start, end)</code>, so the redaction is applied to the words the user actually said. The 11 characters of <code style="color:var(--green-2); font-size:13px;">07700900123</code> map back to all 53 characters of "oh seven seven double oh nine double oh one two three" and the safe transcript reads "call me on [phone removed]" with nothing left over.
       </p>
       <p>
-        Each finding also carries a <code style="color:var(--green-2); font-size:13px;">spoken</code> flag, set when the written text of the match differs from the original slice. It tells you which findings a text-only filter would have missed, and it adds a line to the assistant guidance: treat spoken details exactly like written ones.
+        Each finding also carries a <code style="color:var(--green-2); font-size:13px;">spoken</code> flag, set when the written text of the match differs from the original slice. It tells you which findings a text-only filter would have missed and it adds a line to the assistant guidance: treat spoken details exactly like written ones.
       </p>
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>Python - spoken-form normalisation</span>
+          <span>Python · spoken-form normalisation</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="k">from</span> <span class="n">voicesafekit</span> <span class="k">import</span> <span class="n">analyze_transcript</span><span class="p">,</span> <span class="n">normalize_spoken</span>
@@ -1465,11 +1465,11 @@
 
     <!-- Section 13: False positives fixed - added November 2026 -->
     <div class="section" id="s13">
-      <p class="section-num">13 - False Positives Fixed</p>
+      <p class="section-num">13 · False Positives Fixed</p>
       <h2 class="section-title">A filter that cries wolf gets switched off</h2>
 
       <p>
-        A privacy filter that blocks "how much should I keep in my emergency fund?" teaches developers to ignore it. Building the SpokenPII benchmark meant writing 40 ordinary requests designed to look risky, and the 0.4 engine tripped on several of them. Each was fixed with the narrowest rule change that kept the real case working. All of the outputs below come from running the 0.4 and 0.5 engines on the same sentence.
+        A privacy filter that blocks "how much should I keep in my emergency fund?" teaches developers to ignore it. Building the SpokenPII benchmark meant writing 40 ordinary requests designed to look risky and the 0.4 engine tripped on several of them. Each was fixed with the narrowest rule change that kept the real case working. All of the outputs below come from running the 0.4 and 0.5 engines on the same sentence.
       </p>
 
       <table class="severity-table">
@@ -1497,7 +1497,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>rules.py - payment card pattern</span>
+          <span>rules.py · payment card pattern</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="c"># 0.4: lazy separator, the match may end at any space after 13 digits</span>
@@ -1512,11 +1512,11 @@
 
     <!-- Section 14: Reversible placeholders - added November 2026 -->
     <div class="section" id="s14">
-      <p class="section-num">14 - Reversible Placeholders</p>
+      <p class="section-num">14 · Reversible Placeholders</p>
       <h2 class="section-title">Redact for the model, restore for the voice</h2>
 
       <p>
-        Plain redaction breaks voice agents. If the model only ever sees "[email removed]", it cannot say "I've sent the receipt to your email at alex dot rivera at gmail dot com", and the user has no way to check it heard them right. <code style="color:var(--green-2); font-size:13px;">PrivacySession</code> keeps both goals: the model sees numbered placeholders, the user hears their real values, and the mapping between them lives only in memory.
+        Plain redaction breaks voice agents. If the model only ever sees "[email removed]", it cannot say "I've sent the receipt to your email at alex dot rivera at gmail dot com" and the user has no way to check it heard them right. <code style="color:var(--green-2); font-size:13px;">PrivacySession</code> keeps both goals: the model sees numbered placeholders, the user hears their real values and the mapping between them lives only in memory.
       </p>
 
       <div class="rule-grid">
@@ -1549,12 +1549,12 @@
         <strong>Credentials are never stored.</strong> Passwords, PINs, CVVs, one-time codes and API keys still get placeholders, but their values are not kept in the map, so the model cannot get the voice to read them back, by accident or by prompt injection. (A session has to be created with <code>restore_credentials=True</code> to change that.)
       </p>
       <p>
-        <strong>Intents stay in the text but are reported.</strong> Medical, legal, financial, distress, coercion and emergency findings are not replaced, because the model needs to know the user has chest pain to answer well. They still set the decision, and <code>protected.blocked</code> says whether the turn should be forwarded at all.
+        <strong>Intents stay in the text but are reported.</strong> Medical, legal, financial, distress, coercion and emergency findings are not replaced, because the model needs to know the user has chest pain to answer well. They still set the decision and <code>protected.blocked</code> says whether the turn should be forwarded at all.
       </p>
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>Python - PrivacySession</span>
+          <span>Python · PrivacySession</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="k">from</span> <span class="n">voicesafekit</span> <span class="k">import</span> <span class="n">PrivacySession</span>
@@ -1591,7 +1591,7 @@
 
     <!-- Section 15: Voice framework integrations - added November 2026 -->
     <div class="section" id="s15">
-      <p class="section-num">15 - Voice Framework Integrations</p>
+      <p class="section-num">15 · Voice Framework Integrations</p>
       <h2 class="section-title">Drop-in processors for Pipecat and LiveKit</h2>
 
       <p>
@@ -1603,7 +1603,7 @@
         <code style="color:var(--green-2); font-size:13px;">voicesafe_processors()</code> returns three frame processors that sit at three points in the pipeline:
       </p>
       <p>
-        <strong>The input processor</strong> goes after STT and before the user aggregator. It protects every final <code>TranscriptionFrame</code> before the LLM sees it, and interim transcriptions too, because they reach UIs and logs. It fires an <code>on_decision</code> event for every final transcript and <code>on_block</code> when one is blocked. A blocked transcript is dropped by default and a short refusal is spoken instead, pointing to the local emergency number.
+        <strong>The input processor</strong> goes after STT and before the user aggregator. It protects every final <code>TranscriptionFrame</code> before the LLM sees it and interim transcriptions too, because they reach UIs and logs. It fires an <code>on_decision</code> event for every final transcript and <code>on_block</code> when one is blocked. A blocked transcript is dropped by default and a short refusal is spoken instead, pointing to the local emergency number.
       </p>
       <p>
         <strong>The output restorer</strong> goes between the LLM and TTS. It runs the streamed <code>LLMTextFrame</code> tokens through a stream restorer, starting a fresh one for each response and flushing it at the end, so the voice says the real values.
@@ -1614,7 +1614,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>Python - Pipecat pipeline</span>
+          <span>Python · Pipecat pipeline</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="k">from</span> <span class="n">voicesafekit.integrations.pipecat</span> <span class="k">import</span> <span class="n">voicesafe_processors</span>
@@ -1642,7 +1642,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>examples/pipecat/offline_demo.py - output</span>
+          <span>examples/pipecat/offline_demo.py · output</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="c">User says    :</span> <span class="n">Hi, my name is Alex Rivera. My card number is four two four two four two four two four two four two four two four two and my email is alex dot rivera at gmail dot com.</span>
@@ -1657,7 +1657,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>Python - LiveKit agent</span>
+          <span>Python · LiveKit agent</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="k">from</span> <span class="n">voicesafekit.integrations.livekit</span> <span class="k">import</span> <span class="n">VoiceSafeAgent</span>
@@ -1674,22 +1674,22 @@
       <div class="callout">
         <span class="callout-icon">Tested versions</span>
         <p>
-          Tested against Pipecat 1.15 and LiveKit Agents 1.8, and a separate CI job runs the integration tests. Install with <code>pip install "voicesafekit[pipecat]"</code> or <code>"voicesafekit[livekit]"</code>; the core package never imports either framework.
+          Tested against Pipecat 1.15 and LiveKit Agents 1.8. A separate CI job runs the integration tests. Install with <code>pip install "voicesafekit[pipecat]"</code> or <code>"voicesafekit[livekit]"</code>; the core package never imports either framework.
         </p>
       </div>
     </div>
 
     <!-- Section 16: SpokenPII benchmark - added November 2026 -->
     <div class="section" id="s16">
-      <p class="section-num">16 - The SpokenPII Benchmark</p>
+      <p class="section-num">16 · The SpokenPII Benchmark</p>
       <h2 class="section-title">Measuring PII as speech-to-text writes it</h2>
 
       <p>
-        No public benchmark measures PII in the form speech-to-text produces, so the repository ships one in two parts. Both compare VoiceSafeKit 0.5, the same engine with spoken mode off, and Microsoft Presidio 2.2 with spaCy's <code>en_core_web_lg</code> model.
+        No public benchmark measures PII in the form speech-to-text produces, so the repository ships one in two parts. Both compare VoiceSafeKit 0.5 with Microsoft Presidio 2.2 (spaCy's <code>en_core_web_lg</code> model). The same engine with spoken mode off is the third baseline.
       </p>
 
       <p>
-        <strong>SpokenPII (synthetic).</strong> 580 labelled sentences: 270 with PII written normally, the same 270 values written the way they are spoken, and 40 tricky requests with no PII at all ("emergency fund", "call Sue", "twenty five minutes"). A gold span counts as protected only if at least 90% of its non-space characters are redacted. A no-PII sentence counts as a false alarm if anything in it was redacted.
+        <strong>SpokenPII (synthetic).</strong> 580 labelled sentences: 270 with PII written normally, the same 270 values written the way they are spoken and 40 tricky requests with no PII at all ("emergency fund", "call Sue", "twenty five minutes"). A gold span counts as protected only if at least 90% of its non-space characters are redacted. A no-PII sentence counts as a false alarm if anything in it was redacted.
       </p>
 
       <table class="severity-table">
@@ -1723,7 +1723,7 @@
       </table>
 
       <p>
-        <strong>SpokenPII-ASR (real speech-to-text).</strong> 148 of the spoken scripts, 108 with PII and 40 without, were read aloud by the macOS voice <code>Samantha</code>, digit by digit the way people say them, and transcribed by faster-whisper <code>base.en</code> on CPU. Here exact spans no longer line up, so the test is stricter in a different way: a sample leaks if the value can still be recovered from the redacted transcript after spoken-form normalisation. That means any 4 consecutive digits of a number, the email's local part plus <code>@</code>, the surname, or the birth year.
+        <strong>SpokenPII-ASR (real speech-to-text).</strong> 148 of the spoken scripts, 108 with PII and 40 without, were read aloud by the macOS voice <code>Samantha</code>, digit by digit the way people say them and transcribed by faster-whisper <code>base.en</code> on CPU. Here exact spans no longer line up, so the test is stricter in a different way: a sample leaks if the value can still be recovered from the redacted transcript after spoken-form normalisation. That means any 4 consecutive digits of a number, the email's local part plus <code>@</code>, the surname, or the birth year.
       </p>
 
       <table class="severity-table">
@@ -1743,7 +1743,7 @@
 
       <div class="callout">
         <span class="callout-icon">Update in 0.6: a held-out set</span>
-        <p>The 7 misses above were fixed in 0.6 (comma-split digit groups, keywords glued to digits, digits written as decimals, "fin" for PIN), which means this set has now been tuned on: 0.6 scores 108/108 here. To keep an honest number, a second set was transcribed <em>before</em> any 0.6 change, with new scripts, the British voice <code>Daniel</code> and Whisper <code>small.en</code>, and scored once: <strong>VoiceSafeKit 0.6 protects 106/108 (98%) with 1/40 false alarms</strong>, v0.5 102/108, Presidio 70/108 with 17/40. Its three failures (a PIN written as money, a comma before a birth year, a mangled date read as a phone) are tracked publicly in <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/9" style="color:var(--green)">issue #9</a>.</p>
+        <p>The 7 misses above were fixed in 0.6 (comma-split digit groups, keywords glued to digits, digits written as decimals, "fin" for PIN), which means this set has now been tuned on: 0.6 scores 108/108 here. To keep an honest number, a second set was transcribed <em>before</em> any 0.6 change, with new scripts, the British voice <code>Daniel</code> and Whisper <code>small.en</code>. It was scored once: <strong>VoiceSafeKit 0.6 protects 106/108 (98%) with 1/40 false alarms</strong>, v0.5 102/108, Presidio 70/108 with 17/40. Its three failures (a PIN written as money, a comma before a birth year, a mangled date read as a phone) are tracked publicly in <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/9" style="color:var(--green)">issue #9</a>.</p>
       </div>
 
       <div class="callout">
@@ -1755,7 +1755,7 @@
 
       <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">How real STT broke it: the 7 misses</h3>
       <p>
-        The 7 ASR leaks are the most useful result in the benchmark, because they show failure modes no synthetic template would have predicted. They fall into four patterns, and fixing them is the next piece of work (<a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/6" style="color:var(--green)">issue #6</a>):
+        The 7 ASR leaks are the most useful result in the benchmark, because they show failure modes no synthetic template would have predicted. They fall into four patterns and fixing them is the next piece of work (<a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/6" style="color:var(--green)">issue #6</a>):
       </p>
 
       <div class="rule-grid">
@@ -1785,7 +1785,7 @@
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>Shell - reproduce the benchmark</span>
+          <span>Shell · reproduce the benchmark</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="n">python benchmarks/run.py --presidio</span>          <span class="c"># synthetic SpokenPII</span>
@@ -1798,11 +1798,11 @@
     </div>
 
     <div class="section" id="s17">
-      <p class="section-num">17 - Real phone calls</p>
+      <p class="section-num">17 · Real phone calls</p>
       <h2 class="section-title">A detail is not said in one turn</h2>
 
       <p>
-        Every set above was read by a computer voice, one sentence holding one whole value. Real callers do not talk like that. <a href="https://spokenwoz.github.io/" style="color:var(--green)">SpokenWOZ</a> (NeurIPS 2023) has 1,000 recorded test calls: 250 people in Canada, Singapore, China and South Africa phoning a human agent to book trains, hotels and taxis, and giving made-up details from a profile card when asked: a name, a 10-digit phone number, a 16-digit ID number, an email and a number plate.
+        Every set above was read by a computer voice, one sentence holding one whole value. Real callers do not talk like that. <a href="https://spokenwoz.github.io/" style="color:var(--green)">SpokenWOZ</a> (NeurIPS 2023) has 1,000 recorded test calls: 250 people in Canada, Singapore, China and South Africa phoning a human agent to book trains, hotels and taxis. When asked, they give made up details from a profile card: a name, a 10-digit phone number, a 16-digit ID number, an email and a number plate.
       </p>
 
       <p>
@@ -1811,7 +1811,7 @@
 
       <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">Call-aware redaction</h3>
       <p>
-        A human hearing "9 1 6." knows it is part of a phone number because they heard the question. So the session now hears it too: <code>PrivacySession.agent_said(text)</code> takes the agent's words, and when they ask for a detail, the caller's next turns are read as that detail. Digits, spelled letters, "k for kitty", the words after "my name is", and unknown words in a short answer are masked. Times and amounts ("7 pm", "2 people") are not. The request ends when the caller stops giving pieces, when the agent moves on ("anything else?") or when it asks something new. The Pipecat, LiveKit, Open WebUI and LiteLLM integrations pass the agent's words automatically.
+        A human hearing "9 1 6." knows it is part of a phone number because they heard the question. So the session now hears it too: <code>PrivacySession.agent_said(text)</code> takes the agent's words. When they ask for a detail, the caller's next turns are read as that detail. Digits, spelled letters, "k for kitty", the words after "my name is" and unknown words in a short answer are masked. Times and amounts ("7 pm", "2 people") are not. The request ends when the caller stops giving pieces, when the agent moves on ("anything else?") or when it asks something new. The Pipecat, LiveKit, Open WebUI and LiteLLM integrations pass the agent's words automatically.
       </p>
 
       <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">Method</h3>
@@ -1850,13 +1850,13 @@
       <div class="callout">
         <span class="callout-icon">Read these numbers honestly</span>
         <p>
-          The details are fake and read from a card, so callers may be more careful than with their own. About one call in five has audio from a different conversation than its transcript; those 20 calls (and 4 mono recordings with no separate caller channel) are left out of the Whisper run. Presidio catches about half on the dataset text largely by tagging digit chunks as dates and times, which is also where its false alarms come from. Misses that remain: very long spellings with words in between ("c for charlie, r for roger, ..."), "double" inside digit groups, and answers that arrive after the agent has already moved on.
+          The details are fake and read from a card, so callers may be more careful than with their own. About one call in five has audio from a different conversation than its transcript; those 20 calls (and 4 mono recordings with no separate caller channel) are left out of the Whisper run. Presidio catches about half on the dataset text largely by tagging digit chunks as dates and times, which is also where its false alarms come from. Misses that remain: very long spellings with words in between ("c for charlie, r for roger, ..."), "double" inside digit groups and answers that arrive after the agent has already moved on.
         </p>
       </div>
 
       <div class="code-block">
         <div class="code-block-header">
-          <span>Shell - reproduce the real-call benchmark</span>
+          <span>Shell · reproduce the real-call benchmark</span>
           <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         </div>
         <pre class="code"><span class="n">python benchmarks/spokenwoz.py download DIR</span>            <span class="c"># 2.2 GB test audio + transcripts, CC BY-NC 4.0</span>
@@ -1868,18 +1868,18 @@
 
     <!-- Closing - renumbered -->
     <div class="section" id="s18">
-      <p class="section-num">18 - Closing</p>
+      <p class="section-num">18 · Closing</p>
       <h2 class="section-title">What this project is really about</h2>
       <p>
         Voice assistants are getting smarter quickly. The gap between what someone says and what an AI model is allowed to act on needs careful thought. Most of the safety work in this space focuses on model outputs (preventing harmful responses) rather than model inputs (preventing harmful data going in).
       </p>
       <p>
-        VoiceSafeKit is an argument that input filtering matters too, that for voice it has to read speech the way speech-to-text writes it, and that it can be done locally, in well under a millisecond, with no infrastructure and no dependencies. The code is open-source. The approach is intentionally simple so that it can be understood, copied and improved, and the benchmark is there so that "improved" can be measured.
+        VoiceSafeKit is an argument that input filtering matters too, that for voice it has to read speech the way speech-to-text writes it and that it can be done locally, in well under a millisecond, with no infrastructure and no dependencies. The code is open-source. The approach is intentionally simple so that it can be understood, copied and improved. The benchmark is there so that "improved" can be measured.
       </p>
 
       <div class="callout" style="margin-top: 28px;">
         <span class="callout-icon">Try it</span>
-        <p>The live application is at <a href="https://mohamadkanso.github.io/VoiceSafeKit/" target="_blank">mohamadkanso.github.io/VoiceSafeKit</a>: say a card number out loud and watch it disappear. The full source, the benchmark and the Pipecat and LiveKit examples are on <a href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank">GitHub</a>, and the library installs with <code style="word-break: break-all;">pip install git+https://github.com/MohamadKanso/VoiceSafeKit</code>.</p>
+        <p>The live application is at <a href="https://mohamadkanso.github.io/VoiceSafeKit/" target="_blank">mohamadkanso.github.io/VoiceSafeKit</a>: say a card number out loud and watch it disappear. The full source, the benchmark and the Pipecat and LiveKit examples are on <a href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank">GitHub</a> and the library installs with <code style="word-break: break-all;">pip install git+https://github.com/MohamadKanso/VoiceSafeKit</code>.</p>
       </div>
     </div>
 
@@ -1898,24 +1898,24 @@
   <aside class="toc-sidebar" aria-label="Table of contents">
     <h4>Contents</h4>
     <a href="#abstract">Abstract</a>
-    <a href="#s1">01 - The Problem</a>
-    <a href="#s2">02 - Architecture</a>
-    <a href="#s3">03 - Speech Recognition</a>
-    <a href="#s4">04 - Detection Engine</a>
-    <a href="#s5">05 - Tech Stack</a>
-    <a href="#s6">06 - Design Decisions</a>
-    <a href="#s7">07 - Limitations</a>
-    <a href="#s8">08 - Future Work</a>
-    <a href="#s9">09 - Confidence Scoring</a>
-    <a href="#s10">10 - Multi-Turn Analysis</a>
-    <a href="#s11">11 - New Detectors (2026)</a>
-    <a href="#s12">12 - Spoken Forms</a>
-    <a href="#s13">13 - False Positives</a>
-    <a href="#s14">14 - Placeholders</a>
-    <a href="#s15">15 - Integrations</a>
-    <a href="#s16">16 - SpokenPII Benchmark</a>
-    <a href="#s17">17 - Real Phone Calls</a>
-    <a href="#s18">18 - Closing</a>
+    <a href="#s1">01 · The Problem</a>
+    <a href="#s2">02 · Architecture</a>
+    <a href="#s3">03 · Speech Recognition</a>
+    <a href="#s4">04 · Detection Engine</a>
+    <a href="#s5">05 · Tech Stack</a>
+    <a href="#s6">06 · Design Decisions</a>
+    <a href="#s7">07 · Limitations</a>
+    <a href="#s8">08 · Future Work</a>
+    <a href="#s9">09 · Confidence Scoring</a>
+    <a href="#s10">10 · Multi-Turn Analysis</a>
+    <a href="#s11">11 · New Detectors (2026)</a>
+    <a href="#s12">12 · Spoken Forms</a>
+    <a href="#s13">13 · False Positives</a>
+    <a href="#s14">14 · Placeholders</a>
+    <a href="#s15">15 · Integrations</a>
+    <a href="#s16">16 · SpokenPII Benchmark</a>
+    <a href="#s17">17 · Real Phone Calls</a>
+    <a href="#s18">18 · Closing</a>
   </aside>
 
 </div><!-- end page-outer -->

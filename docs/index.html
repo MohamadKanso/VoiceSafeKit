@@ -9,7 +9,7 @@
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3Cpath d='M11 18c3 3 7 3 10 0' fill='none' stroke='%23f6fff9' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"
   >
-  <link rel="stylesheet" href="styles.css?v=20261219i">
+  <link rel="stylesheet" href="styles.css?v=20261220b">
 <style data-redesign="editorial-square">
   :root { --bg: #040605 !important; --surface: #080d0a !important; --surface-2: #0d1510 !important; --glass: rgba(0, 255, 132, 0.05) !important; --text: #f0fdf4 !important; --muted: #7a9a87 !important; --dim: #445a4e !important; --line: rgba(0, 255, 132, 0.28) !important; --line-soft: rgba(240, 253, 244, 0.1) !important; --green: #00ff84 !important; --green-2: #97ffd0 !important; --amber: #c8ff4d !important; --red: #ff5c5c !important; }
   *, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
@@ -26,17 +26,7 @@
 </style>
 </head>
 <body class="home">
-  <nav class="section-rail" id="sectionRail" aria-label="Sections on this page">
-    <a class="rail-brand" href="#top">VoiceSafeKit</a>
-    <div class="rail-links">
-      <a href="#why"><span>01</span>The problem</a>
-      <a href="#demo"><span>02</span>Try it</a>
-      <a href="#benchmark"><span>03</span>Results</a>
-      <a href="#integrations"><span>04</span>Use it</a>
-      <a href="#learn"><span>05</span>Learn more</a>
-    </div>
-  </nav>
-
+  <div class="site-bar" id="siteBar">
   <header class="topbar">
     <a class="brand" href="#top" aria-label="VoiceSafeKit home">
       <span class="brand-mark" aria-hidden="true">
@@ -44,17 +34,21 @@
       </span>
       <span>VoiceSafeKit</span>
     </a>
-    <nav aria-label="Primary navigation">
+    <nav class="bar-sections" aria-label="On this page">
       <a href="#why">Why</a>
       <a href="#demo">Try it</a>
       <a href="#benchmark">Results</a>
       <a href="#integrations">Use it</a>
       <a href="#learn">Learn more</a>
-      <a href="paper.html">Paper</a>
-      <a href="progress.html">Progress</a>
-      <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub</a>
+    </nav>
+    <nav class="bar-pages" aria-label="Pages">
+      <a class="page-btn current" href="index.html" aria-current="page">Home</a>
+      <a class="page-btn" href="paper.html">Paper <span aria-hidden="true">&rarr;</span></a>
+      <a class="page-btn" href="progress.html">Progress <span aria-hidden="true">&rarr;</span></a>
+      <a class="page-btn" href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
     </nav>
   </header>
+  </div>
 
   <main id="top">
 
@@ -95,40 +89,11 @@
       </div>
     </section>
 
-    <!-- Contents -->
-    <nav class="home-map" id="contents" aria-label="On this page">
-      <a class="map-card" href="#why">
-        <span class="map-num">01</span>
-        <strong>The problem</strong>
-        <p>Why normal filters miss what people say.</p>
-      </a>
-      <a class="map-card" href="#demo">
-        <span class="map-num">02</span>
-        <strong>Try it</strong>
-        <p>Type, paste or speak. Nothing leaves your browser.</p>
-      </a>
-      <a class="map-card" href="#benchmark">
-        <span class="map-num">03</span>
-        <strong>Results</strong>
-        <p>93% caught on 723 real phone calls.</p>
-      </a>
-      <a class="map-card" href="#integrations">
-        <span class="map-num">04</span>
-        <strong>Use it</strong>
-        <p>Pipecat, LiveKit, Open WebUI, LiteLLM and Python.</p>
-      </a>
-      <a class="map-card" href="#learn">
-        <span class="map-num">05</span>
-        <strong>Learn more</strong>
-        <p>The paper, every fix so far and the code.</p>
-      </a>
-    </nav>
-
     <!-- Why: spoken forms -->
     <section id="why" class="workflow">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">01</span>The problem</p>
-        <h2>Speech to text writes what people say. <a class="heading-link" href="#why" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">The problem</p>
+        <h2>Speech to text writes what people say.</h2>
         <p class="section-lede">
           Filters look for digits and @ signs. Transcripts are full of words.
         </p>
@@ -165,15 +130,14 @@
           <span role="cell" class="compare-hit">[PHONE_2]</span>
         </div>
       </div>
-      <a class="section-next" href="#demo"><span>Next</span>Try it yourself <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <!-- Live demo -->
     <section id="demo" class="demo-shell">
       <div class="demo-header">
         <div>
-          <p class="eyebrow"><span class="sec-num">02</span>Runs in your browser</p>
-          <h2>Try it <a class="heading-link" href="#demo" aria-label="Link to this section">#</a></h2>
+          <p class="eyebrow">Runs in your browser</p>
+          <h2>Try it</h2>
         </div>
       </div>
 
@@ -337,14 +301,13 @@
         <div id="turnCards" class="turn-cards"></div>
       </section>
 
-      <a class="section-next" href="#benchmark"><span>Next</span>See the results <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <!-- Benchmark -->
     <section id="benchmark" class="workflow">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">03</span>Results</p>
-        <h2>Tested on real phone calls. <a class="heading-link" href="#benchmark" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Results</p>
+        <h2>Tested on real phone calls.</h2>
         <p class="section-lede">
           723 recorded calls from SpokenWOZ, a public research set. Callers give numbers in
           pieces and spell names out loud. Here is VoiceSafeKit next to Microsoft Presidio.
@@ -373,14 +336,13 @@
         <a href="paper.html#real-calls">Method</a> &middot;
         <a href="paper.html#benchmark">Computer voice tests</a>
       </p>
-      <a class="section-next" href="#integrations"><span>Next</span>Add it to your app <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <!-- Integrations -->
     <section id="integrations" class="workflow">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">04</span>Use it</p>
-        <h2>The AI sees placeholders. The voice says the real thing. <a class="heading-link" href="#integrations" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Use it</p>
+        <h2>The AI sees placeholders. The voice says the real thing.</h2>
         <p class="section-lede">
           Works with Pipecat, LiveKit, Open WebUI and LiteLLM. It can bleep recordings too.
           PINs and codes are never stored so they can never be read back. No dependencies.
@@ -465,15 +427,13 @@ s.protect("my pin is four eight two one").text
 echo "..." | voicesafekit redact</code></pre>
         </article>
       </div>
-      <a class="section-next" href="#learn"><span>Next</span>Learn more <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <!-- Learn more -->
     <section id="learn" class="workflow">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">05</span>Learn more</p>
-        <h2>Go deeper. <a class="heading-link" href="#learn" aria-label="Link to this section">#</a></h2>
-        <p class="section-lede">How it works, how it got here and where to find it.</p>
+        <p class="eyebrow">Learn more</p>
+        <h2>The paper, the progress log and the code.</h2>
       </div>
       <div class="learn-grid">
         <article class="learn-card">
@@ -509,7 +469,6 @@ echo "..." | voicesafekit redact</code></pre>
           </ol>
         </article>
       </div>
-      <a class="section-next" href="#top"><span>Back</span>To the top <span aria-hidden="true">&uarr;</span></a>
     </section>
   </main>
 
@@ -524,6 +483,6 @@ echo "..." | voicesafekit redact</code></pre>
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script type="module" src="app.js"></script>
-  <script src="sections.js?v=20261219e"></script>
+  <script src="sections.js?v=20261220a"></script>
 </body>
 </html>

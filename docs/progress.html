@@ -9,24 +9,10 @@
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3Cpath d='M11 18c3 3 7 3 10 0' fill='none' stroke='%23f6fff9' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"
   >
-  <link rel="stylesheet" href="styles.css?v=20261219i">
+  <link rel="stylesheet" href="styles.css?v=20261220b">
 </head>
-<body class="home progress">
-  <nav class="section-rail" id="sectionRail" aria-label="Sections on this page">
-    <a class="rail-brand" href="index.html">VoiceSafeKit</a>
-    <div class="rail-links">
-      <a href="#early"><span>01</span>Early</a>
-      <a href="#v03"><span>02</span>0.3</a>
-      <a href="#v04"><span>03</span>0.4</a>
-      <a href="#v05"><span>04</span>0.5</a>
-      <a href="#v06"><span>05</span>0.6</a>
-      <a href="#v07"><span>06</span>0.7</a>
-      <a href="#results"><span>07</span>Results</a>
-      <a href="#check"><span>08</span>Check</a>
-      <a href="#next"><span>09</span>Next</a>
-    </div>
-  </nav>
-
+<body class="progress">
+  <div class="site-bar" id="siteBar">
   <header class="topbar">
     <a class="brand" href="index.html" aria-label="VoiceSafeKit home">
       <span class="brand-mark" aria-hidden="true">
@@ -34,15 +20,25 @@
       </span>
       <span>VoiceSafeKit</span>
     </a>
-    <nav aria-label="Primary navigation">
-      <a href="index.html#why">Why</a>
-      <a href="index.html#demo">Try it</a>
-      <a href="index.html#benchmark">Results</a>
-      <a href="paper.html">Paper</a>
-      <a href="progress.html" aria-current="page">Progress</a>
-      <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub</a>
+    <nav class="bar-sections" aria-label="On this page">
+      <a href="#early">Early</a>
+      <a href="#v03">0.3</a>
+      <a href="#v04">0.4</a>
+      <a href="#v05">0.5</a>
+      <a href="#v06">0.6</a>
+      <a href="#v07">0.7</a>
+      <a href="#results">Results</a>
+      <a href="#check">Check</a>
+      <a href="#next">Next</a>
+    </nav>
+    <nav class="bar-pages" aria-label="Pages">
+      <a class="page-btn" href="index.html">Home <span aria-hidden="true">&rarr;</span></a>
+      <a class="page-btn" href="paper.html">Paper <span aria-hidden="true">&rarr;</span></a>
+      <a class="page-btn current" href="progress.html" aria-current="page">Progress</a>
+      <a class="page-btn" href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
     </nav>
   </header>
+  </div>
 
   <main class="progress-page" id="top">
     <section class="progress-hero">
@@ -69,58 +65,10 @@
       </article>
     </section>
 
-    <nav class="home-map phase-map" id="contents" aria-label="On this page">
-      <a class="map-card" href="#early">
-        <span class="map-num">01</span>
-        <strong>First fixes</strong>
-        <p>Before June 2026 &middot; 8 fixes</p>
-      </a>
-      <a class="map-card" href="#v03">
-        <span class="map-num">02</span>
-        <strong>0.3 &middot; Intelligence and context</strong>
-        <p>3 June 2026 &middot; 7 fixes</p>
-      </a>
-      <a class="map-card" href="#v04">
-        <span class="map-num">03</span>
-        <strong>0.4 &middot; Saved export protection</strong>
-        <p>15 June 2026 &middot; 2 fixes</p>
-      </a>
-      <a class="map-card" href="#v05">
-        <span class="map-num">04</span>
-        <strong>0.5 &middot; Built for speech</strong>
-        <p>7 November 2026 &middot; 8 fixes</p>
-      </a>
-      <a class="map-card" href="#v06">
-        <span class="map-num">05</span>
-        <strong>0.6 &middot; Reach and real speech</strong>
-        <p>7 November 2026 &middot; 5 fixes</p>
-      </a>
-      <a class="map-card" href="#v07">
-        <span class="map-num">06</span>
-        <strong>0.7 &middot; Real calls</strong>
-        <p>19 December 2026 &middot; 5 fixes</p>
-      </a>
-      <a class="map-card" href="#results">
-        <span class="map-num">07</span>
-        <strong>Results</strong>
-        <p>Five test sets &middot; 93% on real calls</p>
-      </a>
-      <a class="map-card" href="#check">
-        <span class="map-num">08</span>
-        <strong>Quick check</strong>
-        <p>One sample &middot; 30 seconds</p>
-      </a>
-      <a class="map-card" href="#next">
-        <span class="map-num">09</span>
-        <strong>What comes next</strong>
-        <p>Still open &middot; 6 items</p>
-      </a>
-    </nav>
-
     <section class="progress-section" id="early">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">01</span>Early versions</p>
-        <h2>First fixes <a class="heading-link" href="#early" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Early versions</p>
+        <h2>First fixes</h2>
       </div>
 
       <div class="progress-timeline">
@@ -189,13 +137,12 @@
           </div>
         </article>
       </div>
-      <a class="section-next" href="#v03"><span>Next</span>0.3 Intelligence and context <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <section class="progress-section" id="v03">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">02</span>Phase 0.3, 3 June 2026</p>
-        <h2>Intelligence and context <a class="heading-link" href="#v03" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Phase 0.3, 3 June 2026</p>
+        <h2>Intelligence and context</h2>
       </div>
 
       <div class="progress-timeline">
@@ -256,13 +203,12 @@
           </div>
         </article>
       </div>
-      <a class="section-next" href="#v04"><span>Next</span>0.4 Saved export protection <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <section class="progress-section" id="v04">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">03</span>Phase 0.4, 15 June 2026</p>
-        <h2>Saved export protection <a class="heading-link" href="#v04" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Phase 0.4, 15 June 2026</p>
+        <h2>Saved export protection</h2>
       </div>
 
       <div class="progress-timeline">
@@ -283,13 +229,12 @@
           </div>
         </article>
       </div>
-      <a class="section-next" href="#v05"><span>Next</span>0.5 Built for speech <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <section class="progress-section" id="v05">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">04</span>Phase 0.5, 7 November 2026</p>
-        <h2>Built for speech <a class="heading-link" href="#v05" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Phase 0.5, 7 November 2026</p>
+        <h2>Built for speech</h2>
       </div>
 
       <div class="progress-timeline">
@@ -358,13 +303,12 @@
           </div>
         </article>
       </div>
-      <a class="section-next" href="#v06"><span>Next</span>0.6 Reach and real speech <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <section class="progress-section" id="v06">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">05</span>Phase 0.6, 7 November 2026</p>
-        <h2>Reach and real speech <a class="heading-link" href="#v06" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Phase 0.6, 7 November 2026</p>
+        <h2>Reach and real speech</h2>
       </div>
 
       <div class="progress-timeline">
@@ -409,13 +353,12 @@
           </div>
         </article>
       </div>
-      <a class="section-next" href="#v07"><span>Next</span>0.7 Real calls <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <section class="progress-section" id="v07">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">06</span>Phase 0.7, 19 December 2026</p>
-        <h2>Real calls <a class="heading-link" href="#v07" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Phase 0.7, 19 December 2026</p>
+        <h2>Real calls</h2>
       </div>
 
       <div class="progress-timeline">
@@ -460,13 +403,12 @@
           </div>
         </article>
       </div>
-      <a class="section-next" href="#results"><span>Next</span>The results <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <section class="progress-section" id="results">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">07</span>Results</p>
-        <h2>Measured <a class="heading-link" href="#results" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Results</p>
+        <h2>Measured</h2>
       </div>
 
       <div class="progress-summary-grid" aria-label="Benchmark headline numbers">
@@ -500,25 +442,23 @@
         The computer voice sets share an author with the rules, so treat them as checks rather
         than proof. Everything reruns from <code>benchmarks/</code>.
       </p>
-      <a class="section-next" href="#check"><span>Next</span>The quick check <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <section class="progress-section" id="check">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">08</span>Quick check</p>
-        <h2>What you should see <a class="heading-link" href="#check" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Quick check</p>
+        <h2>What you should see</h2>
       </div>
       <p class="progress-note">
         Load the Spoken digits sample. The card, email, code and name are all removed.
         Turn spoken mode off and only the name is caught.
       </p>
-      <a class="section-next" href="#next"><span>Next</span>What comes next <span aria-hidden="true">&darr;</span></a>
     </section>
 
     <section class="progress-section" id="next">
       <div class="section-heading">
-        <p class="eyebrow"><span class="sec-num">09</span>Still open</p>
-        <h2>What comes next <a class="heading-link" href="#next" aria-label="Link to this section">#</a></h2>
+        <p class="eyebrow">Still open</p>
+        <h2>What comes next</h2>
       </div>
 
       <div class="progress-summary-grid">
@@ -557,7 +497,6 @@
         Found a miss? <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report it</a>
         with fake data. Each one becomes a test.
       </p>
-      <a class="section-next" href="#top"><span>Back</span>To the top <span aria-hidden="true">&uarr;</span></a>
     </section>
   </main>
 
@@ -569,6 +508,6 @@
     <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub</a>
   </footer>
 
-  <script src="sections.js?v=20261219e"></script>
+  <script src="sections.js?v=20261220a"></script>
 </body>
 </html>

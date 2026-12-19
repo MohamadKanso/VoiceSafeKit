@@ -12,7 +12,8 @@ A benchmark for PII as speech-to-text writes it.
 | `human/SCRIPT.md` | SpokenPII-Human: 44 numbered lines (36 with fake PII, 8 without) for a real person to read aloud in one take. |
 | `human.py` | `transcribe memo.m4a --speaker s1 --accent "..."` splits a recording on its "Line N" markers and transcribes it (ffmpeg + faster-whisper); `score` evaluates every speaker so far. |
 | `spokenwoz.py` | Real phone calls: `download DIR` fetches the SpokenWOZ test split (1,000 recorded calls, 250 callers, CC BY-NC 4.0, not copied here); `score DIR` scores the dataset's own transcripts; `transcribe DIR` runs faster-whisper on the real audio, then `score DIR --asr whisper`. `score DIR --dev` scores the 500 dev calls instead (needs `train.json` and `valListFile.json` from SpokenWOZ-Train-Text); call-aware redaction was tuned there, never on the test calls. |
-| `RESULTS.md`, `RESULTS-asr.md`, `RESULTS-spokenwoz.md` | Latest results. |
+| `data/everyday.jsonl`, `everyday.py` | Everyday wording: 138 caller sentences (108 with a fake detail, 30 without) written without looking at the rules, scored one at a time. `--presidio` adds Presidio. |
+| `RESULTS.md`, `RESULTS-asr.md`, `RESULTS-spokenwoz.md`, `RESULTS-everyday.md` | Latest results. |
 
 Scoring rules:
 

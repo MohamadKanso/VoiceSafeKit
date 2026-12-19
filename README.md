@@ -150,8 +150,8 @@ channel; the agent's words as the dataset wrote them, since an agent knows what 
 
 | Detector | Details protected | False alarms (600-turn sample) |
 |---|---:|---:|
-| **VoiceSafeKit 0.7, call-aware** | **94%** (1,948/2,073) | **2.1%** (13/612) |
-| VoiceSafeKit 0.7, one turn at a time | 14% (300/2,073) | 0.3% (2/612) |
+| **VoiceSafeKit 0.7.1, call-aware** | **94%** (1,951/2,073) | **2.1%** (13/612) |
+| VoiceSafeKit 0.7.1, one turn at a time | 15% (321/2,073) | 0.3% (2/612) |
 | Microsoft Presidio 2.2 | 30% (615/2,073) | 16.0% (98/612) |
 
 <sub>20 calls whose audio holds a different conversation from their transcript, and 4 mono
@@ -164,6 +164,23 @@ careful than with their own. Misses are mostly very long spellings with words in
 4.0, so no audio or text from it is in this repo; reproduce with
 `python benchmarks/spokenwoz.py download DIR` and `python benchmarks/spokenwoz.py score DIR --presidio`.
 
+### Everyday wording
+
+One sentence at a time, with no call around it: "My PIN's 7392", "Code's 448 209", "Hi,
+it's Sarah Collins". 138 sentences written without looking at the rules, 108 with a fake
+detail and 30 without. 0.7.1 was tuned on a separate set; this one was scored once.
+
+| Detector | Details protected | False alarms |
+|---|---:|---:|
+| **VoiceSafeKit 0.7.1** | **84%** (91/108) | **0%** (0/30) |
+| VoiceSafeKit 0.7.0 | 68% (73/108) | 0% (0/30) |
+| Microsoft Presidio 2.2 | 65% (70/108) | 43% (13/30) |
+
+Every card, phone number, email and passport was caught. Still weak: names with no cue
+("Siobhan O'Sullivan, that's me") and dates with no birth word. Full table:
+[`benchmarks/RESULTS-everyday.md`](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-everyday.md);
+rerun with `python benchmarks/everyday.py --presidio`.
+
 ### Computer voices
 
 **Held-out TTS speech.** New scripts read aloud by a British TTS
@@ -173,14 +190,16 @@ recovered from the redacted transcript.
 
 | Detector | PII protected (not leaked) | False alarms on no-PII |
 |---|---:|---:|
-| **VoiceSafeKit 0.7** (same as 0.6) | **98%** (106/108) | **2%** (1/40) |
+| **VoiceSafeKit 0.7.1** | **99%** (107/108) | **2%** (1/40) |
+| VoiceSafeKit 0.7.0 (same as 0.6) | 98% (106/108) | 2% (1/40) |
 | VoiceSafeKit 0.5 | 94% (102/108) | 2% (1/40) |
-| VoiceSafeKit 0.7, spoken mode off | 87% (94/108) | 2% (1/40) |
+| VoiceSafeKit 0.7.1, spoken mode off | 88% (95/108) | 2% (1/40) |
 | Microsoft Presidio 2.2 | 65% (70/108) | 42% (17/40) |
 
-The three failures are published in
+The three 0.7.0 failures are published in
 [#9](https://github.com/MohamadKanso/VoiceSafeKit/issues/9): a PIN Whisper wrote as money
 (`$4,990`), a comma before the birth year, and a mangled date read as a phone number.
+0.7.1 fixes the comma, so that one is no longer unseen.
 
 <details>
 <summary>First real-speech set (Samantha voice, Whisper base.en)</summary>

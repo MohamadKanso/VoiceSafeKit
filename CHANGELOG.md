@@ -3,6 +3,37 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## Phase 0.7.1 · Everyday Wording (19 December 2026)
+
+0.7 caught PINs, codes, birth dates and names only in fixed wording ("PIN is", "my name
+is"). People say them in many other ways, so one sentence at a time it caught 68% of the
+details in a new test set. 0.7.1 catches 84%, still with no false alarms.
+
+- **PINs:** "My PIN's 7392", "I changed my PIN to 6029", "wrong PIN but I'm typing 4410",
+  "it's 2468, that's my pin". "Pin it to the top of the page" is left alone, and so are
+  years and amounts near the word ("same PIN since 2015", "2500 pounds").
+- **Codes:** "The code is 552 017", "Code's 448 209", "the passcode says 771-209", and a
+  six digit number from a text or an app ("I got a text with 284 931", "enter 827 640").
+  Dress, area, error and promo codes are left alone, and so are quantities ("250 000
+  points").
+- **Birth dates:** "birthday's the 2nd of August 1995", "DOB, 11/09/1983" and a comma
+  before the year ("the 14th of February, 1979").
+- **Names:** "Hi, it's Sarah Collins", "I'm Chen Wei", "Mark Thompson here", "under the
+  name Liam Byrne", "my husband, David Okonkwo". An introduction needs two capitalised
+  words, and places, brands, days and services are never names ("This is British
+  Airways", "It's New York").
+- **New benchmark:** `benchmarks/everyday.py` scores 138 sentences written without looking
+  at the rules (108 with a fake detail, 30 without). The rules were tuned on a separate set
+  and this one was scored once: **0.7.1 84% (91/108), 0.7.0 68%, Presidio 65%**, with
+  0, 0 and 13 false alarms out of 30. Still weak: names with no cue ("Siobhan O'Sullivan,
+  that's me") and dates with no birth word.
+- **Nothing else moved:** real calls 93% with 1.6% false alarms, synthetic 100%. The same
+  calls through Whisper rise from 14% to 15% one turn at a time (names said as "this is
+  ..."). The held out computer voice set rises from 98% to 99%: the comma before the
+  birth year in [#9](https://github.com/MohamadKanso/VoiceSafeKit/issues/9) is fixed.
+- The browser demo runs the same rules. Python and JavaScript give the same result on all
+  1,091 test sentences.
+
 ## Phase 0.7 - Real Calls (19 December 2026)
 
 VoiceSafeKit was tested on 1,000 recorded phone calls and the result was poor: callers give

@@ -444,11 +444,12 @@ const patternRules = [
       "Dates of birth are used in identity verification. Redact unless the context makes transmission necessary.",
     replacement: "[date of birth removed]",
     pattern: new RegExp(
-      String.raw`\b(?:born|dob|date of birth|d\.o\.b|birthday)\s*(?:is|was|on|:)?\s*` +
+      String.raw`\b(?:born|dob|date of birth|d\.o\.b|birthday|birth date)(?:['’]s)?` +
+        String.raw`\s*,?\s*(?:is|was|on|:)?\s*,?\s*` +
         String.raw`(?:the\s+)?(?:\d{1,2}[-/]\d{1,2}[-/]\d{2,4}` +
         String.raw`|\d{4}[-/]\d{1,2}[-/]\d{1,2}` +
         String.raw`|(?:${MONTH_NAMES})\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}` +
-        String.raw`|\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:${MONTH_NAMES})\.?\s+\d{4})\b`,
+        String.raw`|\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:${MONTH_NAMES})\.?,?\s+\d{4})\b`,
       "gi"
     ),
   },
@@ -532,6 +533,46 @@ const patternRules = [
     ),
   },
   {
+    kind: "pin",
+    label: "PIN",
+    severity: "high",
+    confidence: 0.85,
+    explanation: "PINs unlock cards, phones and accounts. Never send them to a model.",
+    replacement: "[PIN removed]",
+    // "My PIN's 7392", "changed my PIN to 6029" (generated from rules.py)
+    pattern: new RegExp(String.raw`\bpin\b(?!\s+(?:it|this|that|them|these|those|the|a|an|me|him|her|us|you|down|up|on|onto|my|your|our|their|his|its)\b)(?!\s+to\s+(?!\d))[^.!?\n\d£$€]{0,40}?(?<![£$€\d])(?<!\d )(?<!\d-)(?:(?<!since )(?<!in )(?<!from )(?<!until )(?<!till )(?<!by )(?<!before )(?<!after )(?<!of )(?<!year )|(?!(?:19|20)\d\d\b))\b(?<v>\d(?:[ -]?\d){3,5})(?![ -]?\d)\b(?!\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\b))`, "gid"),
+  },
+  {
+    kind: "pin",
+    label: "PIN",
+    severity: "high",
+    confidence: 0.85,
+    explanation: "PINs unlock cards, phones and accounts. Never send them to a model.",
+    replacement: "[PIN removed]",
+    // "it's 2468, that's my pin" (generated from rules.py)
+    pattern: new RegExp(String.raw`(?<![£$€\d])(?<!\d )(?<!\d-)(?:(?<!since )(?<!in )(?<!from )(?<!until )(?<!till )(?<!by )(?<!before )(?<!after )(?<!of )(?<!year )|(?!(?:19|20)\d\d\b))\b(?<v>\d(?:[ -]?\d){3,5})(?![ -]?\d)\b(?!\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\b))[^.!?\n\d]{0,25}?\b(?:my|the|your|his|her|our|their)\s+(?:\w+\s+)?pin\b`, "gid"),
+  },
+  {
+    kind: "otp",
+    label: "One-time or verification code",
+    severity: "high",
+    confidence: 0.85,
+    explanation: "Verification and one-time codes are live credentials. Reading one out is the classic step in an account-takeover scam.",
+    replacement: "[verification code removed]",
+    // "The code is 552 017", "Code's 448 209" (generated from rules.py)
+    pattern: new RegExp(String.raw`(?<!dress )(?<!discount )(?<!promo )(?<!promotional )(?<!voucher )(?<!coupon )(?<!gift )(?<!area )(?<!post )(?<!postal )(?<!zip )(?<!sort )(?<!country )(?<!dialling )(?<!dialing )(?<!qr )(?<!bar )(?<!error )(?<!tax )(?<!product )(?<!source )(?<!morse )(?<!colour )(?<!color )(?<!reference )(?<!booking )(?<!confirmation )(?<!tracking )(?<!order )(?<!referral )\b(?:pass)?code(?:['’]s)?\b[^.!?\n\d£$€]{0,40}?(?<![£$€\d])(?<!\d )(?<!\d-)(?:(?<!since )(?<!in )(?<!from )(?<!until )(?<!till )(?<!by )(?<!before )(?<!after )(?<!of )(?<!year )|(?!(?:19|20)\d\d\b))\b(?<v>\d(?:[ -]?\d){3,7})(?![ -]?\d)\b(?!\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\b))`, "gid"),
+  },
+  {
+    kind: "otp",
+    label: "One-time or verification code",
+    severity: "high",
+    confidence: 0.8,
+    explanation: "A six-digit number from a text or an app is almost always a one-time code. Reading one out is the classic step in an account-takeover scam.",
+    replacement: "[verification code removed]",
+    // "I got a text with 284 931", "enter 827 640" (generated from rules.py)
+    pattern: new RegExp(String.raw`\b(?:texted|text(?:\s+message)?|sms|app|authenticator|enter|entered|type in|typed in|put in|sent me|gave me)\b[^.!?\n\d£$€]{0,30}?(?<![£$€\d])(?<!\d )(?<!\d-)\b(?<v>\d{3}[ -]?\d{3}|\d\d[ -]\d\d[ -]\d\d|\d(?: \d){5})(?![ -]?\d)\b(?!\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\b))`, "gid"),
+  },
+  {
     kind: "passport",
     label: "Passport number",
     severity: "critical",
@@ -575,6 +616,56 @@ const patternRules = [
         String.raw`(?<v>[A-Z][a-z]+(?:[ -](?!And\b|I\b)[A-Z][a-z'-]+){0,2})`,
       "gd"
     ),
+  },
+  {
+    kind: "person_name",
+    label: "Person name",
+    severity: "medium",
+    confidence: 0.75,
+    explanation: "The speaker introduced themselves by name. Names identify people.",
+    replacement: "[name removed]",
+    // "Hi, it's Sarah Collins", "I'm Chen Wei" (generated from rules.py)
+    pattern: new RegExp(String.raw`\b(?:[Ii][Tt]['’][Ss]|[Ii][Tt]\s+[Ii][Ss]|[Tt][Hh][Ii][Ss]\s+[Ii][Ss]|[Ii]['’][Mm]|[Ii]\s+[Aa][Mm])\s+(?<v>(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?(?:\s+(?!And\b|I\b)(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?){1,2})`, "gd"),
+  },
+  {
+    kind: "person_name",
+    label: "Person name",
+    severity: "medium",
+    confidence: 0.75,
+    explanation: "A booking or account was put under this name. Names identify people.",
+    replacement: "[name removed]",
+    // "under the name Liam Byrne" (generated from rules.py)
+    pattern: new RegExp(String.raw`\b[Uu][Nn][Dd][Ee][Rr]\s+[Tt][Hh][Ee]\s+[Nn][Aa][Mm][Ee](?:\s+[Oo][Ff])?\s+(?<v>(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?(?:\s+(?!And\b|I\b)(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?){0,2})`, "gd"),
+  },
+  {
+    kind: "person_name",
+    label: "Person name",
+    severity: "medium",
+    confidence: 0.75,
+    explanation: "A booking or account was put under this name. Names identify people.",
+    replacement: "[name removed]",
+    // "The booking's under Anna Kowalski" (generated from rules.py)
+    pattern: new RegExp(String.raw`\b(?:[Bb][Oo][Oo][Kk][Ii][Nn][Gg]|[Bb][Oo][Oo][Kk][Ee][Dd]|[Rr][Ee][Ss][Ee][Rr][Vv][Aa][Tt][Ii][Oo][Nn]|[Rr][Ee][Ss][Ee][Rr][Vv][Ee][Dd]|[Oo][Rr][Dd][Ee][Rr]|[Tt][Aa][Bb][Ll][Ee]|[Rr][Oo][Oo][Mm]|[Aa][Cc][Cc][Oo][Uu][Nn][Tt]|[Ii][Tt]|[Tt][Hh][Aa][Tt]|[Pp][Uu][Tt]\s+[Ii][Tt]|[Bb][Oo][Oo][Kk]\s+[Ii][Tt]|[Hh][Aa][Vv][Ee]\s+[Ii][Tt]|[Ee][Vv][Ee][Rr][Yy][Tt][Hh][Ii][Nn][Gg])(?:['’][Ss])?(?:\s+(?:[Ii][Ss]|[Ww][Aa][Ss]))?\s+[Uu][Nn][Dd][Ee][Rr]\s+(?<v>(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?(?:\s+(?!And\b|I\b)(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?){1,2})`, "gd"),
+  },
+  {
+    kind: "person_name",
+    label: "Person name",
+    severity: "medium",
+    confidence: 0.75,
+    explanation: "The speaker named someone close to them. Names identify people.",
+    replacement: "[name removed]",
+    // "It's for my husband, David Okonkwo" (generated from rules.py)
+    pattern: new RegExp(String.raw`\b[Mm][Yy]\s+(?:[Hh][Uu][Ss][Bb][Aa][Nn][Dd]|[Ww][Ii][Ff][Ee]|[Pp][Aa][Rr][Tt][Nn][Ee][Rr]|[Ss][Oo][Nn]|[Dd][Aa][Uu][Gg][Hh][Tt][Ee][Rr]|[Mm][Uu][Mm]|[Mm][Oo][Mm]|[Mm][Oo][Tt][Hh][Ee][Rr]|[Dd][Aa][Dd]|[Ff][Aa][Tt][Hh][Ee][Rr]|[Bb][Rr][Oo][Tt][Hh][Ee][Rr]|[Ss][Ii][Ss][Tt][Ee][Rr]|[Bb][Oo][Yy][Ff][Rr][Ii][Ee][Nn][Dd]|[Gg][Ii][Rr][Ll][Ff][Rr][Ii][Ee][Nn][Dd]|[Ff][Ii][Aa][Nn][Cc][Ee]|[Ff][Ii][Aa][Nn][Cc][Ee][Ee]|[Ff][Rr][Ii][Ee][Nn][Dd]|[Cc][Oo][Ll][Ll][Ee][Aa][Gg][Uu][Ee]|[Bb][Oo][Ss][Ss]|[Gg][Rr][Aa][Nn][Dd][Ss][Oo][Nn]|[Gg][Rr][Aa][Nn][Dd][Dd][Aa][Uu][Gg][Hh][Tt][Ee][Rr]|[Gg][Rr][Aa][Nn][Dd][Mm][Oo][Tt][Hh][Ee][Rr]|[Gg][Rr][Aa][Nn][Dd][Ff][Aa][Tt][Hh][Ee][Rr]|[Nn][Aa][Nn]|[Gg][Rr][Aa][Nn]|[Uu][Nn][Cc][Ll][Ee]|[Aa][Uu][Nn][Tt]|[Aa][Uu][Nn][Tt][Ii][Ee]|[Cc][Oo][Uu][Ss][Ii][Nn]|[Cc][Hh][Ii][Ll][Dd]|[Kk][Ii][Dd]|[Cc][Aa][Rr][Ee][Rr]|[Ff][Ll][Aa][Tt][Mm][Aa][Tt][Ee]|[Hh][Oo][Uu][Ss][Ee][Mm][Aa][Tt][Ee]|[Nn][Ee][Ii][Gg][Hh][Bb][Oo][Uu][Rr])(?:['’][Ss]\s+[Nn][Aa][Mm][Ee]\s+[Ii][Ss]|\s+(?:[Ii][Ss]|[Cc][Aa][Ll][Ll][Ee][Dd]))?,?\s+(?<v>(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?(?:\s+(?!And\b|I\b)(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?){0,2})`, "gd"),
+  },
+  {
+    kind: "person_name",
+    label: "Person name",
+    severity: "medium",
+    confidence: 0.75,
+    explanation: "The speaker introduced themselves by name. Names identify people.",
+    replacement: "[name removed]",
+    // "Mark Thompson here", "Tom Whitfield speaking" (generated from rules.py)
+    pattern: new RegExp(String.raw`(?:^|[.,!?;]\s*|\b(?:[Hh][Ii]|[Hh][Ee][Ll][Ll][Oo]|[Hh][Ee][Yy]|[Yy][Ee][Aa][Hh]|[Yy][Ee][Ss]|[Uu][Mm]|[Uu][Hh]|[Oo][Hh]|[Ss][Oo]|[Oo][Kk]|[Oo][Kk][Aa][Yy])\b,?\s+)(?<v>(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?(?:\s+(?!And\b|I\b)(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?){1,2})\s+(?:[Hh][Ee][Rr][Ee]|[Ss][Pp][Ee][Aa][Kk][Ii][Nn][Gg])\b`, "gd"),
   },
   {
     kind: "postcode",
@@ -727,6 +818,7 @@ function matchesForRule(text, rule) {
     if (rule.kind === "ip_address" && (matched === "0.0.0.0" || matched === "255.255.255.255")) continue;
     if (rule.kind === "phone" && looksLikeDate(matched)) continue;
     if (rule.kind === "national_insurance" && !passesNinoContext(matched, text, mStart)) continue;
+    if (rule.kind === "person_name" && !looksLikeName(matched)) continue;
 
     matches.push({
       kind: rule.kind,
@@ -742,6 +834,36 @@ function matchesForRule(text, rule) {
     if (rule.singleMatch) break;
   }
   return matches;
+}
+
+// Capitalised words that are not names: places, brands, days, services, plain words.
+const NOT_NAMES = new Set(
+  `
+    account accounts afternoon airlines airport airways also always am amazon america
+    american and apple are argos asda at avenue back bank bar barclays be billing birmingham
+    bristol britain british bt cafe calling cambridge care center centre christmas church
+    cinema city college customer customers december department desk done easter ebay
+    edinburgh ee england english europe european evening express facebook february fine
+    first for friday gallery glasgow going good google great guest guesthouse halifax hall
+    happy help her here his home hotel house hsbc in inn instagram ireland irish is it its
+    january just kitchen lane last leeds liverpool lloyds lodge london looking manchester
+    march mastercard menu microsoft monday monzo morning museum my nationwide natwest
+    netflix never new next night no not november october of office ok okay on one or our
+    oxford paris paypal pizza privacy profile ready really reception restaurant revolut road
+    sainsbury sainsburys sales santander saturday scotland scottish security september
+    service services settings sky sorry speaking starling station still street sunday
+    support sure team tesco thank thanks that the theatre their there this three thursday to
+    today tomorrow town trying tuesday two uber university very virgin visa vodafone wales
+    was wednesday weekend well welsh whatsapp yes yesterday york you your
+  `
+    .trim()
+    .split(/\s+/)
+);
+
+// Drop "British Airways", "New York", "Monday Morning": not names.
+function looksLikeName(value) {
+  const words = value.match(/[A-Za-z]+/g) || [];
+  return words.length > 0 && !words.some((w) => NOT_NAMES.has(w.toLowerCase()));
 }
 
 function adjustedConfidence(rule, matched) {

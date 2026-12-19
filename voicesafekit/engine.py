@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from voicesafekit.context import context_findings
 from voicesafekit.models import AnalysisResult, ConversationResult, ConversationTurn, Finding
-from voicesafekit.rules import INTENT_RULES, PATTERN_RULES, PatternRule
+from voicesafekit.rules import INTENT_RULES, NOT_NAMES, PATTERN_RULES, PatternRule
 from voicesafekit.spoken import NormalizedText, normalize_spoken
 
 SEVERITY_POINTS = {
@@ -159,6 +159,9 @@ def _matches_for_rule(transcript: str, rule: PatternRule) -> list[Finding]:
         if rule.kind == "phone" and _looks_like_date(matched_text):
             continue
 
+        if rule.kind == "person_name" and not _looks_like_name(matched_text):
+            continue
+
         if rule.kind == "national_insurance" and not _passes_nino_context(
             matched_text, transcript, m_start
         ):
@@ -203,6 +206,12 @@ def _adjusted_confidence(
     if rule.kind == "phone" and matched_text.strip().startswith("+"):
         conf = min(1.0, conf + 0.08)
     return round(conf, 4)
+
+
+def _looks_like_name(value: str) -> bool:
+    """Drop "British Airways", "New York", "Monday Morning": not names."""
+    words = re.findall(r"[A-Za-z]+", value)
+    return bool(words) and not any(w.lower() in NOT_NAMES for w in words)
 
 
 def _remove_overlaps(findings: list[Finding]) -> list[Finding]:

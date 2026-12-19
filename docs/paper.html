@@ -867,12 +867,12 @@
         <div class="rule-card">
           <p class="rule-card-kind high">High</p>
           <h4>PIN</h4>
-          <p>"My pin is four eight two one". Only the digits are redacted.</p>
+          <p>"My PIN's 7392", "changed my PIN to 6029", "2468, that's my pin". Only the digits are redacted.</p>
         </div>
         <div class="rule-card">
           <p class="rule-card-kind high">High</p>
           <h4>One-time code</h4>
-          <p>Verification, login and 2FA codes, or "the code they just sent me". Flagged as a scam pattern.</p>
+          <p>Verification and login codes, "Code's 448 209", or six digits from a text or an app. Flagged as a scam pattern.</p>
         </div>
         <div class="rule-card">
           <p class="rule-card-kind critical">Critical</p>
@@ -897,12 +897,12 @@
         <div class="rule-card">
           <p class="rule-card-kind medium">Medium</p>
           <h4>Date of birth</h4>
-          <p>After born, DOB or birthday: numeric and month-name dates, including spoken ordinals.</p>
+          <p>After born, DOB or birthday: numeric and month name dates, spoken ordinals and a comma before the year.</p>
         </div>
         <div class="rule-card">
           <p class="rule-card-kind medium">Medium</p>
           <h4>Person name</h4>
-          <p>Self-introductions: "my name is Alex Rivera". Only the name is redacted.</p>
+          <p>Introductions: "my name is Alex Rivera", "it's Sarah Collins", "Mark Thompson here", "under the name Liam Byrne". Only the name is redacted.</p>
         </div>
         <div class="rule-card">
           <p class="rule-card-kind medium">Medium</p>
@@ -1263,10 +1263,10 @@
           <tr><td>Email address</td><td style="color:var(--text)">98%</td><td>Pattern is highly specific</td></tr>
           <tr><td>API key</td><td style="color:var(--text)">97%</td><td>Vendor prefixes and fixed lengths</td></tr>
           <tr><td>Social Security Number</td><td style="color:var(--text)">95%</td><td>Pattern + invalid-range filter (90% for the no-dash spoken form)</td></tr>
-          <tr><td>PIN / one-time code</td><td style="color:var(--text)">90%</td><td>Only fires after an explicit keyword</td></tr>
+          <tr><td>PIN / one-time code</td><td style="color:var(--text)">85 to 90%</td><td>Needs PIN or code in the same sentence, or a text or app for six digits</td></tr>
           <tr><td>IBAN / Bank account</td><td style="color:var(--text)">88%</td><td>Pattern + mod-97 checksum</td></tr>
           <tr><td>Phone number</td><td style="color:var(--text)">85%</td><td>Prone to false positives from digit sequences</td></tr>
-          <tr><td>Person name</td><td style="color:var(--text)">80%</td><td>Self-introductions only; capitalisation depends on the STT</td></tr>
+          <tr><td>Person name</td><td style="color:var(--text)">75 to 80%</td><td>Introductions only; capitalisation depends on the STT</td></tr>
           <tr><td>UK postcode</td><td style="color:var(--text)">75%</td><td>Short pattern that can collide with product codes</td></tr>
           <tr><td>Emotional distress</td><td style="color:var(--text)">70%</td><td>Nuanced language, intent is ambiguous</td></tr>
           <tr><td>Coercion signal</td><td style="color:var(--text)">65%</td><td>Hardest to detect reliably from text alone</td></tr>
@@ -1866,9 +1866,48 @@
       </div>
     </div>
 
-    <!-- Closing - renumbered -->
     <div class="section" id="s18">
-      <p class="section-num">18 · Closing</p>
+      <p class="section-num">18 · Everyday wording</p>
+      <h2 class="section-title">The same detail, said many ways</h2>
+
+      <p>
+        Call context covers details given in pieces. A detail said in one sentence still needs the rules. People rarely say "my PIN is". They say "My PIN's 7392", "Code's 448 209" or "Hi, it's Sarah Collins". Version 0.7.0 caught only the fixed wording.
+      </p>
+
+      <p>
+        Version 0.7.1 looks for the word PIN or code anywhere in the same sentence. It also takes six digits that follow a text or an app. For names it reads introductions with two capitalised words. Years, amounts and other codes are left alone ("since 2015", "250 000 points", "dress code"). Places, brands and days are never names.
+      </p>
+
+      <p>
+        The test set has 138 sentences written without looking at the rules: 108 with a fake detail and 30 without. The rules were tuned on a separate set of 115 sentences and this one was scored once.
+      </p>
+
+      <table class="severity-table">
+        <thead>
+          <tr><th>Detector</th><th>Details protected</th><th>False alarms</th></tr>
+        </thead>
+        <tbody>
+          <tr><td style="color: var(--text);"><strong>VoiceSafeKit 0.7.1</strong></td><td style="color: var(--text);">84% (91/108)</td><td style="color: var(--text);">0 of 30</td></tr>
+          <tr><td>VoiceSafeKit 0.7.0</td><td>68% (73/108)</td><td>0 of 30</td></tr>
+          <tr><td>Microsoft Presidio 2.2</td><td>65% (70/108)</td><td>13 of 30</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        Every card, phone number, email and passport was caught. What still gets through: names with no cue ("Siobhan O'Sullivan, that's me", "his name's Rajesh Venkataraman") and dates with no birth word. Presidio catches more of those because it reads names and dates anywhere, which is also where its false alarms come from. Real calls did not move: 93% with 1.6% false alarms.
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span>Shell · reproduce the everyday wording benchmark</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre class="code"><span class="n">python benchmarks/everyday.py --presidio</span></pre>
+      </div>
+    </div>
+
+    <div class="section" id="s19">
+      <p class="section-num">19 · Closing</p>
       <h2 class="section-title">What this project is really about</h2>
       <p>
         Voice assistants are getting smarter quickly. The gap between what someone says and what an AI model is allowed to act on needs careful thought. Most of the safety work in this space focuses on model outputs (preventing harmful responses) rather than model inputs (preventing harmful data going in).
@@ -1915,7 +1954,8 @@
     <a href="#s15">15 · Integrations</a>
     <a href="#s16">16 · SpokenPII Benchmark</a>
     <a href="#s17">17 · Real Phone Calls</a>
-    <a href="#s18">18 · Closing</a>
+    <a href="#s18">18 · Everyday Wording</a>
+    <a href="#s19">19 · Closing</a>
   </aside>
 
 </div><!-- end page-outer -->

@@ -49,8 +49,8 @@
       </article>
       <article>
         <span class="small-label">Shipped 19 December 2026</span>
-        <strong>v0.7.0</strong>
-        <p><code>agent_said()</code> lets every integration hear the question.</p>
+        <strong>v0.7.1</strong>
+        <p>PINs, codes and names are caught in everyday words.</p>
       </article>
     </section>
 
@@ -376,6 +376,22 @@
             <p>We transcribed the calls again with Whisper: 94%.</p>
           </div>
         </article>
+        <article class="progress-item current">
+          <div class="progress-marker">34</div>
+          <div>
+            <span class="status-chip">Found 19 Dec 2026</span>
+            <h3>Everyday wording slipped through.</h3>
+            <p>&ldquo;My PIN's 7392&rdquo; and &ldquo;Hi, it's Sarah Collins&rdquo; got past. One sentence at a time it caught 68%.</p>
+          </div>
+        </article>
+        <article class="progress-item current">
+          <div class="progress-marker">35</div>
+          <div>
+            <span class="status-chip">Shipped 19 Dec 2026</span>
+            <h3>PINs, codes, birth dates and names in any wording.</h3>
+            <p>84% on 138 new sentences with no false alarms. Presidio: 65% with 13.</p>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -397,8 +413,13 @@
           <p>Across 13,906 ordinary lines.</p>
         </article>
         <article>
+          <span class="small-label">Everyday sentences</span>
+          <strong>84% vs 65%</strong>
+          <p>138 sentences written without seeing the rules. No false alarms.</p>
+        </article>
+        <article>
           <span class="small-label">Computer voice</span>
-          <strong>98% vs 65%</strong>
+          <strong>99% vs 65%</strong>
           <p>108 lines read aloud, transcribed by Whisper and scored once.</p>
         </article>
         <article>
@@ -438,8 +459,13 @@
         </article>
         <article>
           <span class="small-label">Next up</span>
-          <strong>Three held out misses</strong>
-          <p>A PIN written as money, a comma before a birth year, a date read as a phone number. <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/9">Issue #9</a></p>
+          <strong>Names and dates with no cue</strong>
+          <p>&ldquo;Siobhan O'Sullivan, that's me&rdquo; and a date with no birth word.</p>
+        </article>
+        <article>
+          <span class="small-label">Next up</span>
+          <strong>Two held out misses</strong>
+          <p>A PIN written as money and a date read as a phone number. <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/9">Issue #9</a></p>
         </article>
         <article>
           <span class="small-label">Next up</span>

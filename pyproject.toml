@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voicesafekit"
-version = "0.7.0"
+version = "0.7.1"
 description = "Catch spoken PII (card numbers, SSNs, emails said out loud) before voice transcripts reach an LLM. Zero dependencies, Pipecat and LiveKit drop-ins."
 readme = "README.md"
 requires-python = ">=3.10"

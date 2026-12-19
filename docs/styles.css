@@ -731,6 +731,19 @@ footer a { color: var(--green-2); text-decoration: none; }
 .progress-summary-grid p, .progress-item p, .progress-test-card p, .progress-test-card li { color: var(--muted); font-size: 14px; line-height: 1.65; }
 
 .progress-section { padding: 32px 0 54px; }
+.progress-section[id] { scroll-margin-top: 84px; }
+.phase-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.phase-jump a {
+  padding: 7px 13px;
+  border: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.phase-jump a:hover, .phase-jump a:focus-visible { border-color: var(--green); color: var(--green); box-shadow: 0 0 18px rgba(0,255,132,0.12); }
 .progress-timeline { display: grid; gap: 16px; }
 
 .progress-item {

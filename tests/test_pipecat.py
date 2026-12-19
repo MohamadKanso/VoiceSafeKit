@@ -149,3 +149,33 @@ def test_ordinary_number_endings_are_not_held() -> None:
     assert ends_mid_value("my card number is four two four two")
     assert ends_mid_value("my card number is")
     assert ends_mid_value("my social security number is")
+
+
+def test_output_processor_tells_the_session_what_the_agent_asked() -> None:
+    session = PrivacySession()
+    asyncio.run(
+        run_test(
+            VoiceSafeOutputProcessor(session),
+            frames_to_send=[
+                LLMFullResponseStartFrame(),
+                LLMTextFrame("Could I take your "),
+                LLMTextFrame("phone number?"),
+                LLMFullResponseEndFrame(),
+            ],
+        )
+    )
+    # The caller gives the number in chunks; each chunk is caught.
+    assert session.protect("5 6 1.").text == "[PHONE_1]."
+    assert session.protect("9 1 6.").text == "[PHONE_2]."
+
+
+def test_scripted_lines_count_as_agent_words() -> None:
+    session = PrivacySession()
+    asyncio.run(
+        run_test(
+            VoiceSafeOutputProcessor(session),
+            frames_to_send=[TTSSpeakFrame("Hi! Can I start with your name?")],
+        )
+    )
+    assert session.protect("hugh grover.").text == "[NAME_1]."
+

@@ -12,6 +12,15 @@ to a model, then puts the real values back into the model's reply:
 The same value always gets the same placeholder for the life of the session, so
 multi-turn conversations stay coherent. The mapping lives only in memory.
 
+On a call, also pass the agent's words to ``agent_said``. When the agent asks for
+a detail ("Can I have your phone number?"), the caller's next turns are read as
+that detail, so numbers said in chunks ("5 6 1." "9 1 6.") and names spelled
+letter by letter are caught too:
+
+    session.agent_said("Can I have your phone number?")
+    session.protect("sure, it's 5 6 1.").text    # "sure, it's [PHONE_1]."
+    session.protect("9 1 6.").text               # "[PHONE_2]."
+
 Credentials (passwords, PINs, CVVs, one-time codes, API keys) are never stored,
 so they can never be restored into a reply or spoken back by a TTS voice.
 """
@@ -21,6 +30,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from voicesafekit.context import CallContext
 from voicesafekit.engine import analyze_transcript
 from voicesafekit.models import AnalysisResult, Finding
 from voicesafekit.rules import INTENT_RULES
@@ -45,6 +55,8 @@ PLACEHOLDER_TAGS: dict[str, str] = {
     "api_key": "API_KEY",
     "person_name": "NAME",
     "postcode": "POSTCODE",
+    "id_number": "ID",
+    "vehicle_plate": "PLATE",
 }
 
 # Never kept in memory, never restored into model output.
@@ -82,23 +94,48 @@ class Protected:
 class PrivacySession:
     """Consistent, reversible placeholders across a whole conversation."""
 
-    def __init__(self, *, spoken: bool = True, restore_credentials: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        spoken: bool = True,
+        restore_credentials: bool = False,
+        call_aware: bool = True,
+    ) -> None:
         self.spoken = spoken
         self._never_restore = frozenset() if restore_credentials else NEVER_RESTORE
         self._values: dict[str, str] = {}  # placeholder -> original text
         self._by_key: dict[tuple[str, str], str] = {}  # (kind, canonical) -> placeholder
         self._counters: dict[str, int] = {}
+        self.call: CallContext | None = CallContext() if call_aware else None
+        """What the caller is in the middle of giving (None when call_aware=False)."""
 
     # public API
 
-    def protect(self, text: str) -> Protected:
-        """Analyse ``text`` and replace personal data with placeholders.
+    def agent_said(self, text: str) -> None:
+        """Note the agent's words (a whole turn or streamed chunks).
+
+        If the agent asked for a personal detail, the caller's next turns are
+        read as that detail. The framework integrations call this for you.
+        """
+        if self.call is not None:
+            self.call.agent_said(text)
+
+    def protect(self, text: str, *, expect: str | None = None) -> Protected:
+        """Analyse a caller turn and replace personal data with placeholders.
 
         Safety intents (medical, emergency, distress ...) are reported in
         ``result`` but left in the text, because the model needs them to respond
         well. Check ``Protected.blocked`` before forwarding.
+
+        ``expect`` overrides what the caller is expected to be giving; by default
+        it comes from what the agent said (see ``agent_said``).
         """
-        result = analyze_transcript(text, spoken=self.spoken)
+        tracked = expect is None and self.call is not None
+        if tracked:
+            expect = self.call.expecting(text)
+        result = analyze_transcript(text, spoken=self.spoken, expect=expect)
+        if tracked:
+            self.call.caller_said(result)
         pii = [f for f in result.findings if f.kind not in INTENT_KINDS]
         chunks: list[str] = []
         used: list[tuple[str, str]] = []
@@ -141,10 +178,12 @@ class PrivacySession:
         return {f"[{k}]": v for k, v in self._values.items()}
 
     def clear(self) -> None:
-        """Forget every stored value."""
+        """Forget every stored value and where the call is."""
         self._values.clear()
         self._by_key.clear()
         self._counters.clear()
+        if self.call is not None:
+            self.call.reset()
 
     # internals
 

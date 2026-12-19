@@ -43,18 +43,18 @@
     <section class="progress-summary-grid" aria-label="Current progress summary">
       <article>
         <span class="small-label">Current phase</span>
-        <strong>Phase 0.6</strong>
-        <p>Reach and real speech: Open WebUI and LiteLLM adapters, audio bleeping, Whisper number formatting and a held-out real-speech benchmark.</p>
+        <strong>Phase 0.7</strong>
+        <p>Real calls: tested on 1,000 recorded phone calls, where checking one turn at a time caught only 6% of details, and fixed with call-aware redaction.</p>
       </article>
       <article>
         <span class="small-label">Latest additions</span>
-        <strong>98% on unseen speech</strong>
-        <p>On a held-out set spoken by a new voice and transcribed by a bigger Whisper model, 0.6 protects 106 of 108 PII utterances. Presidio: 70.</p>
+        <strong>93% on real calls</strong>
+        <p>2,220 caller turns from 723 recorded calls: call-aware 93%, one turn at a time 6%, Presidio 47%. On our own Whisper transcripts: 94%.</p>
       </article>
       <article>
-        <span class="small-label">Shipped 7 November 2026</span>
-        <strong>v0.6.0</strong>
-        <p>Open WebUI and LiteLLM drop-ins, <code>voicesafekit bleep</code> for recordings, the Pipecat split-frame fix and a PyPI release workflow.</p>
+        <span class="small-label">Shipped 19 December 2026</span>
+        <strong>v0.7.0</strong>
+        <p><code>agent_said()</code> and call-aware redaction in the session and in all four integrations, plus the SpokenWOZ real-call benchmark.</p>
       </article>
     </section>
 
@@ -607,7 +607,7 @@
       </div>
 
       <div class="progress-timeline">
-        <article class="progress-item current">
+        <article class="progress-item resolved">
           <div class="progress-marker">26</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #6</span>
@@ -625,7 +625,7 @@
           </div>
         </article>
 
-        <article class="progress-item current">
+        <article class="progress-item resolved">
           <div class="progress-marker">27</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #7</span>
@@ -642,7 +642,7 @@
           </div>
         </article>
 
-        <article class="progress-item current">
+        <article class="progress-item resolved">
           <div class="progress-marker">28</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
@@ -660,7 +660,7 @@
           </div>
         </article>
 
-        <article class="progress-item current">
+        <article class="progress-item resolved">
           <div class="progress-marker">29</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026</span>
@@ -676,7 +676,7 @@
           </div>
         </article>
 
-        <article class="progress-item current">
+        <article class="progress-item resolved">
           <div class="progress-marker">30</div>
           <div>
             <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #9</span>
@@ -695,6 +695,60 @@
       </div>
     </section>
 
+    <!-- Phase 0.7 entries, 19 December 2026 -->
+    <section class="progress-section">
+      <div class="section-heading">
+        <p class="eyebrow">Phase 0.7, 19 December 2026</p>
+        <h2>Real calls</h2>
+      </div>
+
+      <div class="progress-timeline">
+        <article class="progress-item current">
+          <div class="progress-marker">31</div>
+          <div>
+            <span class="status-chip">Found 18 Dec 2026</span>
+            <h3>On real phone calls, 94% of the personal details callers gave went through.</h3>
+            <p>
+              Every earlier test used a computer voice saying one whole value per sentence. On
+              SpokenWOZ, 1,000 recorded calls with real people, callers gave phone and ID numbers
+              in chunks across turns ("4 4 1 7." then "and 0 9, 3.") and spelled names letter by
+              letter. Only 25 of 1,262 number turns held the whole number. Checked one turn at a
+              time, VoiceSafeKit protected 6%; Presidio 47%, mostly by tagging chunks as dates.
+            </p>
+          </div>
+        </article>
+
+        <article class="progress-item current">
+          <div class="progress-marker">32</div>
+          <div>
+            <span class="status-chip">Shipped 19 Dec 2026</span>
+            <h3>The filter could not hear the question, only the answer.</h3>
+            <p>
+              Added call-aware redaction: <code>PrivacySession.agent_said()</code> takes the
+              agent's words, and when they ask for a detail the caller's next turns are read as
+              that detail. Pipecat, LiveKit, Open WebUI and LiteLLM pass the agent's words for
+              you. Tuned on 500 dev calls, then scored once on the test calls: 93% protected
+              with 1.6% false alarms (Presidio: 47% and 15.5%).
+            </p>
+          </div>
+        </article>
+
+        <article class="progress-item current">
+          <div class="progress-marker">33</div>
+          <div>
+            <span class="status-chip">Shipped 19 Dec 2026</span>
+            <h3>The dataset's own transcripts might flatter the result.</h3>
+            <p>
+              The same calls were transcribed again with faster-whisper on the caller's channel
+              of the real audio. About one call in five turned out to hold audio from a
+              different conversation; those are detected and left out. Result: 94% protected
+              call-aware, 14% one turn at a time, 30% for Presidio.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="progress-section">
       <div class="section-heading">
         <p class="eyebrow">SpokenPII benchmark</p>
@@ -702,6 +756,11 @@
       </div>
 
       <div class="progress-summary-grid" aria-label="Benchmark headline numbers">
+        <article>
+          <span class="small-label">Real phone calls</span>
+          <strong>93% vs 47%</strong>
+          <p>2,220 caller turns giving details, from 723 recorded SpokenWOZ calls, against Presidio. One turn at a time: 6%. False alarms 1.6% vs 15.5%.</p>
+        </article>
         <article>
           <span class="small-label">Spoken PII protected</span>
           <strong>100% vs 21%</strong>
@@ -768,6 +827,11 @@
       </div>
 
       <div class="progress-summary-grid">
+        <article>
+          <span class="small-label">Next up</span>
+          <strong>Long spellings on calls</strong>
+          <p>The real-call misses: names spelled with words in between ("c for charlie, r for roger"), "double" inside digit groups, and answers that come after the agent has moved on.</p>
+        </article>
         <article>
           <span class="small-label">Next up</span>
           <strong>Held-out failures</strong>

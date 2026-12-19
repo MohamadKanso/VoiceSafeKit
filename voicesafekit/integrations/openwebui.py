@@ -40,6 +40,7 @@ import uuid
 from collections import OrderedDict
 from typing import Any
 
+from voicesafekit.context import CallContext
 from voicesafekit.session import PrivacySession, Protected, StreamRestorer
 
 DEFAULT_BLOCK_MESSAGE = (
@@ -50,6 +51,12 @@ EMERGENCY_HINT = "If this is an emergency, contact your local emergency number n
 
 _SESSION_TOKEN_KEY = "voicesafekit_session"
 _TEXT_ROLES = frozenset({"user", "assistant", "tool"})
+
+
+def _new_session(spoken: bool) -> PrivacySession:
+    # Each request replays the whole chat, so the filter rebuilds where the call is
+    # from the history itself (see _protect_messages), not from the session.
+    return PrivacySession(spoken=spoken, call_aware=False)
 
 
 class VoiceSafeOpenWebUI:
@@ -209,6 +216,9 @@ class VoiceSafeOpenWebUI:
     def _protect_messages(self, session: PrivacySession, body: dict) -> Protected | None:
         session.spoken = self.spoken
         latest: Protected | None = None
+        # The whole chat is replayed on each request, so where the call is (what the
+        # assistant last asked for) is rebuilt from the history every time.
+        call = CallContext()
         for message in body.get("messages") or []:
             if not isinstance(message, dict) or message.get("role") not in _TEXT_ROLES:
                 continue
@@ -221,7 +231,11 @@ class VoiceSafeOpenWebUI:
                 if not _user:
                     # Replies come back with real values after restore; map those first.
                     text = session.reprotect(text)
-                protected = session.protect(text)
+                    protected = session.protect(text)
+                    call.agent_said(protected.text)
+                else:
+                    protected = session.protect(text, expect=call.expecting(text))
+                    call.caller_said(protected.result)
                 _results.append(protected)
                 return protected.text
 
@@ -246,7 +260,7 @@ class VoiceSafeOpenWebUI:
             # Direct API calls have no chat id: one session per request, carried
             # from inlet to stream/outlet by a token in the live metadata dict.
             if metadata is None:
-                return None, (PrivacySession(spoken=self.spoken) if create else None)
+                return None, (_new_session(self.spoken) if create else None)
             token = metadata.get(_SESSION_TOKEN_KEY)
             if not token:
                 if not create:
@@ -258,7 +272,7 @@ class VoiceSafeOpenWebUI:
         if session is None:
             if not create:
                 return key, None
-            session = self._sessions[key] = PrivacySession(spoken=self.spoken)
+            session = self._sessions[key] = _new_session(self.spoken)
             while len(self._sessions) > self.max_chats:
                 self._sessions.popitem(last=False)
         else:

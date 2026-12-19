@@ -3,6 +3,40 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## Phase 0.7 - Real Calls (19 December 2026)
+
+VoiceSafeKit was tested on 1,000 recorded phone calls and the result was poor: callers give
+numbers in chunks across turns ("5 6 1." ... "9 1 6.") and spell names letter by letter, so
+checking one turn at a time protected only 6% of the details they gave. This release reads
+the call, not just the turn.
+
+### Call-aware redaction
+
+- `PrivacySession.agent_said(text)`: when the agent asks for a detail (phone, email, name,
+  address, postcode, date of birth, card, ID or passport number, number plate, PIN, code),
+  the caller's next turns are read as that detail. Digits, spelled letters, "k for kitty",
+  "my name is ..." and unknown words in a short answer are masked; times and amounts
+  ("7 pm", "2 people") are not. The request ends when the caller stops giving pieces, the
+  agent moves on ("anything else?") or asks something new.
+- A caller who volunteers a detail ("my phone number is 5 6 1") arms the next turns too.
+- `analyze_transcript(text, expect="phone")` sets the expectation by hand;
+  `PrivacySession(call_aware=False)` turns it off. New public names: `CallContext`,
+  `asked_for`. New placeholders: `[ID_n]`, `[PLATE_n]`.
+- Pipecat, LiveKit, Open WebUI and LiteLLM pass the agent's words for you. The gateways
+  rebuild the call from the message history on every request, so placeholders stay stable.
+
+### Real-call benchmark
+
+- `benchmarks/spokenwoz.py` downloads [SpokenWOZ](https://spokenwoz.github.io/) (CC BY-NC
+  4.0, not copied into this repo) and scores every caller turn that gives a profile detail.
+  Tuned on 500 dev calls from the training split; the 723 test calls with details were
+  scored once at the end: **call-aware 93% (2,074/2,220), one turn at a time 6%, Presidio
+  47%**, with 1.6%, 0.2% and 15.5% false alarms on 13,906 ordinary caller turns.
+- `transcribe` runs faster-whisper on the call audio (caller channel, cut by word timings).
+  About one call in five has audio from a different conversation; those are detected and
+  left out. A few files are float WAVs or MP3s; both are handled.
+- The computer-voice sets are unchanged: held-out 98% (106/108), synthetic 100%.
+
 ## Phase 0.6 - Reach and Real Speech (7 November 2026)
 
 VoiceSafeKit now plugs into the two biggest self-hosted LLM gateways, redacts call

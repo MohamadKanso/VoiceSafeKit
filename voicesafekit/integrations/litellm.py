@@ -40,6 +40,7 @@ from typing import Any
 from litellm.integrations.custom_guardrail import CustomGuardrail
 from litellm.types.utils import Delta, ModelResponse, ModelResponseStream, StreamingChoices
 
+from voicesafekit.context import CallContext
 from voicesafekit.session import PrivacySession, Protected, StreamRestorer
 
 DEFAULT_BLOCK_MESSAGE = (
@@ -92,7 +93,9 @@ class VoiceSafeGuardrail(CustomGuardrail):
         data: dict,
         call_type: Any,
     ) -> dict:
-        session = PrivacySession(spoken=self.spoken)
+        # call_aware=False: the history is replayed per request; protect_request
+        # rebuilds where the call is from it.
+        session = PrivacySession(spoken=self.spoken, call_aware=False)
         latest = self.protect_request(session, data)
         if latest is not None and latest.blocked and self.block_on_critical:
             raise _rejection(self.block_reason(latest), latest)
@@ -161,11 +164,16 @@ class VoiceSafeGuardrail(CustomGuardrail):
     def protect_request(self, session: PrivacySession, data: dict) -> Protected | None:
         """Redact a request body in place. Returns the newest user message's result."""
         latest: Protected | None = None
+        call = CallContext()  # what the assistant last asked for, rebuilt from history
 
         def protect(text: str, results: list[Protected], user: bool) -> str:
             if not user:
                 text = session.reprotect(text)  # earlier replies carry restored values
-            protected = session.protect(text)
+                protected = session.protect(text, expect=None)
+                call.agent_said(protected.text)
+            else:
+                protected = session.protect(text, expect=call.expecting(text))
+                call.caller_said(protected.result)
             results.append(protected)
             return protected.text
 

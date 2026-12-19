@@ -49,13 +49,16 @@
     <!-- Hero -->
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">Local voice safety layer v0.6.0</p>
+        <p class="eyebrow">Local voice safety layer v0.7.0</p>
         <h1>Catch the private details speech-to-text writes as words.</h1>
         <p>
           Transcripts say &ldquo;four two four two&hellip;&rdquo; and &ldquo;alex dot rivera at gmail dot com&rdquo;,
           not digits and @ signs, so regex and NER tools miss them. VoiceSafeKit reads spoken
           numbers, emails and dates as written form, finds cards, one-time codes, IDs and
           credentials, then redacts the original transcript in your browser before an LLM sees it.
+          On a call it also hears what the agent asked for, so a phone number given in pieces
+          (&ldquo;5 6 1.&rdquo; &hellip; &ldquo;9 1 6.&rdquo;) is caught: 93% of details on
+          723 recorded phone calls, against 6% one turn at a time.
         </p>
         <div class="hero-actions">
           <a class="button primary" href="#demo">Try the live checker</a>
@@ -66,7 +69,7 @@
 
       <div class="hero-console" aria-label="VoiceSafeKit system summary">
         <div class="console-top">
-          <span>VOICE / SAFE / KIT v0.6.0</span>
+          <span>VOICE / SAFE / KIT v0.7.0</span>
           <span id="heroDecision">REVIEW</span>
         </div>
         <div class="glyph-board" aria-hidden="true">
@@ -120,6 +123,11 @@
           <code role="cell">the code they just texted me is four eight two nine one three</code>
           <span role="cell" class="compare-miss">SAFE, sent as-is</span>
           <span role="cell" class="compare-hit">[OTP_1] + scam warning for the assistant</span>
+        </div>
+        <div class="compare-row" role="row">
+          <code role="cell">Agent: &ldquo;Can I take your phone number?&rdquo; &rarr; Caller: 9 1 6.</code>
+          <span role="cell" class="compare-miss">SAFE, sent as-is</span>
+          <span role="cell" class="compare-hit">[PHONE_2] (v0.7, call-aware)</span>
         </div>
         <div class="compare-row" role="row">
           <code role="cell">I need to build an emergency fund this year</code>
@@ -329,13 +337,43 @@
     <section id="benchmark" class="workflow">
       <div class="section-heading">
         <p class="eyebrow">SpokenPII benchmark</p>
-        <h2>Measured against Microsoft Presidio.</h2>
+        <h2>Measured on real phone calls, against Microsoft Presidio.</h2>
         <p class="section-lede">
-          No public benchmark measured PII the way speech-to-text writes it, so the repo ships
-          one: 540 labelled sentences in written and spoken form, 40 tricky everyday requests,
-          and a set read aloud by a TTS voice and transcribed by Whisper.
+          SpokenWOZ (NeurIPS 2023) has 1,000 recorded test calls: people phoning a human agent
+          and giving made-up details from a profile card. Callers give numbers in chunks across
+          turns and spell names letter by letter, so a filter that checks one turn at a time
+          misses almost everything. Call-aware redaction was tuned on 500 other calls and
+          scored once on these.
         </p>
       </div>
+      <div class="steps bench-grid">
+        <article>
+          <span>Real calls, details protected</span>
+          <h3>93% <small>vs 47%</small></h3>
+          <p>2,220 caller turns giving a phone number, 16-digit ID, name, email or number plate, from 723 recorded calls. The same engine one turn at a time: 6%.</p>
+        </article>
+        <article>
+          <span>Same calls, our own Whisper</span>
+          <h3>94% <small>vs 30%</small></h3>
+          <p>faster-whisper <code>small.en</code> on the caller's channel of the real audio: 1,948 of 2,073 turns protected. One turn at a time: 14%.</p>
+        </article>
+        <article>
+          <span>False alarms, ordinary caller turns</span>
+          <h3>1.6% <small>vs 15.5%</small></h3>
+          <p>217 of 13,906 turns with no personal details had something masked. Presidio's false alarms are mostly digit chunks and times tagged as dates.</p>
+        </article>
+      </div>
+      <p class="section-note">
+        Honest notes: the details are fake and read from a card, so callers may be more careful
+        than with their own. SpokenWOZ is CC BY-NC 4.0, so none of it is in the repo; reproduce
+        with <code>python benchmarks/spokenwoz.py download DIR</code> and
+        <code>score DIR --presidio</code>.
+      </p>
+      <p class="section-lede" style="margin-top: 28px;">
+        The synthetic and computer-voice sets: 540 labelled sentences in written and spoken
+        form, 40 tricky everyday requests, and a set read aloud by a TTS voice and transcribed
+        by Whisper.
+      </p>
       <div class="steps bench-grid">
         <article>
           <span>Spoken PII protected</span>
@@ -357,7 +395,8 @@
         Honest notes: the synthetic set and the detector share an author, so it is a regression
         suite more than proof; Presidio was run with its defaults and is not built for speech.
         Reproduce with <code>python benchmarks/run.py --presidio</code>.
-        <a href="paper.html#s16">Method and full tables</a>
+        <a href="paper.html#s17">Real-call method</a> &middot;
+        <a href="paper.html#s16">Synthetic and TTS tables</a>
       </p>
     </section>
 

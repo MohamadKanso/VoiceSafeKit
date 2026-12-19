@@ -227,3 +227,18 @@ def _hook(name: str):
     from litellm.types.guardrails import GuardrailEventHooks
 
     return GuardrailEventHooks(name)
+
+
+def test_number_given_in_chunks_after_the_assistant_asks() -> None:
+    data = pre(
+        guard(),
+        request(
+            {"role": "assistant", "content": "Can I take your phone number?"},
+            {"role": "user", "content": "sure, 5 6 1."},
+            {"role": "assistant", "content": "5 6 1, okay."},
+            {"role": "user", "content": "9 1 6."},
+        ),
+    )
+    users = [m["content"] for m in data["messages"] if m["role"] == "user"]
+    assert users == ["sure, [PHONE_1].", "[PHONE_2]."]
+

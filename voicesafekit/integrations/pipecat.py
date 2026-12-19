@@ -178,7 +178,12 @@ class VoiceSafeInputProcessor(FrameProcessor):
 
 
 class VoiceSafeOutputProcessor(FrameProcessor):
-    """Restores placeholders in streamed LLM text before it reaches TTS."""
+    """Restores placeholders in streamed LLM text before it reaches TTS.
+
+    It also tells the session what the agent said, so when the agent asks for a
+    detail ("Can I take your phone number?") the caller's next turns are read as
+    that detail, even when it comes in pieces.
+    """
 
     def __init__(self, session: PrivacySession, **kwargs) -> None:
         super().__init__(**kwargs)
@@ -190,7 +195,10 @@ class VoiceSafeOutputProcessor(FrameProcessor):
 
         if isinstance(frame, LLMFullResponseStartFrame):
             self._stream = self.session.stream()
+        elif isinstance(frame, TTSSpeakFrame):
+            self.session.agent_said(frame.text)  # scripted lines: greetings, asks
         elif isinstance(frame, LLMTextFrame):
+            self.session.agent_said(frame.text)  # still placeholders here
             text = self._stream.feed(frame.text)
             if not text:
                 return  # holding back a partial placeholder

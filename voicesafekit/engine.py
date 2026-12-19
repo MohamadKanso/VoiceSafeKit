@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 
+from voicesafekit.context import context_findings
 from voicesafekit.models import AnalysisResult, ConversationResult, ConversationTurn, Finding
 from voicesafekit.rules import INTENT_RULES, PATTERN_RULES, PatternRule
 from voicesafekit.spoken import NormalizedText, normalize_spoken
@@ -17,15 +18,24 @@ SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 DECISION_RANK = {"SAFE": 0, "REDACT": 1, "REVIEW": 2, "BLOCK": 3}
 
 
-def analyze_transcript(transcript: str, *, spoken: bool = True) -> AnalysisResult:
+def analyze_transcript(
+    transcript: str, *, spoken: bool = True, expect: str | None = None
+) -> AnalysisResult:
     """Find privacy and safety risks in a voice assistant transcript.
 
     With ``spoken=True`` (the default) the transcript is first normalised so that
     speech-to-text output such as "four two four two ..." or "alex dot rivera at
     gmail dot com" is checked in its written form. Redaction always applies to
     the original transcript.
+
+    ``expect`` says what the caller was just asked for ("phone", "id_number",
+    "person_name", ... see ``voicesafekit.context.EXPECTABLE_KINDS``). Pieces of
+    that detail are then caught even when said alone: "1 8 7 1.", "h u g h.".
+    ``PrivacySession`` sets it for you from what the agent said.
     """
     findings = _find_risks(transcript, spoken=spoken)
+    if expect:
+        findings = _with_context(transcript, findings, expect)
     score = _score(findings)
     decision = _decision(score, findings)
     safe_transcript = _redact(transcript, findings)
@@ -87,6 +97,25 @@ def _find_risks(transcript: str, *, spoken: bool = True) -> list[Finding]:
     if norm is not None and norm.changed:
         findings = [_to_original(f, norm) for f in findings]
     return _remove_overlaps(sorted(findings, key=lambda f: (f.start, -f.end)))
+
+
+def _with_context(transcript: str, findings: list[Finding], expect: str) -> list[Finding]:
+    """Add the pieces of the expected detail; a rule hit of the same kind joins its run."""
+    others = [f for f in findings if f.kind != expect]
+    same = [f for f in findings if f.kind == expect]
+    runs = context_findings(transcript, expect, covered=[(f.start, f.end) for f in others])
+    merged: list[Finding] = []
+    for run in runs:
+        touching = [f for f in same if f.start <= run.end and run.start <= f.end]
+        if touching:
+            same = [f for f in same if f not in touching]
+            run = replace(
+                run,
+                start=min(run.start, *(f.start for f in touching)),
+                end=max(run.end, *(f.end for f in touching)),
+            )
+        merged.append(run)
+    return sorted([*others, *same, *merged], key=lambda f: f.start)
 
 
 def _to_original(finding: Finding, norm: NormalizedText) -> Finding:

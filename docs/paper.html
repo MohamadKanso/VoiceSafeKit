@@ -646,7 +646,7 @@
 
     <!-- Paper header -->
     <div class="paper-header">
-      <p class="paper-label">Technical paper &middot; v0.6</p>
+      <p class="paper-label">Technical paper &middot; v0.7</p>
       <h1 class="paper-title">How <em>VoiceSafeKit</em> was built</h1>
       <p style="color: var(--muted); font-size: 15px; margin-top: 14px;">
         Speech-to-text writes what people say, not what they mean. This paper explains how VoiceSafeKit reads personal data in that spoken form and keeps it away from the language model behind a voice assistant.
@@ -1797,9 +1797,78 @@
       </p>
     </div>
 
-    <!-- Closing - renumbered -->
     <div class="section" id="s17">
-      <p class="section-num">17 - Closing</p>
+      <p class="section-num">17 - Real phone calls</p>
+      <h2 class="section-title">A detail is not said in one turn</h2>
+
+      <p>
+        Every set above was read by a computer voice, one sentence holding one whole value. Real callers do not talk like that. <a href="https://spokenwoz.github.io/" style="color:var(--green)">SpokenWOZ</a> (NeurIPS 2023) has 1,000 recorded test calls: 250 people in Canada, Singapore, China and South Africa phoning a human agent to book trains, hotels and taxis, and giving made-up details from a profile card when asked: a name, a 10-digit phone number, a 16-digit ID number, an email and a number plate.
+      </p>
+
+      <p>
+        Run turn by turn, VoiceSafeKit 0.6 protected <strong>6%</strong> of those details. Of the 1,262 caller turns that gave a phone or ID number, only 25 held the whole number. The rest were chunks: "4 4 1 7." in one turn, "and 0 9, 3." in the next, with the agent reading each piece back in between. Names and emails were spelled letter by letter, often over several turns. No single turn looks like personal data, so any filter that checks turns one at a time, regex or NER, lets them through.
+      </p>
+
+      <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">Call-aware redaction</h3>
+      <p>
+        A human hearing "9 1 6." knows it is part of a phone number because they heard the question. So the session now hears it too: <code>PrivacySession.agent_said(text)</code> takes the agent's words, and when they ask for a detail, the caller's next turns are read as that detail. Digits, spelled letters, "k for kitty", the words after "my name is", and unknown words in a short answer are masked. Times and amounts ("7 pm", "2 people") are not. The request ends when the caller stops giving pieces, when the agent moves on ("anything else?") or when it asks something new. The Pipecat, LiveKit, Open WebUI and LiteLLM integrations pass the agent's words automatically.
+      </p>
+
+      <h3 style="font-size: 18px; font-weight: 420; margin: 32px 0 16px; color: var(--text);">Method</h3>
+      <p>
+        A caller turn is scored when the dataset marks it as giving a profile detail and a piece of the value is really in its transcript. It counts as protected only if no piece can be read back after redaction: any 3 digits in a row, 3 spelled letters, or a word of the name. Ordinary turns are caller turns with no profile act and no profile value. Each call is replayed through one session. All tuning used 500 dev calls from the training split; the test calls were scored once, at the end.
+      </p>
+
+      <table class="severity-table">
+        <thead>
+          <tr><th>Detector</th><th>Details protected</th><th>False alarms on ordinary turns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td style="color: var(--text);"><strong>VoiceSafeKit 0.7, call-aware</strong></td><td style="color: var(--text);">93% (2,074/2,220)</td><td style="color: var(--text);">1.6% (217/13,906)</td></tr>
+          <tr><td>VoiceSafeKit 0.7, one turn at a time</td><td>6% (127/2,220)</td><td>0.2% (28/13,906)</td></tr>
+          <tr><td>Microsoft Presidio 2.2</td><td>47% (1,034/2,220)</td><td>15.5% (2,151/13,906)</td></tr>
+        </tbody>
+      </table>
+
+      <table class="severity-table">
+        <thead>
+          <tr><th>Detail</th><th>Turns</th><th>Call-aware</th><th>One turn at a time</th><th>Presidio</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Phone number</td><td>458</td><td style="color: var(--text);">97%</td><td>12%</td><td>49%</td></tr>
+          <tr><td>ID number (16 digits)</td><td>804</td><td style="color: var(--text);">94%</td><td>9%</td><td>54%</td></tr>
+          <tr><td>Name</td><td>830</td><td style="color: var(--text);">92%</td><td>0%</td><td>44%</td></tr>
+          <tr><td>Email</td><td>88</td><td style="color: var(--text);">83%</td><td>1%</td><td>11%</td></tr>
+          <tr><td>Number plate</td><td>40</td><td style="color: var(--text);">95%</td><td>0%</td><td>20%</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        These use the dataset's own transcripts. The same calls were also run through faster-whisper <code>small.en</code> on the caller's channel of the real 8 kHz audio, each turn cut out by its word timings: <strong>94% protected call-aware (1,948/2,073), 14% one turn at a time, 30% for Presidio</strong>, with 2.1%, 0.3% and 16.0% false alarms on a 600-turn sample of ordinary turns.
+      </p>
+
+      <div class="callout">
+        <span class="callout-icon">Read these numbers honestly</span>
+        <p>
+          The details are fake and read from a card, so callers may be more careful than with their own. About one call in five has audio from a different conversation than its transcript; those 20 calls (and 4 mono recordings with no separate caller channel) are left out of the Whisper run. Presidio catches about half on the dataset text largely by tagging digit chunks as dates and times, which is also where its false alarms come from. Misses that remain: very long spellings with words in between ("c for charlie, r for roger, ..."), "double" inside digit groups, and answers that arrive after the agent has already moved on.
+        </p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span>Shell - reproduce the real-call benchmark</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre class="code"><span class="n">python benchmarks/spokenwoz.py download DIR</span>            <span class="c"># 2.2 GB test audio + transcripts, CC BY-NC 4.0</span>
+<span class="n">python benchmarks/spokenwoz.py score DIR --presidio</span>     <span class="c"># dataset transcripts</span>
+<span class="n">python benchmarks/spokenwoz.py transcribe DIR</span>          <span class="c"># faster-whisper on the audio</span>
+<span class="n">python benchmarks/spokenwoz.py score DIR --asr whisper</span></pre>
+      </div>
+    </div>
+
+    <!-- Closing - renumbered -->
+    <div class="section" id="s18">
+      <p class="section-num">18 - Closing</p>
       <h2 class="section-title">What this project is really about</h2>
       <p>
         Voice assistants are getting smarter quickly. The gap between what someone says and what an AI model is allowed to act on needs careful thought. Most of the safety work in this space focuses on model outputs (preventing harmful responses) rather than model inputs (preventing harmful data going in).
@@ -1845,7 +1914,8 @@
     <a href="#s14">14 - Placeholders</a>
     <a href="#s15">15 - Integrations</a>
     <a href="#s16">16 - SpokenPII Benchmark</a>
-    <a href="#s17">17 - Closing</a>
+    <a href="#s17">17 - Real Phone Calls</a>
+    <a href="#s18">18 - Closing</a>
   </aside>
 
 </div><!-- end page-outer -->

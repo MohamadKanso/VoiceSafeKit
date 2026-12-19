@@ -296,3 +296,20 @@ def test_example_function_file_loads_like_open_webui() -> None:
     assert hasattr(flt, "valves") and hasattr(module.Filter, "Valves")
     body = call_inlet(flt, inlet_body({"role": "user", "content": "email alex@example.com"}))
     assert body["messages"][0]["content"] == "email [EMAIL_1]"
+
+
+def test_number_given_in_chunks_after_the_assistant_asks() -> None:
+    flt = Filter()
+    messages = [
+        {"role": "assistant", "content": "Can I take your phone number?"},
+        {"role": "user", "content": "sure, 5 6 1."},
+        {"role": "assistant", "content": "5 6 1, okay."},
+        {"role": "user", "content": "9 1 6."},
+    ]
+    body = call_inlet(flt, inlet_body(*[dict(m) for m in messages]))
+    users = [m["content"] for m in body["messages"] if m["role"] == "user"]
+    assert users == ["sure, [PHONE_1].", "[PHONE_2]."]
+    # The next request replays the same history: same placeholders.
+    again = call_inlet(flt, inlet_body(*[dict(m) for m in messages]))
+    assert [m["content"] for m in again["messages"]] == [m["content"] for m in body["messages"]]
+

@@ -78,6 +78,8 @@ class VoiceSafeAgent(Agent):
         async def restored() -> AsyncIterable[str]:
             stream = self.privacy.stream()
             async for chunk in text:
+                # What the agent says decides how the caller's next turns are read.
+                self.privacy.agent_said(chunk)
                 out = stream.feed(chunk)
                 if out:
                     yield out

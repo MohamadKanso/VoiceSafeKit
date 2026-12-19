@@ -11,7 +11,8 @@ A benchmark for PII as speech-to-text writes it.
 | `asr.py` | `transcribe` rebuilds the ASR set (macOS + faster-whisper), `score` evaluates it. |
 | `human/SCRIPT.md` | SpokenPII-Human: 44 numbered lines (36 with fake PII, 8 without) for a real person to read aloud in one take. |
 | `human.py` | `transcribe memo.m4a --speaker s1 --accent "..."` splits a recording on its "Line N" markers and transcribes it (ffmpeg + faster-whisper); `score` evaluates every speaker so far. |
-| `RESULTS.md`, `RESULTS-asr.md` | Latest results. |
+| `spokenwoz.py` | Real phone calls: `download DIR` fetches the SpokenWOZ test split (1,000 recorded calls, 250 callers, CC BY-NC 4.0, not copied here); `score DIR` scores the dataset's own transcripts; `transcribe DIR` runs faster-whisper on the real audio, then `score DIR --asr whisper`. `score DIR --dev` scores the 500 dev calls instead (needs `train.json` and `valListFile.json` from SpokenWOZ-Train-Text); call-aware redaction was tuned there, never on the test calls. |
+| `RESULTS.md`, `RESULTS-asr.md`, `RESULTS-spokenwoz.md` | Latest results. |
 
 Scoring rules:
 
@@ -20,6 +21,14 @@ Scoring rules:
   after spoken-form normalisation (any 4 consecutive digits of a number, the email's local
   part plus `@`, the surname, or the birth year).
 - **Human:** as ASR, except a surname also leaks when Whisper misspells it (70% or more similar).
+- **Real calls (SpokenWOZ):** each caller turn that the dataset marks as giving a profile
+  detail counts if any 3+ character piece of the caller's (generated) name, phone number,
+  ID number, email or number plate is in its transcript, spelled-out letters included. It
+  is protected when no such piece can be read back after redaction. Call-aware redaction
+  replays each call through one `PrivacySession`: agent turns go to `agent_said`, caller
+  turns to `protect`. Ordinary turns are caller turns with no profile act and no profile
+  value; turns where the caller introduces themself ("hello, my name is sam") are left out
+  of them, because that is a real name the dataset didn't label.
 - **False alarms:** a no-PII sentence counts as a false alarm if anything in it was redacted.
 
 The synthetic set was written by the same author as the detector, so treat it as a

@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/MohamadKanso/VoiceSafeKit/actions/workflows/ci.yml"><img src="https://github.com/MohamadKanso/VoiceSafeKit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/voicesafekit/"><img src="https://img.shields.io/pypi/v/voicesafekit?color=00ff84" alt="PyPI version"></a>
   <img src="https://img.shields.io/badge/dependencies-0-00ff84" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/python-3.10%E2%80%933.13-00ff84" alt="Python 3.10-3.13">
   <img src="https://img.shields.io/badge/license-MIT-00ff84" alt="MIT">
@@ -118,136 +119,41 @@ No public benchmark measures PII *as speech-to-text writes it*, so this repo shi
 
 ### Real phone calls
 
-[SpokenWOZ](https://spokenwoz.github.io/) (NeurIPS 2023) has 1,000 recorded test calls:
-people in Canada, Singapore, China and South Africa phoning a human agent and giving made-up
-details from a profile card (name, phone number, a 16-digit ID number, email, number plate).
-Every caller turn that gives one of those details is scored. It counts as protected only if
-no piece of the value (any 3 digits in a row, 3 spelled letters, a name word) can be read
-back after redaction. Call-aware redaction was tuned on 500 dev calls from the training
-split; the test calls were scored once, at the end.
+The fairest test: 723 recorded calls from [SpokenWOZ](https://spokenwoz.github.io/)
+(NeurIPS 2023), where people phone a human agent and give made-up details from a card. A
+detail counts as protected only if no piece of it can be read back. The test calls were
+scored once, after tuning on separate calls.
 
 | Detector | Details protected | False alarms on ordinary caller turns |
 |---|---:|---:|
-| **VoiceSafeKit 0.7, call-aware** | **93%** (2,074/2,220) | **1.6%** (217/13,906) |
-| VoiceSafeKit 0.7, one turn at a time (as 0.6) | 6% (127/2,220) | 0.2% (28/13,906) |
+| **VoiceSafeKit 0.7.1, call-aware** | **93%** (2,074/2,220) | **1.6%** (217/13,906) |
+| VoiceSafeKit 0.7.1, one turn at a time | 6% (127/2,220) | 0.2% (28/13,906) |
 | Microsoft Presidio 2.2 | 47% (1,034/2,220) | 15.5% (2,151/13,906) |
 
-| Detail | Turns | Call-aware | One turn at a time | Presidio |
-|---|---:|---:|---:|---:|
-| Phone number | 458 | 97% | 12% | 49% |
-| ID number (16 digits) | 804 | 94% | 9% | 54% |
-| Name | 830 | 92% | 0% | 44% |
-| Email | 88 | 83% | 1% | 11% |
-| Number plate | 40 | 95% | 0% | 20% |
+One turn at a time fails because callers give numbers in chunks ("4 4 1 7.") and spell out
+names ("h u g h"). So [tell the session what the agent said](#on-a-call-tell-the-session-what-the-agent-said).
 
-Why one turn at a time fails: only 25 of the 1,262 phone and ID-number turns held the whole
-number; the rest were chunks like "4 4 1 7." or "and 0 9 , 3.". Names and emails are
-mostly spelled out ("h u g h"). Presidio catches about half, largely by tagging digit
-chunks as dates and times, which is also where its false alarms come from.
+### Every other test
 
-The same calls through our own speech-to-text (faster-whisper `small.en` on the caller's
-channel; the agent's words as the dataset wrote them, since an agent knows what it said):
+| Test | VoiceSafeKit 0.7.1 | Presidio 2.2 | Full results |
+|---|---:|---:|---|
+| The same calls through our own Whisper | **94%** | 30% | [spokenwoz](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-spokenwoz.md) |
+| Everyday wording, one sentence at a time | **84%** | 65% | [everyday](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-everyday.md) |
+| Computer voice read aloud, then Whisper | **99%** | 65% | [asr-heldout](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-asr-heldout.md) |
+| Synthetic sentences, spoken form | **100%** | 21% | [synthetic](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS.md) |
 
-| Detector | Details protected | False alarms (600-turn sample) |
-|---|---:|---:|
-| **VoiceSafeKit 0.7.1, call-aware** | **94%** (1,951/2,073) | **2.1%** (13/612) |
-| VoiceSafeKit 0.7.1, one turn at a time | 15% (321/2,073) | 0.3% (2/612) |
-| Microsoft Presidio 2.2 | 30% (615/2,073) | 16.0% (98/612) |
-
-<sub>20 calls whose audio holds a different conversation from their transcript, and 4 mono
-recordings with no separate caller channel, are left out. Full tables:
-[`benchmarks/RESULTS-spokenwoz.md`](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-spokenwoz.md).</sub>
-
-What this does not show: the details are fake and read from a card, so callers may be more
-careful than with their own. Misses are mostly very long spellings with words in between
-("c for charlie r for roger ...") and "double" inside digit groups. SpokenWOZ is CC BY-NC
-4.0, so no audio or text from it is in this repo; reproduce with
-`python benchmarks/spokenwoz.py download DIR` and `python benchmarks/spokenwoz.py score DIR --presidio`.
-
-### Everyday wording
-
-One sentence at a time, with no call around it: "My PIN's 7392", "Code's 448 209", "Hi,
-it's Sarah Collins". 138 sentences written without looking at the rules, 108 with a fake
-detail and 30 without. 0.7.1 was tuned on a separate set; this one was scored once.
-
-| Detector | Details protected | False alarms |
-|---|---:|---:|
-| **VoiceSafeKit 0.7.1** | **84%** (91/108) | **0%** (0/30) |
-| VoiceSafeKit 0.7.0 | 68% (73/108) | 0% (0/30) |
-| Microsoft Presidio 2.2 | 65% (70/108) | 43% (13/30) |
-
-Every card, phone number, email and passport was caught. Still weak: names with no cue
-("Siobhan O'Sullivan, that's me") and dates with no birth word. Full table:
-[`benchmarks/RESULTS-everyday.md`](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-everyday.md);
-rerun with `python benchmarks/everyday.py --presidio`.
-
-### Computer voices
-
-**Held-out TTS speech.** New scripts read aloud by a British TTS
-voice (`Daniel`), transcribed by faster-whisper `small.en`, frozen before any 0.6 change
-and never used for tuning. A sample counts as protected only if the value can't be
-recovered from the redacted transcript.
-
-| Detector | PII protected (not leaked) | False alarms on no-PII |
-|---|---:|---:|
-| **VoiceSafeKit 0.7.1** | **99%** (107/108) | **2%** (1/40) |
-| VoiceSafeKit 0.7.0 (same as 0.6) | 98% (106/108) | 2% (1/40) |
-| VoiceSafeKit 0.5 | 94% (102/108) | 2% (1/40) |
-| VoiceSafeKit 0.7.1, spoken mode off | 88% (95/108) | 2% (1/40) |
-| Microsoft Presidio 2.2 | 65% (70/108) | 42% (17/40) |
-
-The three 0.7.0 failures are published in
-[#9](https://github.com/MohamadKanso/VoiceSafeKit/issues/9): a PIN Whisper wrote as money
-(`$4,990`), a comma before the birth year, and a mangled date read as a phone number.
-0.7.1 fixes the comma, so that one is no longer unseen.
-
-<details>
-<summary>First real-speech set (Samantha voice, Whisper base.en)</summary>
-
-v0.5 protected 101/108 on this set. Its 7 misses (comma-split digit groups, `SSN609507896`,
-digits written as decimals, "fin" for PIN) were fixed in 0.6
-([#6](https://github.com/MohamadKanso/VoiceSafeKit/issues/6)), so 0.6 now scores 108/108
-here. Because the fixes were written against these misses, this set is no longer held out.
-Presidio: 79/108, 17/40 false alarms.
-
-</details>
-
-**SpokenPII (synthetic).** 540 labelled sentences, the same values written two ways, plus
-40 tricky no-PII requests ("emergency fund", "call Sue", "twenty five minutes"). A span
-counts as protected only if at least 90% of it is masked.
-
-| Detector | Written PII protected | Spoken PII protected | False alarms on no-PII | Median latency |
-|---|---:|---:|---:|---:|
-| **VoiceSafeKit 0.7** | **100%** | **100%** | **0%** | **0.07 ms** |
-| VoiceSafeKit 0.7, spoken mode off | 100% | 11% | 0% | 0.04 ms |
-| Microsoft Presidio 2.2 (spaCy `en_core_web_lg`) | 86% | 21% | 45% | ~3 ms |
-
-Spoken PII protected, by type:
-
-| Type | VoiceSafeKit | Presidio |
-|---|---:|---:|
-| Card number | 100% | 0% |
-| SSN | 100% | 3% |
-| Phone | 100% | 0% |
-| Email | 100% | 0% |
-| PIN | 100% | 13% |
-| One-time code | 100% | 3% |
-| Passport | 100% | 0% |
-| Date of birth | 100% | 77% |
-| Name | 100% | 97% |
+False alarms, in the same order: VoiceSafeKit 2.1%, 0%, 2% and 0%; Presidio 16%, 43%, 42%
+and 45%.
 
 **Read these numbers honestly.** I wrote the synthetic set and the detector, so 100% there
-mostly shows the templates are covered; the real phone calls are the fairest test. Presidio is a
-general-purpose tool configured with its defaults, not tuned for speech. Its false alarms
-are mostly `DATE_TIME` and `PERSON` hits on ordinary requests. Reproduce everything with
-`python benchmarks/run.py --presidio` and
-`python benchmarks/asr.py score --presidio --data benchmarks/data/spokenpii-asr-heldout.jsonl`.
-Better still, add transcripts from your own STT engine.
+mostly shows the templates are covered. The callers' details are fake and read from a card,
+so people may be more careful than with their own. Presidio is a general-purpose tool on its
+default settings, not tuned for speech. Still weak: very long spellings, names with no cue
+("Siobhan O'Sullivan, that's me") and dates with no birth word.
 
-**Add your own voice.** SpokenPII-Human is 44 lines of fake personal data in natural
-phrasing, to read in one take on a phone: [the script](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/human/SCRIPT.md).
-Recordings in any accent are welcome. Open an issue and we'll arrange how to send it; only
-the transcript is published, never the audio.
+[How each test is scored and how to rerun it](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/README.md). Transcripts from your own STT
+engine are welcome, and so is [your voice](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/human/SCRIPT.md): 44 lines of fake details to
+read in one take. Only the transcript is published, never the audio.
 
 ## What it catches
 

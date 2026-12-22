@@ -67,3 +67,16 @@ SpokenWOZ 500 dev calls: 1136 caller turns carrying personal details from 371 re
 | name | 413 | 90% | 0% |
 | email | 36 | 92% | 3% |
 | number plate | 22 | 86% | 0% |
+
+## Reading these numbers
+
+Why one turn at a time fails: only 25 of the 1,262 phone and ID-number turns held the whole
+number; the rest were chunks like "4 4 1 7." or "and 0 9 , 3.". Names and emails are
+mostly spelled out ("h u g h"). Presidio catches about half, largely by tagging digit
+chunks as dates and times, which is also where its false alarms come from.
+
+What this does not show: the details are fake and read from a card, so callers may be more
+careful than with their own. Misses are mostly very long spellings with words in between
+("c for charlie r for roger ...") and "double" inside digit groups. SpokenWOZ is CC BY-NC
+4.0, so no audio or text from it is in this repo; reproduce with
+`python benchmarks/spokenwoz.py download DIR` and `python benchmarks/spokenwoz.py score DIR --presidio`.

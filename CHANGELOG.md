@@ -3,7 +3,7 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
-## Unreleased
+## Phase 0.7.2 · PINs Written as Money (25 December 2026)
 
 - **PINs and codes written as money:** speech-to-text can turn "four nine nine zero" into
   "$4,990". "My card pin is $4,990" and "My verification code is $482,913" are now caught.

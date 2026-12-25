@@ -539,6 +539,26 @@ const patternRules = [
     confidence: 0.85,
     explanation: "PINs unlock cards, phones and accounts. Never send them to a model.",
     replacement: "[PIN removed]",
+    // "My card pin is $4,990" (generated from rules.py)
+    pattern: new RegExp(String.raw`\bpin(?:\s+(?:number|code))?(?:['’]s|\s*(?:is|was|=|:))\s*(?<v>[£$€]\s?\d{1,3},?\d{3})\b(?![.,]?\d)(?!\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\b))`, "gid"),
+  },
+  {
+    kind: "otp",
+    label: "One-time or verification code",
+    severity: "high",
+    confidence: 0.85,
+    explanation: "Verification and one-time codes are live credentials. Reading one out is the classic step in an account-takeover scam.",
+    replacement: "[verification code removed]",
+    // "My verification code is $482,913" (generated from rules.py)
+    pattern: new RegExp(String.raw`\b(?:(?:verification|one[- ]time|login|log-in|sign[- ]in|auth(?:entication)?|2fa|two[- ]factor|sms|text|access)\s+code|otp|code\s+(?:you|they|the bank|it)\s+(?:just\s+)?(?:sent|texted|gave)(?:\s+me)?)(?:['’]s|\s*(?:is|was|=|:))\s*(?<v>[£$€]\s?\d{1,3},?\d{3})\b(?![.,]?\d)(?!\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\b))`, "gid"),
+  },
+  {
+    kind: "pin",
+    label: "PIN",
+    severity: "high",
+    confidence: 0.85,
+    explanation: "PINs unlock cards, phones and accounts. Never send them to a model.",
+    replacement: "[PIN removed]",
     // "My PIN's 7392", "changed my PIN to 6029" (generated from rules.py)
     pattern: new RegExp(String.raw`\bpin\b(?!\s+(?:it|this|that|them|these|those|the|a|an|me|him|her|us|you|down|up|on|onto|my|your|our|their|his|its)\b)(?!\s+to\s+(?!\d))[^.!?\n\d£$€]{0,40}?(?<![£$€\d])(?<!\d )(?<!\d-)(?:(?<!since )(?<!in )(?<!from )(?<!until )(?<!till )(?<!by )(?<!before )(?<!after )(?<!of )(?<!year )|(?!(?:19|20)\d\d\b))\b(?<v>\d(?:[ -]?\d){3,5})(?![ -]?\d)\b(?!\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\b))`, "gid"),
   },
@@ -816,7 +836,7 @@ function matchesForRule(text, rule) {
     if (rule.kind === "payment_card" && !looksLikePaymentCard(matched, text, mStart, mEnd)) continue;
     if (rule.kind === "iban" && !validatesAsIban(matched)) continue;
     if (rule.kind === "ip_address" && (matched === "0.0.0.0" || matched === "255.255.255.255")) continue;
-    if (rule.kind === "phone" && looksLikeDate(matched)) continue;
+    if (rule.kind === "phone" && (looksLikeDate(matched) || looksLikeSquashedDate(matched, text, mStart))) continue;
     if (rule.kind === "national_insurance" && !passesNinoContext(matched, text, mStart)) continue;
     if (rule.kind === "person_name" && !looksLikeName(matched)) continue;
 
@@ -1036,6 +1056,14 @@ function hasCardContext(text, start, end) {
 
 function looksLikeDate(value) {
   return /^(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})$/.test(value.trim());
+}
+
+// A date that lost a dash ("2026-1107"), unless the words before it say phone.
+function looksLikeSquashedDate(value, text, start) {
+  if (!/^(?:19|20)\d\d(?:-(?:0[1-9]|1[0-2])|(?:0[1-9]|1[0-2])-)(?:0[1-9]|[12]\d|3[01])$/.test(value.trim())) return false;
+  return !/\b(?:phone|mobile|cell|telephone|tel|number|(?:call|text|ring|reach)\s+(?:me|us|him|her|them))\b/i.test(
+    text.slice(Math.max(0, start - 40), start)
+  );
 }
 
 function passesNinoContext(value, text, start) {

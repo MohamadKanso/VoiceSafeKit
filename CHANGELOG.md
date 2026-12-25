@@ -3,6 +3,14 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## Unreleased
+
+- **PINs and codes written as money:** speech-to-text can turn "four nine nine zero" into
+  "$4,990". "My card pin is $4,990" and "My verification code is $482,913" are now caught.
+  Money elsewhere in the sentence is left alone ("My PIN is fine, I need to send $4,990").
+- **Dates with a dropped dash:** "2026-1107" is no longer taken for a phone number, unless
+  the words before it say it is one ("Call me on 2026-1107").
+
 ## Phase 0.7.1 · Everyday Wording (19 December 2026)
 
 0.7 caught PINs, codes, birth dates and names only in fixed wording ("PIN is", "my name

@@ -156,7 +156,10 @@ def _matches_for_rule(transcript: str, rule: PatternRule) -> list[Finding]:
         if rule.kind == "ip_address" and matched_text in ("0.0.0.0", "255.255.255.255"):
             continue
 
-        if rule.kind == "phone" and _looks_like_date(matched_text):
+        if rule.kind == "phone" and (
+            _looks_like_date(matched_text)
+            or _looks_like_squashed_date(matched_text, transcript, m_start)
+        ):
             continue
 
         if rule.kind == "person_name" and not _looks_like_name(matched_text):
@@ -404,6 +407,21 @@ def _looks_like_date(value: str) -> bool:
         re.fullmatch(
             r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}", value.strip()
         )
+    )
+
+
+def _looks_like_squashed_date(value: str, transcript: str, start: int) -> bool:
+    """A date that lost a dash ("2026-1107"), unless the words before it say phone."""
+    if not re.fullmatch(
+        r"(?:19|20)\d\d(?:-(?:0[1-9]|1[0-2])|(?:0[1-9]|1[0-2])-)(?:0[1-9]|[12]\d|3[01])",
+        value.strip(),
+    ):
+        return False
+    return not re.search(
+        r"\b(?:phone|mobile|cell|telephone|tel|number|"
+        r"(?:call|text|ring|reach)\s+(?:me|us|him|her|them))\b",
+        transcript[max(0, start - 40) : start],
+        re.IGNORECASE,
     )
 
 

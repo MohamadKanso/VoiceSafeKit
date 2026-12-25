@@ -81,6 +81,14 @@ _SIX_DIGIT_CODE = (
     _NOT_MONEY + r"\b(?P<v>\d{3}[ -]?\d{3}|\d\d[ -]\d\d[ -]\d\d|\d(?: \d){5})(?![ -]?\d)\b"
     + _NOT_A_QUANTITY
 )
+# Speech-to-text hears "four nine nine zero" and writes "$4,990".
+_MONEY_SHAPED_CODE = r"(?P<v>[£$€]\s?\d{1,3},?\d{3})\b(?![.,]?\d)" + _NOT_A_QUANTITY
+_IS = r"(?:['’]s|\s*(?:is|was|=|:))\s*"
+_ONE_TIME_CODE = (
+    r"\b(?:(?:verification|one[- ]time|login|log-in|sign[- ]in|auth(?:entication)?|"
+    r"2fa|two[- ]factor|sms|text|access)\s+code|otp|"
+    r"code\s+(?:you|they|the bank|it)\s+(?:just\s+)?(?:sent|texted|gave)(?:\s+me)?)"
+)
 _NAME_WORD = r"(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?"
 _FULL_NAME = _NAME_WORD + r"(?:\s+(?!And\b|I\b)" + _NAME_WORD + r"){1,2}"
 _ANY_NAME = _NAME_WORD + r"(?:\s+(?!And\b|I\b)" + _NAME_WORD + r"){0,2}"
@@ -337,12 +345,34 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         ),
         replacement="[verification code removed]",
         pattern=re.compile(
-            r"\b(?:(?:verification|one[- ]time|login|log-in|sign[- ]in|auth(?:entication)?|"
-            r"2fa|two[- ]factor|sms|text|access)\s+code|otp|"
-            r"code\s+(?:you|they|the bank|it)\s+(?:just\s+)?(?:sent|texted|gave)(?:\s+me)?)"
-            r"\s*(?:is|was|=|:)?\s*(?P<v>\d(?:[ ,-]{0,2}\d){3,7})\b",
+            _ONE_TIME_CODE + r"\s*(?:is|was|=|:)?\s*(?P<v>\d(?:[ ,-]{0,2}\d){3,7})\b",
             re.IGNORECASE,
         ),
+    ),
+    PatternRule(
+        kind="pin",
+        label="PIN",
+        severity="high",
+        confidence=0.85,
+        explanation="PINs unlock cards, phones and accounts. Never send them to a model.",
+        replacement="[PIN removed]",
+        # "My card pin is $4,990"
+        pattern=re.compile(
+            r"\bpin(?:\s+(?:number|code))?" + _IS + _MONEY_SHAPED_CODE, re.IGNORECASE
+        ),
+    ),
+    PatternRule(
+        kind="otp",
+        label="One-time or verification code",
+        severity="high",
+        confidence=0.85,
+        explanation=(
+            "Verification and one-time codes are live credentials. Reading one out "
+            "is the classic step in an account-takeover scam."
+        ),
+        replacement="[verification code removed]",
+        # "My verification code is $482,913"
+        pattern=re.compile(_ONE_TIME_CODE + _IS + _MONEY_SHAPED_CODE, re.IGNORECASE),
     ),
     PatternRule(
         kind="pin",

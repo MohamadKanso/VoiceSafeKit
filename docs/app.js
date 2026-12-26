@@ -387,6 +387,16 @@ const patternRules = [
     pattern: /(?<!\w)\+?\d[\d\s().-]{7,}\d\b/g,
   },
   {
+    kind: "phone",
+    label: "Phone number",
+    severity: "medium",
+    confidence: 0.85,
+    explanation: "Phone numbers are personal data and should usually be redacted.",
+    replacement: "[phone removed]",
+    pattern:
+      /\b(?:(?:(?:phone|mobile|cell|telephone|tel)(?:\s+(?:number|no\.?))?|(?:my|his|her|their|our)\s+number)(?:['’]s|\s*(?:is|was|=|:))\s*|(?:call|text|ring|reach|phone)\s+(?:me|us|him|her|them)\s+(?:on|at)\s+)(?<v>\d{3,4}[\s.-]?\d{4})\b(?![-.,\/ ]?\d)/gid,
+  },
+  {
     kind: "payment_card",
     label: "Payment card-like number",
     severity: "high",

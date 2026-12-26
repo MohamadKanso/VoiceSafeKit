@@ -3,6 +3,11 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## Unreleased
+
+- **Short phone numbers:** seven and eight digit numbers are caught when the words before them
+  say it is a phone: "My phone number is 2826-1107", "Text him at 555-0142".
+
 ## Phase 0.7.2 · PINs Written as Money (25 December 2026)
 
 - **PINs and codes written as money:** speech-to-text can turn "four nine nine zero" into

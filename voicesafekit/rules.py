@@ -84,6 +84,15 @@ _SIX_DIGIT_CODE = (
 # Speech-to-text hears "four nine nine zero" and writes "$4,990".
 _MONEY_SHAPED_CODE = r"(?P<v>[£$€]\s?\d{1,3},?\d{3})\b(?![.,]?\d)" + _NOT_A_QUANTITY
 _IS = r"(?:['’]s|\s*(?:is|was|=|:))\s*"
+
+# Seven and eight digit phone numbers look like order numbers and dates, so the
+# words right before them have to say it is a phone.
+_PHONE_WORDS = (
+    r"\b(?:(?:(?:phone|mobile|cell|telephone|tel)(?:\s+(?:number|no\.?))?"
+    r"|(?:my|his|her|their|our)\s+number)(?:['’]s|\s*(?:is|was|=|:))\s*"
+    r"|(?:call|text|ring|reach|phone)\s+(?:me|us|him|her|them)\s+(?:on|at)\s+)"
+)
+_SHORT_PHONE = r"(?P<v>\d{3,4}[\s.-]?\d{4})\b(?![-.,/ ]?\d)"
 _ONE_TIME_CODE = (
     r"\b(?:(?:verification|one[- ]time|login|log-in|sign[- ]in|auth(?:entication)?|"
     r"2fa|two[- ]factor|sms|text|access)\s+code|otp|"
@@ -162,6 +171,15 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         explanation="Phone numbers are personal data and should usually be redacted.",
         replacement="[phone removed]",
         pattern=re.compile(r"(?<!\w)\+?\d[\d\s().-]{7,}\d\b"),
+    ),
+    PatternRule(
+        kind="phone",
+        label="Phone number",
+        severity="medium",
+        confidence=0.85,
+        explanation="Phone numbers are personal data and should usually be redacted.",
+        replacement="[phone removed]",
+        pattern=re.compile(_PHONE_WORDS + _SHORT_PHONE, re.IGNORECASE),
     ),
     PatternRule(
         kind="payment_card",

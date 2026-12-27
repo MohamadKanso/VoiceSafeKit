@@ -3,7 +3,7 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
-## Unreleased
+## Phase 0.7.3 · Session Privacy and Short Phone Numbers (27 December 2026)
 
 - **Credential handling.** Default sessions no longer keep credentials in the lookup
   used to reuse placeholders. Repeated credentials get fresh numbers.
@@ -11,8 +11,8 @@ easy to follow.
   `alex-smith@example.org` now restore to the correct recipients.
 - **Call history.** When a caller gives a phone number in pieces, `reprotect()`
   leaves placeholder numbers intact even if one piece is a single digit.
-- **Short phone numbers:** seven and eight digit numbers are caught when the words before them
-  say it is a phone: "My phone number is 2826-1107", "Text him at 555-0142".
+- **Short phone numbers.** VoiceSafeKit catches seven- and eight-digit numbers after a phone
+  cue, as in "My phone number is 2826-1107" or "Text him at 555-0142".
 
 ## Phase 0.7.2 · PINs Written as Money (25 December 2026)
 

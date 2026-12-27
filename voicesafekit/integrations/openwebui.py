@@ -20,10 +20,10 @@ What the filter does on each turn:
 * ``outlet``: the same restore on the finished reply.
 
 Placeholders are kept per chat (and per user) in memory, at most
-``max_chats`` chats at a time; the oldest are forgotten first. Credentials
-(passwords, PINs, CVVs, one-time codes, API keys) are never stored, so they are
-never restored. Because a chat's history is redacted in order, the numbering is
-the same when a forgotten chat is picked up again.
+``max_chats`` chats at a time. The oldest are forgotten first. Replaying a chat
+in order rebuilds the numbering for restorable values. Each password, PIN, CVV,
+one-time code or API key gets a fresh placeholder on every pass. The session
+keeps no credential values.
 
 Not covered: Open WebUI's background tasks (title, tags, follow-up suggestions,
 autocomplete) call the task model directly and do not run Filter Functions.

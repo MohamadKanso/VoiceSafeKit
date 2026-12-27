@@ -1590,7 +1590,7 @@
       <div class="callout">
         <span class="callout-icon">Design note</span>
         <p>
-          <code>analyze_conversation</code> still scores each turn in isolation; it does not yet raise the risk when a name, an email and a date of birth arrive in separate turns. Cross-turn <em style="font-style: normal; color: var(--green-2);">linking</em> is now partly addressed by <code>PrivacySession</code> (section 14): the same value gets the same placeholder in every turn, so the model sees one consistent <code>[CARD_1]</code> and the user can say "use that card again" without the number ever reaching it. Cross-turn risk aggregation remains the most important engineering gap.
+          <code>analyze_conversation</code> still scores each turn in isolation. It does not yet raise the risk when a name, an email and a date of birth arrive in separate turns. <a href="#placeholders"><code>PrivacySession</code></a> links restorable details across turns. The same card keeps <code>[CARD_1]</code>, so the user can say "use that card again" without the model ever seeing the number. Cross-turn risk aggregation remains the most important engineering gap.
         </p>
       </div>
     </div>
@@ -1670,15 +1670,15 @@
         <div class="rule-card">
           <p class="rule-card-kind" style="color: var(--green);">Stored context</p>
           <h4>reprotect(text)</h4>
-          <p>Swaps restored values back to placeholders before a reply is saved to the chat history.</p>
+          <p>Swaps restored values back to placeholders before a reply is saved to the chat history. Existing placeholders stay intact, even when the caller gave a single digit.</p>
         </div>
       </div>
 
       <p>
-        <strong>The same value gets the same placeholder for the whole session.</strong> Values are keyed by kind and a canonical form: the normalised, lower-cased value with spaces, dots, dashes and brackets removed. "alex dot rivera at gmail dot com" in turn one and "alex.rivera@gmail.com" in turn two are both <code>[EMAIL_1]</code>, so the model can follow the conversation without ever seeing the address.
+        <strong>Restorable values keep their placeholders across turns.</strong> The session interprets spoken email symbols and preserves punctuation in written addresses. "alex dot rivera at gmail dot com" and "alex.rivera@gmail.com" share <code>[EMAIL_1]</code>. "alex-rivera@gmail.com" gets <code>[EMAIL_2]</code>.
       </p>
       <p>
-        <strong>Credentials are never stored.</strong> Passwords, PINs, CVVs, one-time codes and API keys still get placeholders, but their values are not kept in the map, so the model cannot get the voice to read them back, by accident or by prompt injection. (A session has to be created with <code>restore_credentials=True</code> to change that.)
+        <strong>By default, the session keeps no credential values.</strong> Each password, PIN, CVV, one-time code or API key gets a fresh placeholder. The session counts them by type without saving their values in either lookup. Only <code>restore_credentials=True</code> enables credential storage and restoration.
       </p>
       <p>
         <strong>Intents stay in the text but are reported.</strong> Medical, legal, financial, distress, coercion and emergency findings are not replaced, because the model needs to know the user has chest pain to answer well. They still set the decision and <code>protected.blocked</code> says whether the turn should be forwarded at all.

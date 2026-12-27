@@ -9,8 +9,8 @@ to a model, then puts the real values back into the model's reply:
     reply = llm(safe.text)        # "Sure, I'll send it to [EMAIL_1]."
     session.restore(reply)        # "Sure, I'll send it to alex dot rivera at gmail dot com."
 
-The same value always gets the same placeholder for the life of the session, so
-multi-turn conversations stay coherent. The mapping lives only in memory.
+Restorable values keep the same placeholder across turns. The mapping lives
+only in memory.
 
 On a call, also pass the agent's words to ``agent_said``. When the agent asks for
 a detail ("Can I have your phone number?"), the caller's next turns are read as
@@ -21,8 +21,9 @@ letter by letter are caught too:
     session.protect("sure, it's 5 6 1.").text    # "sure, it's [PHONE_1]."
     session.protect("9 1 6.").text               # "[PHONE_2]."
 
-Credentials (passwords, PINs, CVVs, one-time codes, API keys) are never stored,
-so they can never be restored into a reply or spoken back by a TTS voice.
+By default the session gives each credential a fresh placeholder and keeps
+only a counter for its kind. Setting ``restore_credentials=True`` explicitly
+allows the session to retain and restore those values.
 """
 
 from __future__ import annotations
@@ -59,7 +60,7 @@ PLACEHOLDER_TAGS: dict[str, str] = {
     "vehicle_plate": "PLATE",
 }
 
-# Never kept in memory, never restored into model output.
+# Excluded from both session lookups unless explicitly enabled.
 NEVER_RESTORE = frozenset({"secret", "cvv", "pin", "otp", "api_key"})
 
 INTENT_KINDS = frozenset(rule.kind for rule in INTENT_RULES)
@@ -74,6 +75,7 @@ class Protected:
     text: str
     """Text safe to send to a model, with placeholders in place of personal data."""
     original: str
+    """Unredacted input for this turn. Keep it out of logs and model requests."""
     result: AnalysisResult
     placeholders: tuple[tuple[str, str], ...]
     """(placeholder, kind) pairs created or reused for this text."""
@@ -164,9 +166,33 @@ class PrivacySession:
         Use this on anything that will be fed back to the model, such as the
         assistant's own spoken reply after ``restore``.
         """
+        if not self._values or not text:
+            return text
+
+        # Match longest first. Keep private strings out of the global regex cache.
+        by_first: dict[str, list[tuple[str, str]]] = {}
         for name, value in sorted(self._values.items(), key=lambda kv: -len(kv[1])):
-            text = text.replace(value, f"[{name}]")
-        return text
+            if value:
+                by_first.setdefault(value[0], []).append((value, f"[{name}]"))
+
+        # Read only the input, skipping even unknown placeholders. A short
+        # fragment like "1" must never match the number in "[PHONE_1]".
+        chunks: list[str] = []
+        i = 0
+        while i < len(text):
+            if text[i] == "[" and (token := _PLACEHOLDER.match(text, i)):
+                chunks.append(token.group())
+                i = token.end()
+                continue
+            for value, placeholder in by_first.get(text[i], ()):
+                if text.startswith(value, i):
+                    chunks.append(placeholder)
+                    i += len(value)
+                    break
+            else:
+                chunks.append(text[i])
+                i += 1
+        return "".join(chunks)
 
     def stream(self) -> StreamRestorer:
         """A restorer for streamed model output (token by token)."""
@@ -174,7 +200,7 @@ class PrivacySession:
 
     @property
     def mapping(self) -> dict[str, str]:
-        """A copy of the in-memory placeholder map (credentials are never in it)."""
+        """A copy of the restorable values. Credentials are excluded by default."""
         return {f"[{k}]": v for k, v in self._values.items()}
 
     def clear(self) -> None:
@@ -189,14 +215,17 @@ class PrivacySession:
 
     def _placeholder_for(self, finding: Finding, original: str) -> str:
         tag = PLACEHOLDER_TAGS.get(finding.kind, finding.kind.upper())
-        key = (finding.kind, _canonical(original))
-        existing = self._by_key.get(key)
-        if existing:
-            return f"[{existing}]"
+        # Even a normalised lookup key can contain the entire credential.
+        key = None
+        if finding.kind not in self._never_restore:
+            key = (finding.kind, _canonical(finding.kind, original))
+            if existing := self._by_key.get(key):
+                return f"[{existing}]"
+
         self._counters[tag] = self._counters.get(tag, 0) + 1
         name = f"{tag}_{self._counters[tag]}"
-        self._by_key[key] = name
-        if finding.kind not in self._never_restore:
+        if key is not None:
+            self._by_key[key] = name
             self._values[name] = original
         return f"[{name}]"
 
@@ -228,6 +257,15 @@ class StreamRestorer:
         return self._session.restore(ready)
 
 
-def _canonical(value: str) -> str:
+def _canonical(kind: str, value: str) -> str:
+    if kind == "email":
+        # A written address can contain number words ("one23") and meaningful
+        # punctuation. Only interpret speech when the input has separate words.
+        if any(ch.isspace() for ch in value):
+            value = "".join(normalize_spoken(value).text.split())
+        local, at, domain = value.partition("@")
+        return local + at + domain.lower()
+    if kind in NEVER_RESTORE:  # Explicit opt-in only. Credentials must match exactly.
+        return value
     written = normalize_spoken(value).text
     return re.sub(r"[\s().-]", "", written).lower()

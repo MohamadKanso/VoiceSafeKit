@@ -199,9 +199,15 @@ session.restore(reply)          # "Done, I've emailed alex dot rivera at gmail d
 stream = session.stream()       # for token streams: "[EMA" + "IL_1]" restores correctly
 ```
 
-The same value gets the same placeholder for the whole conversation, whether it was
-spoken or written. **Passwords, PINs, CVVs, one-time codes and API keys are never stored,**
-so the model can't make the voice read them back.
+Restorable details keep their placeholders across turns. For example, "alex dot rivera
+at gmail dot com" and `alex.rivera@gmail.com` share a placeholder. The address
+`alex-rivera@gmail.com` gets a different one.
+
+**By default, the session keeps no credential values.** Each password, PIN, CVV,
+one-time code or API key gets a fresh placeholder, even if repeated. Only
+`restore_credentials=True` enables credential storage and restoration. The returned
+`safe.original` still contains the input, so pass only `safe.text` to the model after
+checking `safe.blocked`.
 
 ### On a call: tell the session what the agent said
 
@@ -377,7 +383,7 @@ python3 -m http.server 8124 --directory docs   # run it locally
 - **Speech first.** Rules run on what STT actually produces, not on tidy written text.
 - **Local and tiny.** Pure Python, no dependencies, no network, no model download.
 - **Auditable.** Every finding has a confidence score and maps to exact spans.
-- **Fail toward privacy.** Credentials are never stored, blocked turns never reach the model.
+- **Fail toward privacy.** Sessions exclude credentials by default. Check `blocked` before forwarding a turn.
 - **Honest scope.** It is a fast first layer, not a full privacy programme or a
   compliance certification. Pair it with your own review for PCI DSS, HIPAA or GDPR work.
 

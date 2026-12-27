@@ -5,6 +5,12 @@ easy to follow.
 
 ## Unreleased
 
+- **Credential handling.** Default sessions no longer keep credentials in the lookup
+  used to reuse placeholders. Repeated credentials get fresh numbers.
+- **Email restoration.** Distinct addresses such as `alex.smith@example.org` and
+  `alex-smith@example.org` now restore to the correct recipients.
+- **Call history.** When a caller gives a phone number in pieces, `reprotect()`
+  leaves placeholder numbers intact even if one piece is a single digit.
 - **Short phone numbers:** seven and eight digit numbers are caught when the words before them
   say it is a phone: "My phone number is 2826-1107", "Text him at 555-0142".
 

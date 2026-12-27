@@ -5,10 +5,15 @@ pattern-based and can miss things; do not use it as your only privacy control.
 
 ## Reversible placeholders
 
-`PrivacySession` keeps the placeholder-to-value map in process memory only. It never
-writes it to disk or sends it anywhere. Credentials (passwords, PINs, CVVs, one-time
-codes, API keys) are never stored in the map, so they cannot be restored into model
-output or spoken back by a TTS voice. Call `session.clear()` when a conversation ends.
+`PrivacySession` keeps its placeholder maps in process memory. By default it gives
+each password, PIN, CVV, one-time code and API key a fresh placeholder and keeps
+only a count for each credential type. Setting `restore_credentials=True` allows
+the session to retain and restore credentials. Call `session.clear()` when a
+conversation ends.
+
+The object returned by `protect()` includes the original input and analysis for
+the caller. Keep those out of logs and model requests. Check `blocked` and forward
+only the redacted `text` field.
 
 ## Saved export encryption
 

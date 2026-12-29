@@ -16,8 +16,8 @@ downloads the test split (1,000 calls) from Hugging Face into a folder you pick.
     python benchmarks/spokenwoz.py transcribe DIR        # Whisper on the real audio
     python benchmarks/spokenwoz.py score DIR --asr whisper --presidio
 
-Every caller turn that gives part of a profile value is scored on its own, the way
-a voice agent sees it: the detector gets that turn's transcript and nothing else.
+Every caller turn that gives part of a profile value is scored against the same
+labels with and without prior call context. Add --export to test redact_call.
 A turn counts only if the value (or a piece of at least 3 characters of it) is
 really in its transcript. It is protected when no such piece is left after
 redaction. Ordinary caller turns from the same calls (no personal details at all)
@@ -211,12 +211,36 @@ def call_aware_texts(calls: dict, texts: dict, skipped: set[str]) -> dict[tuple[
     return out
 
 
+def exported_texts(calls: dict, texts: dict, skipped: set[str]) -> dict[tuple[str, int], str]:
+    """Exercise the public export API, including agent masking and withholding BLOCK turns."""
+    from voicesafekit import redact_call
+
+    out = {}
+    for call_id, call in calls.items():
+        if call_id in skipped:
+            continue
+        rows = [
+            (i, "caller" if turn["tag"] == "user" else "agent",
+             texts.get((call_id, i), turn["text"]))
+            for i, turn in enumerate(call["log"])
+        ]
+        turns = [(speaker, text) for _, speaker, text in rows if text.strip()]
+        results = iter(redact_call(turns))
+        for i, speaker, text in rows:
+            masked = next(results).text if text.strip() else text
+            if speaker == "caller":
+                out[(call_id, i)] = _SESSION_PLACEHOLDER.sub(PLACEHOLDER, masked)
+    return out
+
+
 def score(
     data_dir: Path,
     asr: str,
     use_presidio: bool,
     data: str = "data.json",
     only: set[str] | None = None,
+    export: bool = False,
+    examples: bool = False,
 ) -> None:
     from run import presidio_detector, vsk_detector
 
@@ -239,6 +263,9 @@ def score(
             lambda r: _redact(r["text"], turn_vsk(r["text"])),
         ),
     ]
+    if export:
+        exported = exported_texts(calls, texts, skipped)
+        detectors.append(("redact_call", lambda r: exported[(r["call"], r["turn"])]))
     if use_presidio:
         presidio = presidio_detector()
         detectors.append(("Microsoft Presidio", lambda r: _redact(r["text"], presidio(r["text"]))))
@@ -250,7 +277,7 @@ def score(
         "their audio is a different conversation from their transcript)"
     )
     n_calls = len({r["call"] for r in pii})
-    split = "test split" if only is None else f"{len(calls)} dev calls"
+    split = "test split" if only is None else f"{len(calls)} selected calls"
     print(
         f"SpokenWOZ {split}: {len(pii)} caller turns carrying personal details from "
         f"{n_calls} real phone calls, plus {len(clean)} ordinary caller turns; {source}.\n"
@@ -288,6 +315,8 @@ def score(
             cells = " | ".join(f"{by_type[kind][n] / totals[kind]:.0%}" for n, _ in detectors)
             print(f"| {TYPES[kind]} | {totals[kind]} | {cells} |")
 
+    if not examples:
+        return
     first = detectors[0][0]
     print(f"\nA sample of what {first} missed:\n")
     seen = Counter()
@@ -460,18 +489,33 @@ def main() -> None:
     p.add_argument("dir", type=Path)
     p.add_argument("--asr", choices=["dataset", "whisper"], default="dataset")
     p.add_argument("--presidio", action="store_true")
-    p.add_argument("--dev", action="store_true", help="score the dev calls instead (tuning)")
+    p.add_argument("--export", action="store_true", help="also evaluate redact_call")
+    p.add_argument("--examples", action="store_true", help="include raw examples in local output")
+    split = p.add_mutually_exclusive_group()
+    split.add_argument("--dev", action="store_true", help="score the dev calls instead (tuning)")
+    split.add_argument(
+        "--additional", action="store_true",
+        help="score the remaining training calls, excluding development and test IDs",
+    )
     args = parser.parse_args()
     if args.cmd == "download":
         download(args.dir)
     elif args.cmd == "transcribe":
         transcribe(args.dir, args.model, args.clean, args.shard)
     else:
-        if args.dev:  # SpokenWOZ-Train-Text: train.json + valListFile.json, text only
+        if args.dev or args.additional:  # SpokenWOZ-Train-Text: text only
+            if args.asr != "dataset":
+                parser.error("Development and additional calls require --asr dataset")
             dev = set((args.dir / "valListFile.json").read_text().split())
-            score(args.dir, "dataset", args.presidio, data="train.json", only=dev)
+            selected = dev
+            if args.additional:
+                selected = set(json.loads((args.dir / "train.json").read_text()))
+                selected -= dev
+                selected -= set(json.loads((args.dir / "data.json").read_text()))
+            score(args.dir, "dataset", args.presidio, data="train.json", only=selected,
+                  export=args.export, examples=args.examples)
         else:
-            score(args.dir, args.asr, args.presidio)
+            score(args.dir, args.asr, args.presidio, export=args.export, examples=args.examples)
 
 
 if __name__ == "__main__":

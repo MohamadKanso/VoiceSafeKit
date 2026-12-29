@@ -98,9 +98,87 @@ _ONE_TIME_CODE = (
     r"2fa|two[- ]factor|sms|text|access)\s+code|otp|"
     r"code\s+(?:you|they|the bank|it)\s+(?:just\s+)?(?:sent|texted|gave)(?:\s+me)?)"
 )
-_NAME_WORD = r"(?:[A-Z][a-z]+(?:[A-Z][a-z]+)?|O['’][A-Z][a-z]+)(?:-[A-Z][a-z]+)?"
-_FULL_NAME = _NAME_WORD + r"(?:\s+(?!And\b|I\b)" + _NAME_WORD + r"){1,2}"
-_ANY_NAME = _NAME_WORD + r"(?:\s+(?!And\b|I\b)" + _NAME_WORD + r"){0,2}"
+
+# A full date is only identifying here when the speaker gives a birth cue.
+# Keep date formats shared between "born on ..." and "... is my birthday".
+_MONTH = (
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
+    r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
+)
+_ORDINAL = (
+    r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|"
+    r"thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|"
+    r"twentieth|thirtieth|(?:twenty|thirty)[ -](?:first|second|third|fourth|fifth|sixth|"
+    r"seventh|eighth|ninth))"
+)
+_DAY = r"(?:\d{1,2}(?:st|nd|rd|th)?|" + _ORDINAL + ")"
+_DAY_MONTH = (
+    r"(?:" + _MONTH + r"\s+(?:the\s+)?" + _DAY
+    + "|" + _DAY + r"\s+(?:of\s+)?(?:" + _MONTH + r"|the\s+" + _ORDINAL + r"))"
+)
+_YEAR = (
+    r"(?:\d{4}|two\s+thousand(?:\s+(?:and\s+)?(?:twenty[ -])?(?:one|two|three|four|"
+    r"five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
+    r"seventeen|eighteen|nineteen|twenty|\d{1,2}))?)"
+)
+_BIRTH_CUE = r"(?:dob|d[. ]o[. ]b\.?|date of birth|birth[ -]?date|birthday)"
+_BIRTH_DATE = (
+    r"(?:\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}"
+    r"|" + _DAY_MONTH + r",?\s*" + _YEAR + r")\b"
+)
+
+# Keep the second detail separate. A telephone extension, expiry date or
+# spelling can otherwise survive a perfectly successful first replacement.
+_UNIT = r"(?:oh|zero|one|two|three|four|five|six|seven|eight|nine)"
+_TWO_DIGITS = (
+    r"(?:" + _UNIT + r"[ -]" + _UNIT + r"|ten|eleven|twelve|thirteen|fourteen|"
+    r"fifteen|sixteen|seventeen|eighteen|nineteen|(?:twenty|thirty|forty|fifty|sixty|"
+    r"seventy|eighty|ninety)(?:[ -]" + _UNIT + r")?)"
+)
+_EXTENSION = r"(?:ext(?:ension)?\.?|x(?=\d))"
+_DIAL_NUMBER = r"(?<!\w)\+?\d(?:[ ().-]{0,3}\d){6,14}"
+_EXPIRY_OBJECT = (
+    r"(?:passport|driv(?:er['’]?s?|ing)\s+licen[cs]e|identity card|id card|"
+    r"(?:my|your|his|her|their|the) id|"
+    r"(?<!gift )(?<!loyalty )(?<!library )(?<!membership )(?<!sim )card)"
+)
+_EXPIRY_CUE = (
+    r"(?:expir(?:y|ation)(?: date)?|expir(?:es?|ing)|valid (?:through|thru|until)|"
+    r"good (?:through|thru))"
+)
+_EXPIRY_VALUE = (
+    r"(?:" + _BIRTH_DATE + r"|(?:next|this)\s+" + _MONTH
+    + r"|" + _MONTH + r"[ ,]+" + _YEAR + r"|(?:0?[1-9]|1[0-2])"
+    r"(?:[ /.-]?(?:20)?\d{2})|20\d{2}|"
+    + _TWO_DIGITS + r"\s+slash\s+(?:" + _TWO_DIGITS + r"|\d{2,4}))\b"
+)
+
+# Keep weak introductions case-sensitive ("it is ..."). Explicit name fields
+# and introductions ending in "calling" or "speaking" can be all lower case.
+_LETTER = "A-Za-zÀ-ÖØ-öø-ÿĀ-ɏḀ-ỿ\u0300-\u036f"
+_NAME_WORD = (
+    rf"[A-ZÀ-ÖØ-Þ](?:[{_LETTER}]{{1,39}}|(?=['’]))(?:[-'’][{_LETTER}]{{1,32}}){{0,2}}"
+)
+_PARTICLE = r"(?:(?:de(?: la| los)?|del|da|dos|van(?: der| den)?|von|al|bin|di|du)\s+)?"
+_MIDDLE = r"(?:[A-Z]\.?\s+)?"
+_NAME_TAIL = (
+    r"\s+(?!(?:And|I|Please|Speaking|Calling|Here|Thanks|Thank|Hello|Today|Sorry|From|"
+    r"Can|My|Yes|With|That|How|Is|The|About)\b)" + _MIDDLE + _PARTICLE + _NAME_WORD
+)
+_FULL_NAME = _NAME_WORD + "(?:" + _NAME_TAIL + r"){1,2}"
+_ANY_NAME = _NAME_WORD + "(?:" + _NAME_TAIL + r"){0,2}"
+_FIELD_WORD = (
+    r"(?!(?:and|or|is|was|for|here|speaking|calling|please|thanks|with|from|at|my|on|"
+    r"first|last|surname|name|that|this|in|but|so|the|i|it|you|to|can|how|who|about|"
+    r"phone|email|number|date|born|dob|address|pin|code|passport|as|by|which|"
+    r"correct|again|sorry|thank|yes|yeah|spe(?:lled|lt)|like|hello|also|then|today|"
+    r"tomorrow|yesterday|now|uh|um|erm|er|hi|okay|ok|right|just|actually|me|well|"
+    r"next|we|he|she|they|need|want|would|could|if|because|there)\b)"
+    rf"[{_LETTER}](?:[{_LETTER}]{{1,39}}|(?=['’]))(?:[-'’][{_LETTER}]{{1,32}}){{0,2}}"
+)
+_FIELD_TAIL = r"\s+(?!(?:i|a)\b)" + _MIDDLE + _PARTICLE + _FIELD_WORD
+_FIELD_NAME = _FIELD_WORD + "(?:" + _FIELD_TAIL + r"){0,2}"
+_FULL_FIELD_NAME = _FIELD_WORD + "(?:" + _FIELD_TAIL + r"){1,2}"
 _RELATIONS = (
     "husband", "wife", "partner", "son", "daughter", "mum", "mom", "mother", "dad", "father",
     "brother", "sister", "boyfriend", "girlfriend", "fiance", "fiancee", "friend", "colleague",
@@ -117,7 +195,7 @@ NOT_NAMES = frozenset(
     night today tomorrow yesterday new york london paris england english britain british
     scotland scottish wales welsh ireland irish america american europe european cambridge
     oxford manchester birmingham edinburgh glasgow bristol leeds liverpool city town street
-    road avenue lane house guest guesthouse lodge inn hotel hall college university centre
+    road avenue house guest guesthouse lodge inn hotel village college university centre
     center museum church gallery theatre cinema restaurant kitchen cafe bar pizza express
     station airport airways airlines amazon google apple microsoft netflix facebook
     instagram whatsapp ebay paypal uber visa mastercard bank barclays lloyds hsbc natwest
@@ -128,6 +206,15 @@ NOT_NAMES = frozenset(
     sorry thank thanks you yes no okay ok calling speaking looking trying going still also
     well never always done ready back here there the and or of for to in on at my your our
     their his her its this that it is was be am are one two first last next
+    correct incorrect wrong right missing changed spelled spelt misspelled misspelt
+    required optional blank empty invalid unavailable unknown entered listed showing
+    saved registered already different what when where why how do does did should
+    tell check change please working available update unable app website
+    call booking reservation order payment delivery i we they me she he
+    now only about after before since again any more need want some other
+    been getting personal details form field fields send text mobile contact
+    bus train plane car taxi foot bike card cash default ltd limited inc company
+    forgotten included displayed omitted printed too long short needed allowed
     """.split()
 )
 
@@ -180,6 +267,54 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         explanation="Phone numbers are personal data and should usually be redacted.",
         replacement="[phone removed]",
         pattern=re.compile(_PHONE_WORDS + _SHORT_PHONE, re.IGNORECASE),
+    ),
+    PatternRule(
+        kind="phone",
+        label="Phone number",
+        severity="medium",
+        confidence=0.85,
+        explanation="A local number followed by an extension identifies a phone line.",
+        replacement="[phone removed]",
+        pattern=re.compile(
+            r"(?P<v>" + _DIAL_NUMBER + r")(?=[,; ]{0,8}" + _EXTENSION
+            + r"[: #\t]{0,6}(?:\d|" + _TWO_DIGITS + r"))",
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="phone_extension",
+        label="Phone extension",
+        severity="medium",
+        confidence=0.85,
+        explanation="An extension can route a call directly to an individual.",
+        replacement="[extension removed]",
+        pattern=re.compile(
+            r"(?:" + _DIAL_NUMBER + r"[,; ]{0,8}" + _EXTENSION
+            + r"|\b(?:my|your|his|her|office|desk|phone|direct|dial)\s+"
+            r"(?:phone\s+)?ext(?:ension)?\.?)"
+            r"(?:['’]s|\s+(?:is|number|no\.?))?[: #\t]{0,6}"
+            r"(?P<v>\d(?:[ -]?\d){0,6}|" + _TWO_DIGITS + r")\b(?![ -]\d)"
+            r"(?![ -]" + _UNIT + r"\b)"
+            + _NOT_A_QUANTITY,
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="expiry",
+        label="Card or ID expiry",
+        severity="high",
+        confidence=0.85,
+        explanation="An expiry date is a verification detail on a card or ID.",
+        replacement="[expiry removed]",
+        pattern=re.compile(
+            r"\b(?:" + _EXPIRY_OBJECT + r"\b(?:['’]s)?"
+            r"(?:\s+(?:number|no\.?))?(?:\s+is)?(?:[:\s,]+[a-z]{0,3}\d(?:[ -]?\d){4,18})?"
+            r"|[3456](?:[ -]?\d){12,18}\b[^.!?\n\d]{0,35}?)"
+            r"[,;:\s]{1,8}(?:(?:and|with)\s+)?(?:(?:the|its)\s+)?"
+            + _EXPIRY_CUE + r"(?:['’]s|\s+(?:is|was|on|in|at the end of))?[: ,]{1,8}"
+            r"(?P<v>" + _EXPIRY_VALUE + r")" + _NOT_A_QUANTITY,
+            re.IGNORECASE,
+        ),
     ),
     PatternRule(
         kind="payment_card",
@@ -263,14 +398,27 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         ),
         replacement="[date of birth removed]",
         pattern=re.compile(
-            r"\b(?:born|dob|date of birth|d\.o\.b|birthday|birth date)(?:['’]s)?"
-            r"\s*,?\s*(?:is|was|on|:)?\s*,?\s*"
-            r"(?:the\s+)?(?:\d{1,2}[-/]\d{1,2}[-/]\d{2,4}"
-            r"|\d{4}[-/]\d{1,2}[-/]\d{1,2}"
-            r"|(?:january|february|march|april|may|june|july|august|september|october|november|december"
-            r"|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}"
-            r"|\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december"
-            r"|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\.?,?\s+\d{4})\b",
+            r"\b(?:born|" + _BIRTH_CUE + "|" + _MONTH + r"\s+baby)(?:['’]s)?"
+            r"(?:\s+(?:on|in)\s+(?:(?:my|the|your)\s+)?"
+            r"(?:account|record|file|system|form|passport|profile|card|id))?"
+            r"(?:\s*[,?:-])?(?:\s*(?:yes|yeah|sure)[, ])?"
+            r"(?:\s*(?:it['’]s|that['’]s|is|was|on|would be|should be))?"
+            r"(?:\s*[,?:])?\s*(?:the\s+)?(?:"
+            + _BIRTH_DATE + r"|in\s+" + _YEAR + r",?\s+(?:on\s+)?(?:the\s+)?"
+            + _DAY_MONTH + r"\b)",
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="dob",
+        label="Date of birth",
+        severity="medium",
+        confidence=0.80,
+        explanation="The speaker identified a date as their date of birth.",
+        replacement="[date of birth removed]",
+        pattern=re.compile(
+            r"\b(?P<v>" + _BIRTH_DATE + r")[,\s]+(?:(?:that['’]s|that is|is|was|for)\s+)?"
+            r"(?:(?:my|his|her|their|the)\s+)?" + _BIRTH_CUE + r"\b",
             re.IGNORECASE,
         ),
     ),
@@ -335,8 +483,23 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         ),
         replacement="[SSN removed]",
         pattern=re.compile(
-            r"\b(?:ssn|social security(?:\s+number)?|social)(?:\b|(?=\d))[^.!?\n\d]{0,25}?"
-            r"(?P<v>(?!000|666|9\d{2})\d{3}[-\s]?\d{2}[-\s]?\d{4})\b",
+            r"\b(?:ssn|social security(?:\s+number)?|social)(?:\b|(?=\d))[^.!\n\d]{0,36}?"
+            r"(?P<v>(?!000|666|9\d{2})\d(?:[ -]?\d){8})\b(?![ -]?\d)",
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="id_number",
+        label="Partial identification number",
+        severity="high",
+        confidence=0.85,
+        explanation="The last four digits can be used to verify an identity.",
+        replacement="[ID digits removed]",
+        pattern=re.compile(
+            r"\b(?:last|final)\s+(?:four|4)(?:\s+digits)?(?:\s+of\s+"
+            r"(?:(?:my|the|your)\s+)?(?:ssn|social(?: security)?|account|id)(?: number)?)?"
+            r"(?:['’]s|\s+(?:are|is|were|was))?\s*[:,]?\s{0,4}"
+            r"(?P<v>\d(?:[ -]?\d){3})(?![ -]?\d)\b" + _NOT_A_QUANTITY,
             re.IGNORECASE,
         ),
     ),
@@ -363,7 +526,8 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         ),
         replacement="[verification code removed]",
         pattern=re.compile(
-            _ONE_TIME_CODE + r"\s*(?:is|was|=|:)?\s*(?P<v>\d(?:[ ,-]{0,2}\d){3,7})\b",
+            _ONE_TIME_CODE + r"(?:\s*[,?:=])?(?:\s*(?:is|was|it['’]s|it says))?"
+            r"\s*(?P<v>\d(?:[ ,-]{0,2}\d){3,7})\b",
             re.IGNORECASE,
         ),
     ),
@@ -400,7 +564,15 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         explanation="PINs unlock cards, phones and accounts. Never send them to a model.",
         replacement="[PIN removed]",
         # "My PIN's 7392", "changed my PIN to 6029", "wrong PIN but I'm typing 4410"
-        pattern=re.compile(_PIN_NOUN + _SAME_SENTENCE + _PIN_VALUE, re.IGNORECASE),
+        pattern=re.compile(
+            r"(?:"
+            + _PIN_NOUN + r"(?:[?.!]\s*(?:(?:it['’]s|it is|that['’]s|yes|yeah)[, ]+)?|"
+            + _SAME_SENTENCE + r")"
+            r"|\b(?:four|4|six|6)[ -]digit\s+(?:code|number)\b[^.?!\n\d]{0,24}"
+            r"\b(?:atm|cash machine|cashpoint|debit card|bank card)\b[^.?!\n\d]{0,12})"
+            + _PIN_VALUE,
+            re.IGNORECASE,
+        ),
     ),
     PatternRule(
         kind="pin",
@@ -411,7 +583,7 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         replacement="[PIN removed]",
         # "it's 2468, that's my pin"
         pattern=re.compile(
-            _PIN_VALUE + r"[^.!?\n\d]{0,25}?\b(?:my|the|your|his|her|our|their)\s+"
+            r"\b(?=\d)" + _PIN_VALUE + r"[^.!?\n\d]{0,25}?\b(?:my|the|your|his|her|our|their)\s+"
             r"(?:\w+\s+)?pin\b",
             re.IGNORECASE,
         ),
@@ -428,7 +600,9 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         replacement="[verification code removed]",
         # "The code is 552 017", "Code's 448 209", "I've got the code, it's 905 113"
         pattern=re.compile(
-            _OTHER_CODES + r"\b(?:pass)?code(?:['’]s)?\b" + _SAME_SENTENCE + _CODE_VALUE,
+            r"\b(?=(?:pass)?code)" + _OTHER_CODES + r"(?:pass)?code(?:['’]s)?\b" + _SAME_SENTENCE
+            + r"(?:[.?!]\s*(?:it['’]s|it is|it says|that['’]s)\s+)?"
+            + _CODE_VALUE,
             re.IGNORECASE,
         ),
     ),
@@ -445,7 +619,38 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         # "I got a text with 284 931", "Your app gave me 61 05 72", "enter 827 640"
         pattern=re.compile(
             r"\b(?:texted|text(?:\s+message)?|sms|app|authenticator|enter|entered|type in|"
-            r"typed in|put in|sent me|gave me)\b[^.!?\n\d£$€]{0,30}?" + _SIX_DIGIT_CODE,
+            r"typed in|put in|sent me|gave me|just came through|just received|"
+            r"expired[, ]+(?:the )?new one)\b[^.!?\n\d£$€]{0,30}?" + _SIX_DIGIT_CODE,
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="otp",
+        label="One-time or verification code",
+        severity="high",
+        confidence=0.85,
+        explanation="A short code sent by text can give someone access to an account.",
+        replacement="[verification code removed]",
+        pattern=re.compile(
+            r"\b(?:text(?: message)?|sms|authenticator(?: app)?|texted me)"
+            r"(?:\s+from\s+(?:you(?: guys)?|them|(?:my|the) bank))?"
+            r"(?:['’]s|\s+(?:with|says|said|reads|shows|showing|is|has|was))?[,:\s]+"
+            r"(?:(?:it['’]s|it is|saying)\s+)?"
+            r"(?!(?:19|20)\d\d\b)" + _CODE_VALUE,
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="otp",
+        label="One-time or verification code",
+        severity="high",
+        confidence=0.85,
+        explanation="The speaker identified the number as a verification code.",
+        replacement="[verification code removed]",
+        pattern=re.compile(
+            r"\b(?=\d)" + _CODE_VALUE
+            + r"[,\s]+(?:(?:that['’]s|that is|is|was)\s+)?(?:(?:my|your|the)\s+)?"
+            r"(?:" + _ONE_TIME_CODE + r"|\bcode (?:my bank|you|they) (?:sent|texted))\b",
             re.IGNORECASE,
         ),
     ),
@@ -457,8 +662,9 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         explanation="Passport numbers are government identity documents. Never transmit them.",
         replacement="[passport number removed]",
         pattern=re.compile(
-            r"\bpassport(?:\s+(?:number|no\.?))?\s*(?:is|was|=|:)?\s*"
-            r"(?P<v>(?=[A-Z0-9 ]*\d)[A-Z0-9](?:[A-Z0-9]|(?<=\d) (?=\d)){5,10})\b",
+            r"\bpassport(?:\s+(?:number|no\.?))?(?:['’]s|\s*(?:is|was|=|:|,|\?))?\s*"
+            r"(?P<v>(?=[A-Z]{0,10}\d)[A-Z0-9](?:[A-Z0-9]|(?<=\d)[ -]\d){5,10})\b"
+            r"(?![ -]\d)",
             re.IGNORECASE,
         ),
     ),
@@ -490,6 +696,22 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         ),
     ),
     PatternRule(
+        kind="name_spelling",
+        label="Spelled name",
+        severity="medium",
+        confidence=0.85,
+        explanation="A name spelled letter by letter can still identify a caller.",
+        replacement="[spelling removed]",
+        pattern=re.compile(
+            r"\b(?:(?:it['’]s|i['’]m|this is|i am)\s+" + _FULL_FIELD_NAME
+            + r"|(?:my|his|her|their)\s+(?:(?:first|last|full)\s+)?(?:sur)?name"
+            r"(?:['’]s|\s+is)?(?:\s+" + _FIELD_NAME + r")?)"
+            r"[,;:\s]{1,8}(?:(?:spelled|spelt|that['’]s|spelling is)\s+)?"
+            rf"(?P<v>[{_LETTER}](?:\s*-\s*[{_LETTER}]){{1,31}})\b(?!-)",
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
         kind="person_name",
         label="Person name",
         severity="medium",
@@ -497,8 +719,64 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         explanation="The speaker introduced themselves by name. Names identify people.",
         replacement="[name removed]",
         pattern=re.compile(
-            r"(?i:\bmy\s+name\s+is|\bmy\s+name's|\bthe\s+name's|\bthe\s+name\s+is)\s+"
-            r"(?P<v>[A-Z][a-z]+(?:[ -](?!And\b|I\b)[A-Z][a-z'-]+){0,2})"
+            r"\b(?:(?:my|his|her|their)\s+(?:full |legal |preferred )?name|"
+            r"(?:full|legal|first|last|middle|given|family|preferred)\s+name|surname|"
+            r"(?:" + "|".join(_RELATIONS) + r")['’]s\s+name|^name|name(?=\s+(?:on|for)\b))"
+            r"(?:\s+(?:on|for)\s+(?:the |my )?(?:account|booking|reservation|order|file))?"
+            r"(?:['’]s|\s+(?:is|was|would be|should be)|\s*[:,])\s+"
+            r"(?P<v>(?:[a-z]\.\s*){0,2}" + _FIELD_NAME + ")",
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="person_name",
+        label="Person name",
+        severity="medium",
+        confidence=0.8,
+        explanation="The speaker supplied a name.",
+        replacement="[name removed]",
+        pattern=re.compile(
+            r"\b" + _any_of("the name is", "the name's") + r"\s+(?P<v>" + _ANY_NAME + ")"
+        ),
+    ),
+    PatternRule(
+        kind="person_name",
+        label="Person name",
+        severity="medium",
+        confidence=0.8,
+        explanation="The speaker provided a first name or surname.",
+        replacement="[name removed]",
+        pattern=re.compile(
+            r"\b(?:first name|last name|surname|family name|given name)"
+            r"\s+(?P<v>" + _FIELD_WORD + r")(?=\s*(?:[.,;!?]|$|(?:last name|surname)\b))",
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="person_name",
+        label="Person name",
+        severity="medium",
+        confidence=0.8,
+        explanation="The caller identified themselves by name.",
+        replacement="[name removed]",
+        pattern=re.compile(
+            r"\b(?:you['’]re speaking (?:to|with)|you are speaking (?:to|with)|"
+            r"i['’]m called|i am called|i go by|(?:i['’]m|i am) calling on behalf of)"
+            r"\s+(?P<v>" + _FIELD_NAME + ")",
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="person_name",
+        label="Person name",
+        severity="medium",
+        confidence=0.8,
+        explanation="The caller identified themselves by name.",
+        replacement="[name removed]",
+        pattern=re.compile(
+            r"\b(?:it['’]s|this is|i['’]m|i am)\s+(?P<v>" + _FULL_FIELD_NAME
+            + r")\s+(?:calling|speaking|here)\b",
+            re.IGNORECASE,
         ),
     ),
     PatternRule(
@@ -540,8 +818,9 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
                 "booking", "booked", "reservation", "reserved", "order", "table", "room",
                 "account", "it", "that", "put it", "book it", "have it", "everything",
             )
-            + r"(?:['’][Ss])?(?:\s+" + _any_of("is", "was") + r")?\s+" + _anycase("under")
-            + r"\s+(?P<v>" + _FULL_NAME + ")"
+            + r"(?:['’][Ss]|['’][Ll][Ll])?(?:\s+" + _any_of("is", "was", "be")
+            + r")?\s+" + _anycase("under")
+            + r"\s+(?P<v>(?:" + _NAME_WORD + r",\s+)?" + _FULL_NAME + ")"
         ),
     ),
     PatternRule(
@@ -569,7 +848,8 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         pattern=re.compile(
             r"(?:^|[.,!?;]\s*|\b"
             + _any_of("hi", "hello", "hey", "yeah", "yes", "um", "uh", "oh", "so", "ok", "okay")
-            + r"\b,?\s+)(?P<v>" + _FULL_NAME + r")\s+" + _any_of("here", "speaking") + r"\b"
+            + r"\b,?\s+)(?P<v>" + _FULL_NAME + r"),?\s+"
+            + _any_of("here", "speaking", "calling", "that's me", "that is me") + r"\b"
         ),
     ),
     PatternRule(

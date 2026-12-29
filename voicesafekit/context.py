@@ -15,7 +15,7 @@ for a conversation; ``context_findings`` marks the pieces in one caller turn.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from voicesafekit.models import AnalysisResult, Finding
 from voicesafekit.rules import INTENT_RULES
@@ -48,13 +48,13 @@ _ASKS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         (
             "vehicle_plate",
             r"\bplate\b|\b(car|vehicle) registration\b|\bregistration number\b|"
-            r"\bcar number\b|\breg number\b",
+            r"\b(?:car|vehicle) number\b|\breg number\b",
         ),
         (
             "phone",
             r"\b(phone|telephone|mobile|cell|callback|call ?back)( number)?\b|"
             r"\bcontact (number|details)\b|"
-            r"\bnumber (to|we can|i can) (call|reach|text)\b|\byour number\b",
+            r"\bnumber (to|we can|i can) (call|reach|text)\b|\byour[\s.,]+number\b",
         ),
         (
             "id_number",
@@ -64,7 +64,8 @@ _ASKS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("address", r"\b(home|street|postal|billing|delivery|your) address\b"),
         (
             "person_name",
-            r"\b(your|the caller'?s) (full |first |last |sur|given |family |middle )?name\b|"
+            r"\b(your|the caller'?s)[\s.,]+(full |first |last |sur|given |family |middle )?name\b|"
+            r"\b(?:have|get|take|confirm|know|spell) the name\b(?! (?:of|for this))|"
             r"\bsurname\b|\b(first|last|full|family) name\b|"
             r"\bname (for|on|under) (the|your|this|a)\b|\ba name\b|\bwhat name\b|"
             r"\bname (is|was) (the|this|it) (booking|reservation|order|account)\b|"
@@ -78,7 +79,7 @@ _REQUEST = re.compile(
     r"\?|\b(may|can|could|would) (i|we|you)\b|\bplease\b|\bwhat(?:'s| is| was)\b|"
     r"\btell me\b|\bgive me\b|\bprovide\b|\bspell\b|\bread (me |out )?(the|your)\b|"
     r"\bconfirm\b|\bgo ahead\b|\benter\b|"
-    r"\b(need|have|get|take|know|grab|want)\b[^.?!]{0,20}\b(your|a|an)\b",
+    r"\b(needs?|have|get|take|know|grab|want|just)\b[^.?!]{0,20}\b(your|a|an)\b",
     re.IGNORECASE,
 )
 
@@ -87,7 +88,8 @@ _REQUEST = re.compile(
 _MOVING_ON = re.compile(
     r"\b(anything else|is there anything|you'?re welcome|have a (nice|good|great)|"
     r"(booking|reservation|order) (has been|is|was) (made|booked|confirmed|done|complete)|"
-    r"reference (number|code) is|goodbye|bye|thank you for (calling|choosing|using))\b",
+    r"reference (number|code) is|goodbye|bye|thank you for (calling|choosing|using)|"
+    r"how (?:else )?(?:can|may) (?:i|we) (?:help|assist))\b",
     re.IGNORECASE,
 )
 
@@ -108,7 +110,9 @@ _RESUME = re.compile(
 _NOT_AN_ANSWER = re.compile(
     r"\?|\b(i would like|i'd like|i want|i'm looking|i am looking|i'm also|can you|could you|"
     r"do you|is there|are there|what|which|where|when|how|why|don't|do not|prefer not|"
-    r"rather not|looking for|also|i will|i'll|make sure|book|booking)\b",
+    r"rather not|looking for|also|i will|i'll|make sure|book|booking|no thanks|"
+    r"not (?:comfortable|necessary|interested)|won't be necessary|written (?:it|everything) "
+    r"down|can't (?:share|give)|not willing|refuse|i(?:'m| am) looking)\b",
     re.IGNORECASE,
 )
 
@@ -124,6 +128,7 @@ _WORD_KINDS = frozenset({"person_name", "email", "address"})
 
 _KIND_INFO: dict[str, tuple[str, str, str]] = {
     # kind: (label, severity, replacement)
+    "private_fragment": ("Spelled detail", "medium", "[detail removed]"),
     "cvv": ("Card security code", "critical", "[security code removed]"),
     "pin": ("PIN", "high", "[PIN removed]"),
     "otp": ("One-time or verification code", "high", "[verification code removed]"),
@@ -218,8 +223,49 @@ _COMMON = frozenset(
     nothing everything someone something bye goodbye welcome much many lot lots""".split()
 )
 
-_TOKEN = re.compile(r"[A-Za-z0-9]+(?:['’][A-Za-z]+)?|@")
+_TOKEN = re.compile(r"[^\W_]+(?:['’][^\W\d_]+)*|@")
 _MAX_TURNS = 10
+_HAS_DIGIT = re.compile(r"\d")
+_NEW_REQUEST = re.compile(r"(?<=[.?!])\s+(?=(?:sorry|actually|can|may|could|please|what)\b)", re.I)
+_NON_PERSON = re.compile(
+    r"\bname of (?:a |the |this |that |your )*(?:restaurant|hotel|place|shop|company|"
+    r"attraction|business|train|street)\b", re.I,
+)
+_REPEATED_PIECES = re.compile(
+    r"(?:(?:\b\d\b[\s,.]+){2}\d\b|(?:\b[a-z]\b[\s,.]+){2}[a-z]\b|"
+    r"\b(?:double|triple) \d\b)", re.I,
+)
+
+# A caller can answer a different question. Exclude only the unrelated
+# expression from context guessing. Normal detectors still see the entire turn.
+_OTHER_VALUE = re.compile(
+    r"(?:[£$€]\s*\d+(?:[.,]\d+)*\b"
+    r"|\b\d+(?:[.,]\d+)*\s*(?:%|(?:euros?|cents?|pence|bucks?|quid|pounds?|dollars?|"
+    r"items?|coffees?|bags?|miles?|points?|metres?|kilometres?|km|kg|years?|months?|"
+    r"weeks?|days?|hours?|minutes?|seconds?|seats?|tickets?|rooms?|nights?)\b)"
+    r"|\b(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[ap]\.?m\.?)?\b"
+    r"|\b(?:error|promo|discount|product|voucher|coupon|area|status|tracking|"
+    r"order|ticket|flight|invoice|reference|booking)\s+"
+    r"(?:(?:code|number|no\.?|ref)\s*)?(?:(?:is|was)\s*)?[:#]?\s*\d{1,12}\b"
+    r"|\b(?:party|table|booking|reservation|room)\s+(?:of|for)\s+(?:\d{1,2}|one|two|"
+    r"three|four|five|six|seven|eight|nine|ten)\b)",
+    re.I,
+)
+_SCHEDULE = re.compile(
+    r"\b(?:appointment|meeting|delivery|flight|train|leaves?|arriv(?:es?|ing)|"
+    r"check[ -]?(?:in|out)|reservation|booking|travel|departure|concert|event|trip)\b",
+    re.I,
+)
+_CALENDAR_DATE = re.compile(
+    r"\b(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})\b"
+)
+_DEFERRAL = re.compile(
+    r"\b(?:let me (?:check|look|find)|give me (?:a|one) (?:second|moment|minute)|"
+    r"(?:rather|want to|need to) (?:speak|talk|wait)|hold (?:on|the line)|"
+    r"i(?:'m| am) (?:checking|looking|driving|busy)|i (?:need|ordered|paid|want) |"
+    r"costs?|price|balance|refund|how much|by the way|instead|one moment)\b",
+    re.I,
+)
 
 
 @dataclass
@@ -227,6 +273,7 @@ class _Tok:
     text: str
     start: int
     end: int
+    segment: int = 0
 
     @property
     def low(self) -> str:
@@ -241,11 +288,14 @@ def asked_for(agent_text: str) -> str | None:
     >>> asked_for("Your reference number is 4X7Q.") is None
     True
     """
-    if not _REQUEST.search(agent_text):
-        return None
-    for kind, pattern in _ASKS:
-        if pattern.search(agent_text):
-            return kind
+    # A correction can replace a request mid-turn ("Your ID? Sorry, your name?").
+    for clause in reversed(_NEW_REQUEST.split(agent_text.strip())):
+        if _REQUEST.search(clause):
+            for kind, pattern in _ASKS:
+                if kind == "person_name" and _NON_PERSON.search(clause):
+                    continue
+                if pattern.search(clause):
+                    return kind
     return None
 
 
@@ -260,6 +310,19 @@ def _volunteered(caller_text: str) -> str | None:
     return None
 
 
+def contextualize_phone(text: str, finding: Finding, expected: str) -> Finding:
+    """Keep detected short numbers covered, even when a context guess is suppressed."""
+    if finding.kind != "phone" or expected not in {"pin", "otp", "cvv", "private_fragment"}:
+        return finding
+    if sum(c.isdigit() for c in text[finding.start:finding.end]) > 8:
+        return finding
+    label, severity, replacement = _KIND_INFO[expected]
+    return replace(
+        finding, kind=expected, label=label, severity=severity, replacement=replacement,
+        explanation="A short number in this context could contain a private code.",
+    )
+
+
 def context_findings(
     text: str, expected: str, *, covered: list[tuple[int, int]] | None = None
 ) -> list[Finding]:
@@ -270,20 +333,29 @@ def context_findings(
     """
     if expected not in _KIND_INFO:
         raise ValueError(f"cannot expect {expected!r}; choose from {sorted(_KIND_INFO)}")
-    covered = covered or []
-    tokens = [
-        _Tok(m.group(0), m.start(), m.end())
-        for m in _TOKEN.finditer(text)
-        if not any(s < m.end() and m.start() < e for s, e in covered)
-    ]
+    unrelated = [m.span() for m in _OTHER_VALUE.finditer(text)]
+    schedule = _SCHEDULE.search(text)
+    if schedule and not re.search(r"\b(?:born|dob|birth(?:day)?)\b", text, re.I):
+        unrelated.extend(m.span() for m in _CALENDAR_DATE.finditer(text))
+    covered = sorted([*(covered or ()), *unrelated])
+    tokens = []
+    i = 0
+    for m in _TOKEN.finditer(text):
+        while i < len(covered) and covered[i][1] <= m.start():
+            i += 1
+        if i == len(covered) or m.end() <= covered[i][0]:
+            tokens.append(_Tok(m[0], m.start(), m.end(), i))
     words = expected in _WORD_KINDS
-    cue_from = _cue_start(text) if words else None
+    cue_from = _cue_start(text) if expected == "person_name" else None
+    if cue_from and _NOT_AN_ANSWER.search(text) and not re.search(r"\bname\b", text, re.I):
+        cue_from = None
     # Guess at unknown words only in a short answer ("Hugh Grover."), never in a long turn.
     letters = sum(1 for t in tokens if len(t.text) == 1 and t.text.isalpha())
     guess = (
         words
         and (len(tokens) <= 8 or letters >= 2 or cue_from is not None)
-        and not _NOT_AN_ANSWER.search(text)
+        and (letters >= 2 or not (unrelated or schedule or _DEFERRAL.search(text)))
+        and (not _NOT_AN_ANSWER.search(text) or "spell" in text.lower() and letters >= 2)
     )
     marks = [_maskable(tokens, i, expected, cue_from, guess) for i in range(len(tokens))]
     _drop_quantities(tokens, marks)
@@ -385,14 +457,16 @@ def _drop_quantities(tokens: list[_Tok], marks: list[str]) -> None:
 
 def _cue_start(text: str) -> tuple[int, int] | None:
     """Where the words after "my name is" / "it's" start and end (at the next , . ; ? !)."""
-    match = _NAME_CUE.search(text)
+    matches = list(_NAME_CUE.finditer(text))
+    match = matches[-1] if matches else None
     if not match:
         return None
     # Skip what people say before the name: "my name is, uh, ...", "my name is . jimmy".
     lead = re.match(r"(?:[\s,.;:]|\b(?:uh|um|er|erm|say|so|like|well)\b)*", text[match.end() :])
     start = match.end() + lead.end()
     stop = re.search(r"[,.;?!]", text[start:])
-    return start, start + stop.start() if stop else len(text)
+    end = start + stop.start() if stop else len(text)
+    return start, min(start + 128, end)
 
 
 def _maskable(
@@ -419,13 +493,24 @@ def _maskable(
         return "yes"  # "my name is Will Summer": the words straight after the cue
     if not guess:
         return "no"
+    if expected == "person_name" and re.fullmatch(r"[a-z]{1,2}'[^\W\d_]{2,}", low):
+        if low.split("'")[0] in {"o", "d", "l", "de"}:
+            return "guess"
     return "no" if low in _COMMON or "'" in low else "guess"
 
 
 def _right_after_cue(tokens: list[_Tok], i: int, cue: tuple[int, int]) -> bool:
     """True for the first three words after "my name is" / "it's" (fillers skipped)."""
-    after = [t for t in tokens if cue[0] <= t.start < cue[1] and t.low not in _FILLERS]
-    return tokens[i].low not in _FILLERS and tokens[i] in after[:3]
+    if not cue[0] <= tokens[i].start < cue[1] or tokens[i].low in _FILLERS:
+        return False
+    preceding = 0
+    for index in range(i - 1, -1, -1):
+        tok = tokens[index]
+        if tok.start < cue[0]:
+            break
+        if tok.low not in _FILLERS:
+            preceding += 1
+    return preceding < 3
 
 
 def _joins(tok: _Tok, expected: str) -> bool:
@@ -434,7 +519,7 @@ def _joins(tok: _Tok, expected: str) -> bool:
 
 def _gap(text: str, left: _Tok, right: _Tok) -> bool:
     """A sentence break (?, !) between two tokens ends the value."""
-    return bool(re.search(r"[?!]", text[left.end : right.start]))
+    return left.segment != right.segment or bool(re.search(r"[?!]", text[left.end : right.start]))
 
 
 class CallContext:
@@ -463,7 +548,7 @@ class CallContext:
             self._agent.clear()
             kind = asked_for(agent)
             if kind:
-                self.expected, self._turns = kind, 0
+                self.expected, self._turns, self._empty = kind, 0, 0
             elif self.expected is None and self._last and _RESUME.search(agent):
                 self.expected, self._turns = self._last, 0
             elif self.expected and (
@@ -472,13 +557,23 @@ class CallContext:
                 or not _continues(agent, patient=self._empty == 0)
             ):
                 self.expected, self._empty = None, 0
-        if self.expected is None:
-            kind = _volunteered(caller_text)
-            if kind:
-                self.expected, self._turns = kind, 0
-            elif self._last and self._since <= 6 and _only_pieces(caller_text):
-                # "8 2 , 4 ." on its own, just after giving a number: still that number.
-                self.expected, self._turns = self._last, 0
+            # A transcription can lose the question entirely. A short reply of
+            # separated digits or letters still needs masking. Do not infer its
+            # identity or restore it as a phone number when it may be a code.
+            if (
+                self.expected in {None, "person_name"}
+                and _REPEATED_PIECES.search(caller_text)
+                and _only_pieces(caller_text)
+                and (self.expected is None or _HAS_DIGIT.search(caller_text))
+                and not (self._last and self._since <= 6 and self.expected is None)
+            ):
+                return "private_fragment"
+        kind = _volunteered(caller_text)
+        if kind and (self.expected is None or kind in {"pin", "otp", "cvv"}):
+            self.expected, self._turns = kind, 0
+        elif not self.expected and self._last and self._since <= 6 and _only_pieces(caller_text):
+            # "8 2 , 4 ." on its own, just after giving a number: still that number.
+            self.expected, self._turns = self._last, 0
         if self.expected:
             self._last = self.expected
         return self.expected
@@ -514,9 +609,15 @@ def _new_question(agent_text: str) -> bool:
 def _only_pieces(caller_text: str) -> bool:
     """A turn made only of digits, number words and single letters ("8 2 , 4 .")."""
     tokens = [t.lower() for t in _TOKEN.findall(caller_text)]
-    pieces = [t for t in tokens if t.isdigit() or t in _NUMBER_WORDS or len(t) == 1]
-    fillers = {"and", "then", "uh", "um", "followed", "follows", "by", "it's", "is"}
-    return len(pieces) >= 2 and all(t in fillers or t in pieces for t in tokens)
+    fillers = {"and", "then", "uh", "um", "followed", "follows", "by", "it's", "is",
+               "okay", "sure", "yes", "ok", "alright"}
+    pieces = 0
+    for t in tokens:
+        if t.isdigit() or t in _NUMBER_WORDS or len(t) == 1:
+            pieces += 1
+        elif t not in fillers:
+            return False
+    return pieces >= 2
 
 
 def _continues(agent_text: str, patient: bool = True) -> bool:

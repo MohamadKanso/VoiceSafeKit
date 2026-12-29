@@ -1,9 +1,14 @@
 # SpokenPII
 
-A benchmark for PII as speech-to-text writes it.
+[0.8.0 results and reproduction steps](RESULTS-0.8.0.md) cover call context,
+strict transcript masking, synthetic speech and stress tests.
 
 | File | What it is |
 |---|---|
+| `strict_everyday.py` | Checks full coverage of the annotated excerpts in `data/everyday-spans.json`. |
+| `field_audio.py` | [Paired clean and simulated phone recordings](RESULTS-field-audio.md), with and without the agent’s question. |
+| `stress.py` | Warm transcript timings, long repeated inputs, dense timestamps and concurrent sessions. |
+| `parity.py` | Checks browser and Python output using Node.js. After a rule change run `python benchmarks/sync_browser_rules.py` first. |
 | `data/spokenpii.jsonl` | 580 synthetic sentences: 270 written PII, 270 spoken PII, 40 tricky no-PII. Gold spans included. All values are fake. |
 | `data/spokenpii-asr.jsonl` | 148 of those scripts read aloud by a TTS voice and transcribed by Whisper `base.en`. |
 | `generate.py` | Rebuilds `spokenpii.jsonl` (seeded, deterministic). |
@@ -11,9 +16,9 @@ A benchmark for PII as speech-to-text writes it.
 | `asr.py` | `transcribe` rebuilds the ASR set (macOS + faster-whisper), `score` evaluates it. |
 | `human/SCRIPT.md` | SpokenPII-Human: 44 numbered lines (36 with fake PII, 8 without) for a real person to read aloud in one take. |
 | `human.py` | `transcribe memo.m4a --speaker s1 --accent "..."` splits a recording on its "Line N" markers and transcribes it (ffmpeg + faster-whisper); `score` evaluates every speaker so far. |
-| `spokenwoz.py` | Real phone calls: `download DIR` fetches the SpokenWOZ test split (1,000 recorded calls, 250 callers, CC BY-NC 4.0, not copied here); `score DIR` scores the dataset's own transcripts; `transcribe DIR` runs faster-whisper on the real audio, then `score DIR --asr whisper`. `score DIR --dev` scores the 500 dev calls instead (needs `train.json` and `valListFile.json` from SpokenWOZ-Train-Text); call-aware redaction was tuned there, never on the test calls. |
+| `spokenwoz.py` | Real phone calls: `download DIR` fetches the SpokenWOZ test split (1,000 recorded calls, 250 callers, CC BY-NC 4.0, not copied here); `score DIR` scores the dataset's own transcripts; `transcribe DIR` runs faster-whisper on the real audio, then `score DIR --asr whisper`. `score DIR --dev` scores the 500 dev calls instead (needs `train.json` and `valListFile.json` from SpokenWOZ-Train-Text); `--additional` selects the remaining 4,200 training calls. Add `--export` for the public call export API. |
 | `data/everyday.jsonl`, `everyday.py` | Everyday wording: 138 caller sentences (108 with a fake detail, 30 without) written without looking at the rules, scored one at a time. `--presidio` adds Presidio. |
-| `RESULTS.md`, `RESULTS-asr.md`, `RESULTS-spokenwoz.md`, `RESULTS-everyday.md` | Latest results. |
+| `RESULTS.md`, `RESULTS-asr.md`, `RESULTS-spokenwoz.md`, `RESULTS-everyday.md` | Earlier comparisons, with version numbers in each report. |
 
 Scoring rules:
 

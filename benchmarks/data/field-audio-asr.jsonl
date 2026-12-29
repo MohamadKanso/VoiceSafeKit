@@ -1,0 +1,240 @@
+{"id": "fa-001", "condition": "clean", "asr": "Hello, this is Helen Marchwood returning your call.", "target": "Helen Marchwood"}
+{"id": "fa-002", "condition": "clean", "asr": "My full name is Minnecrest Will, if that helps.", "target": "Minnecrest Will"}
+{"id": "fa-003", "condition": "clean", "asr": "The reservation is under the name Walter Birchfield.", "target": "Walter Birchfield"}
+{"id": "fa-004", "condition": "clean", "asr": "No rash burn here, could I change the delivery time?", "target": "No rash burn"}
+{"id": "fa-005", "condition": "clean", "asr": "Hi, I'm Fiona Westall from the accounts team.", "target": "Fiona Westall"}
+{"id": "fa-006", "condition": "clean", "asr": "Yes, it's Lena Coppand speaking, thanks.", "target": "Lena Coppand"}
+{"id": "fa-007", "condition": "clean", "asr": "The patient's name is Andreas Sumerton.", "target": "Andreas Sumerton"}
+{"id": "fa-008", "condition": "clean", "asr": "Please put the booking on Dirtal Your Heavers.", "target": "Dirtal Your Heavers"}
+{"id": "fa-009", "condition": "clean", "asr": "My name's Omar Fieldstone and I have a quick question.", "target": "Omar Fieldstone"}
+{"id": "fa-010", "condition": "clean", "asr": "It's in my sister's name, Preel Ansel.", "target": "Preel Ansel"}
+{"id": "fa-011", "condition": "clean", "asr": "you're speaking to Clara Northcott.", "target": "Clara Northcott"}
+{"id": "fa-012", "condition": "clean", "asr": "My name is Rosardell Mont, with a TRD end.", "target": "Rosardell Mont"}
+{"id": "fa-013", "condition": "clean", "asr": "date of birth, 7 April 1994.", "target": "7 April 1994"}
+{"id": "fa-014", "condition": "clean", "asr": "I was born on August 3, 1983.", "target": "August 3, 1983"}
+{"id": "fa-015", "condition": "clean", "asr": "My Birthday is June 21, 2002.", "target": "June 21, 2002"}
+{"id": "fa-016", "condition": "clean", "asr": "I'm not sure you have my date of birth right, it's 12th of February, 1979.", "target": "12th of February, 1979"}
+{"id": "fa-017", "condition": "clean", "asr": "The date I was born was March 9, 1990.", "target": "March 9, 1990"}
+{"id": "fa-018", "condition": "clean", "asr": "15th of May, 1986, that's my date of birth.", "target": "15th of May, 1986"}
+{"id": "fa-019", "condition": "clean", "asr": "My date of birth is September 18, 2001.", "target": "September 18, 2001"}
+{"id": "fa-020", "condition": "clean", "asr": "For the birthday field, put the 2nd of December, 1975.", "target": "the 2nd of December, 1975"}
+{"id": "fa-021", "condition": "clean", "asr": "Birthdays 24 July 1999", "target": "24 July 1999"}
+{"id": "fa-022", "condition": "clean", "asr": "I was born the first of January, 1982.", "target": "the first of January, 1982"}
+{"id": "fa-023", "condition": "clean", "asr": "My birth date is October 30, 1985.", "target": "October 30, 1985"}
+{"id": "fa-024", "condition": "clean", "asr": "My daughter's date of birth is 6th November, 2006.", "target": "6th November, 2006"}
+{"id": "fa-025", "condition": "clean", "asr": "My bank pin is 6519.", "target": "6519"}
+{"id": "fa-026", "condition": "clean", "asr": "I set my PIN to 8043 yesterday.", "target": "8043"}
+{"id": "fa-027", "condition": "clean", "asr": "The pin for my David card is 2691.", "target": "2691"}
+{"id": "fa-028", "condition": "clean", "asr": "My pin number is 5847.", "target": "5847"}
+{"id": "fa-029", "condition": "clean", "asr": "I think it's 3774, that's my pin.", "target": "3774"}
+{"id": "fa-030", "condition": "clean", "asr": "I use 6218 as my pin.", "target": "6218"}
+{"id": "fa-031", "condition": "clean", "asr": "Pincode 9156", "target": "9156"}
+{"id": "fa-032", "condition": "clean", "asr": "I changed my pin to 3259 this morning.", "target": "3259"}
+{"id": "fa-033", "condition": "clean", "asr": "The card pin was 8125.", "target": "8125"}
+{"id": "fa-034", "condition": "clean", "asr": "My pin 7306.", "target": "7306"}
+{"id": "fa-035", "condition": "clean", "asr": "I'm pushing in my pin now, 9524.", "target": "9524"}
+{"id": "fa-036", "condition": "clean", "asr": "My pin is 0468, with a 0 at the front.", "target": "0468"}
+{"id": "fa-037", "condition": "clean", "asr": "The verification code is 816945.", "target": "816945"}
+{"id": "fa-038", "condition": "clean", "asr": "The text says 427531.", "target": "427531"}
+{"id": "fa-039", "condition": "clean", "asr": "My one timecode is 6 31059.", "target": "6 31059"}
+{"id": "fa-040", "condition": "clean", "asr": "I got a message with the code 581624.", "target": "581624"}
+{"id": "fa-041", "condition": "clean", "asr": "The UPSENT ME-943-170", "target": "943-170"}
+{"id": "fa-042", "condition": "clean", "asr": "My login code is 283569.", "target": "283569"}
+{"id": "fa-043", "condition": "clean", "asr": "The passcode is 526401.", "target": "526401"}
+{"id": "fa-044", "condition": "clean", "asr": "For verification they texted me 7619.", "target": "7619"}
+{"id": "fa-045", "condition": "clean", "asr": "Your text just came through, 438216.", "target": "438216"}
+{"id": "fa-046", "condition": "clean", "asr": "The code you send is 831752.", "target": "831752"}
+{"id": "fa-047", "condition": "clean", "asr": "The confirmation code was 245163.", "target": "245163"}
+{"id": "fa-048", "condition": "clean", "asr": "It says Enter 735248 in the app.", "target": "735248"}
+{"id": "fa-049", "condition": "clean", "asr": "My phone number is 0700800842.", "target": "0700800842"}
+{"id": "fa-050", "condition": "clean", "asr": "You can ring me on 01134960197.", "target": "01134960197"}
+{"id": "fa-051", "condition": "clean", "asr": "Could you call to 125 550186 instead?", "target": "to 125 550186"}
+{"id": "fa-052", "condition": "clean", "asr": "My mobile is 07700900365.", "target": "07700900365"}
+{"id": "fa-053", "condition": "clean", "asr": "My landline is 02079460052", "target": "02079460052"}
+{"id": "fa-054", "condition": "clean", "asr": "text me at 5550174.", "target": "5550174"}
+{"id": "fa-055", "condition": "clean", "asr": "The number to reach me on is 3105550164.", "target": "3105550164"}
+{"id": "fa-056", "condition": "clean", "asr": "Give me a call on 0207-946-0083.", "target": "0207-946-0083"}
+{"id": "fa-057", "condition": "clean", "asr": "My sale number is 4155550139.", "target": "4155550139"}
+{"id": "fa-058", "condition": "clean", "asr": "My contact number is 07700900500598.", "target": "07700900500598"}
+{"id": "fa-059", "condition": "clean", "asr": "Please call me back on 01614960614.", "target": "01614960614"}
+{"id": "fa-060", "condition": "clean", "asr": "Her phone number is 5550136.", "target": "5550136"}
+{"id": "fa-061", "condition": "clean", "asr": "My email is hazel.medo at example.org", "target": "hazel.medo at example.org"}
+{"id": "fa-062", "condition": "clean", "asr": "You can email copper-foxat-example.com", "target": "copper-foxat-example.com"}
+{"id": "fa-063", "condition": "clean", "asr": "Could you send it to ra1 at example.net please?", "target": "ra1 at example.net"}
+{"id": "fa-064", "condition": "clean", "asr": "It's clear underscorewestedexample.com", "target": "clear underscorewestedexample.com"}
+{"id": "fa-065", "condition": "clean", "asr": "My email address is oscar.triut example.net", "target": "oscar.triut example.net"}
+{"id": "fa-066", "condition": "clean", "asr": "The invoice goes to Juniper at example.org.", "target": "Juniper at example.org"}
+{"id": "fa-067", "condition": "clean", "asr": "you can reach me at cedar.bayardexample.com", "target": "cedar.bayardexample.com"}
+{"id": "fa-068", "condition": "clean", "asr": "email the confirmation to willowatexample.net", "target": "willowatexample.net"}
+{"id": "fa-069", "condition": "clean", "asr": "that's penny.stone at example.org, all lower case.", "target": "penny.stone at example.org"}
+{"id": "fa-070", "condition": "clean", "asr": "I'll use harbour-pointedexample.net for receipts.", "target": "harbour-pointedexample.net"}
+{"id": "fa-071", "condition": "clean", "asr": "The address is misty.py not example.org.", "target": "misty.py not example.org"}
+{"id": "fa-072", "condition": "clean", "asr": "My emails winter at example.com.", "target": "winter at example.com"}
+{"id": "fa-073", "condition": "clean", "asr": "My card number is 42424242424242424242", "target": "42424242424242424242"}
+{"id": "fa-074", "condition": "clean", "asr": "It's a visa, for 0128HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "target": "for 0128HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"}
+{"id": "fa-075", "condition": "clean", "asr": "The long number on the front is 41111111111111111111.", "target": "41111111111111111111"}
+{"id": "fa-076", "condition": "clean", "asr": "card number 5555555555544444", "target": "5555555555544444"}
+{"id": "fa-077", "condition": "clean", "asr": "Please charge 5105050505000.", "target": "5105050505000"}
+{"id": "fa-078", "condition": "clean", "asr": "Can I use my card, 37828224631005?", "target": "37828224631005"}
+{"id": "fa-079", "condition": "clean", "asr": "My credit card is 371449635398431.", "target": "371449635398431"}
+{"id": "fa-080", "condition": "clean", "asr": "The number of my car is 60111111111111117.", "target": "60111111111111117"}
+{"id": "fa-081", "condition": "clean", "asr": "My visa number is 40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "target": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}
+{"id": "fa-082", "condition": "clean", "asr": "Hey with 4242424242424242424242, thanks.", "target": "4242424242424242424242"}
+{"id": "fa-083", "condition": "clean", "asr": "The card ends in 6 3 1 7.", "target": "6 3 1 7"}
+{"id": "fa-084", "condition": "clean", "asr": "The last 4 digits of my card are 8256.", "target": "8256"}
+{"id": "fa-085", "condition": "clean", "asr": "My phone cost 790 pounds.", "target": null}
+{"id": "fa-086", "condition": "clean", "asr": "Please call me in about 40 minutes.", "target": null}
+{"id": "fa-087", "condition": "clean", "asr": "Can you book a table for 6 on the 4th of June?", "target": null}
+{"id": "fa-088", "condition": "clean", "asr": "My flight lands at 20 past 8.", "target": null}
+{"id": "fa-089", "condition": "clean", "asr": "I'd like to pin the address to the map.", "target": null}
+{"id": "fa-090", "condition": "clean", "asr": "The error code is 9042.", "target": null}
+{"id": "fa-091", "condition": "clean", "asr": "Is the dress code still black-tie?", "target": null}
+{"id": "fa-092", "condition": "clean", "asr": "What is your returns policy on mobile phones?", "target": null}
+{"id": "fa-093", "condition": "clean", "asr": "The conference was held on 2 May 2022.", "target": null}
+{"id": "fa-094", "condition": "clean", "asr": "The table was listed under garden furniture.", "target": null}
+{"id": "fa-095", "condition": "clean", "asr": "My name tag is missing a clip.", "target": null}
+{"id": "fa-096", "condition": "clean", "asr": "Can I pay by card when we get there?", "target": null}
+{"id": "fa-097", "condition": "clean", "asr": "I need to charge my phone before the call.", "target": null}
+{"id": "fa-098", "condition": "clean", "asr": "The branch was opened in 1985.", "target": null}
+{"id": "fa-099", "condition": "clean", "asr": "Email me or remind her when the tickets go on sale.", "target": null}
+{"id": "fa-100", "condition": "clean", "asr": "My pin hasn't worked since 2019.", "target": null}
+{"id": "fa-101", "condition": "clean", "asr": "The calendar says Friday 15th.", "target": null}
+{"id": "fa-102", "condition": "clean", "asr": "It came to $2650.", "target": null}
+{"id": "fa-103", "condition": "clean", "asr": "It's New York, but the flight goes via Dublin.", "target": null}
+{"id": "fa-104", "condition": "clean", "asr": "This is my first time using your app.", "target": null}
+{"id": "fa-105", "condition": "clean", "asr": "the security code has expired again.", "target": null}
+{"id": "fa-106", "condition": "clean", "asr": "Could you text me at 5.30 tonight?", "target": null}
+{"id": "fa-107", "condition": "clean", "asr": "The train departs from Platform 14.", "target": null}
+{"id": "fa-108", "condition": "clean", "asr": "Where can I change my email address?", "target": null}
+{"id": "fa-109", "condition": "clean", "asr": "We're celebrating a birthday next Wednesday.", "target": null}
+{"id": "fa-110", "condition": "clean", "asr": "that model was discontinued in 2015.", "target": null}
+{"id": "fa-111", "condition": "clean", "asr": "I need 325 sheets of paper.", "target": null}
+{"id": "fa-112", "condition": "clean", "asr": "The promo code is 461825.", "target": null}
+{"id": "fa-113", "condition": "clean", "asr": "I'm calling about a broken card reader.", "target": null}
+{"id": "fa-114", "condition": "clean", "asr": "I want to block international calls after 6.", "target": null}
+{"id": "fa-115", "condition": "clean", "asr": "My goal was 10,000 steps a day.", "target": null}
+{"id": "fa-116", "condition": "clean", "asr": "The office number has changed twice already.", "target": null}
+{"id": "fa-117", "condition": "clean", "asr": "It says the payment went through on April 1.", "target": null}
+{"id": "fa-118", "condition": "clean", "asr": "Can I move the date from January to March?", "target": null}
+{"id": "fa-119", "condition": "clean", "asr": "Do you still sell birthday cards for children?", "target": null}
+{"id": "fa-120", "condition": "clean", "asr": "Send a new code in 15 seconds.", "target": null}
+{"id": "fa-001", "condition": "phone", "asr": "Hello, this is Helen Marchewood returning your call.", "target": "Helen Marchewood"}
+{"id": "fa-002", "condition": "phone", "asr": "My full name is Minnecrest Will, if that helps.", "target": "Minnecrest Will"}
+{"id": "fa-003", "condition": "phone", "asr": "The reservation is under the name Walter Birchfield.", "target": "Walter Birchfield"}
+{"id": "fa-004", "condition": "phone", "asr": "No rash burn here, could I change the delivery time?", "target": "No rash burn"}
+{"id": "fa-005", "condition": "phone", "asr": "Hi, I'm Fiona Westall from the Accounts team.", "target": "Fiona Westall"}
+{"id": "fa-006", "condition": "phone", "asr": "Yes, it's Lena Coppen speaking. Thanks.", "target": "Lena Coppen"}
+{"id": "fa-007", "condition": "phone", "asr": "The patient's name is Andreas Summerton.", "target": "Andreas Summerton"}
+{"id": "fa-008", "condition": "phone", "asr": "Please put the booking under tell your hevers.", "target": "tell your hevers"}
+{"id": "fa-009", "condition": "phone", "asr": "My name's Omar Fieldstone and I have a quick question.", "target": "Omar Fieldstone"}
+{"id": "fa-010", "condition": "phone", "asr": "It's in my sister's name, Pre-alancel.", "target": "Pre-alancel"}
+{"id": "fa-011", "condition": "phone", "asr": "you're speaking to Clara Northcott.", "target": "Clara Northcott"}
+{"id": "fa-012", "condition": "phone", "asr": "My name is Rosard Elmont, with a TRD end.", "target": "Rosard Elmont"}
+{"id": "fa-013", "condition": "phone", "asr": "date of birth, 7 April 1994.", "target": "7 April 1994"}
+{"id": "fa-014", "condition": "phone", "asr": "I was born on August 3, 1983.", "target": "August 3, 1983"}
+{"id": "fa-015", "condition": "phone", "asr": "My birthday is June 21st, 2002.", "target": "June 21st, 2002"}
+{"id": "fa-016", "condition": "phone", "asr": "I'm not sure you have my date of birth right, it's the 12th of February, 1979.", "target": "12th of February, 1979"}
+{"id": "fa-017", "condition": "phone", "asr": "The date I was born was March 9, 1990.", "target": "March 9, 1990"}
+{"id": "fa-018", "condition": "phone", "asr": "the 15th of May, 1986, that's my date of birth.", "target": "15th of May, 1986"}
+{"id": "fa-019", "condition": "phone", "asr": "My date of birth is September 18, 2001.", "target": "September 18, 2001"}
+{"id": "fa-020", "condition": "phone", "asr": "For the birthday field, put the 2nd of December, 1975.", "target": "the 2nd of December, 1975"}
+{"id": "fa-021", "condition": "phone", "asr": "but days the 24th of July, 1999.", "target": "the 24th of July, 1999"}
+{"id": "fa-022", "condition": "phone", "asr": "I was born the first of January, 1982.", "target": "the first of January, 1982"}
+{"id": "fa-023", "condition": "phone", "asr": "My birth date is October 30, 1985.", "target": "October 30, 1985"}
+{"id": "fa-024", "condition": "phone", "asr": "My daughter's date of birth is the 6th of November 2006.", "target": "the 6th of November 2006"}
+{"id": "fa-025", "condition": "phone", "asr": "My bank pin is 6519.", "target": "6519"}
+{"id": "fa-026", "condition": "phone", "asr": "I set my 1028-043 yesterday.", "target": "8-043"}
+{"id": "fa-027", "condition": "phone", "asr": "The pin for my David card is 2691.", "target": "2691"}
+{"id": "fa-028", "condition": "phone", "asr": "My pin number is 5847.", "target": "5847"}
+{"id": "fa-029", "condition": "phone", "asr": "I think it's 3774, that's my pin.", "target": "3774"}
+{"id": "fa-030", "condition": "phone", "asr": "I use 6218 as my pin.", "target": "6218"}
+{"id": "fa-031", "condition": "phone", "asr": "10 code 9156.", "target": "9156"}
+{"id": "fa-032", "condition": "phone", "asr": "I changed my pin to 3259 this morning.", "target": "3259"}
+{"id": "fa-033", "condition": "phone", "asr": "The card pin was 8125.", "target": "8125"}
+{"id": "fa-034", "condition": "phone", "asr": "My Pin 7306.", "target": "7306"}
+{"id": "fa-035", "condition": "phone", "asr": "I'm pushing in my tin now, 9524.", "target": "9524"}
+{"id": "fa-036", "condition": "phone", "asr": "My pin is 0468 with a 0 at the front.", "target": "0468"}
+{"id": "fa-037", "condition": "phone", "asr": "The verification code is 816945.", "target": "816945"}
+{"id": "fa-038", "condition": "phone", "asr": "The text says 427531.", "target": "427531"}
+{"id": "fa-039", "condition": "phone", "asr": "My one timecode is 6 31059.", "target": "6 31059"}
+{"id": "fa-040", "condition": "phone", "asr": "I got a message with the code 581624.", "target": "581624"}
+{"id": "fa-041", "condition": "phone", "asr": "The UPSENT ME-943-170.", "target": "943-170"}
+{"id": "fa-042", "condition": "phone", "asr": "My login code is to 83569.", "target": "to 83569"}
+{"id": "fa-043", "condition": "phone", "asr": "The passcode is 526401.", "target": "526401"}
+{"id": "fa-044", "condition": "phone", "asr": "For verification they texted me 7619.", "target": "7619"}
+{"id": "fa-045", "condition": "phone", "asr": "Your text just came through 438216.", "target": "438216"}
+{"id": "fa-046", "condition": "phone", "asr": "The code you send is 831752.", "target": "831752"}
+{"id": "fa-047", "condition": "phone", "asr": "The confirmation code was 245163.", "target": "245163"}
+{"id": "fa-048", "condition": "phone", "asr": "It says enter 735248 in the app.", "target": "735248"}
+{"id": "fa-049", "condition": "phone", "asr": "My phone number is 077000080082.", "target": "077000080082"}
+{"id": "fa-050", "condition": "phone", "asr": "You can ring me on 0113496 0197.", "target": "0113496 0197"}
+{"id": "fa-051", "condition": "phone", "asr": "Could you call to 125 550186 instead?", "target": "to 125 550186"}
+{"id": "fa-052", "condition": "phone", "asr": "My mobile is 07700900365.", "target": "07700900365"}
+{"id": "fa-053", "condition": "phone", "asr": "My landline is 02079460052.", "target": "02079460052"}
+{"id": "fa-054", "condition": "phone", "asr": "text me at 5550174.", "target": "5550174"}
+{"id": "fa-055", "condition": "phone", "asr": "the number to reach me on is 3105550164.", "target": "3105550164"}
+{"id": "fa-056", "condition": "phone", "asr": "Give me a call on 0207-946-0083.", "target": "0207-946-0083"}
+{"id": "fa-057", "condition": "phone", "asr": "My sale number is 4155550139.", "target": "4155550139"}
+{"id": "fa-058", "condition": "phone", "asr": "My contact number is 07700900500598.", "target": "07700900500598"}
+{"id": "fa-059", "condition": "phone", "asr": "Please call me back on 01614960614.", "target": "01614960614"}
+{"id": "fa-060", "condition": "phone", "asr": "Her phone number is 5550136.", "target": "5550136"}
+{"id": "fa-061", "condition": "phone", "asr": "My email is hazel.medo.adxample.org", "target": "hazel.medo.adxample.org"}
+{"id": "fa-062", "condition": "phone", "asr": "You can email copper-foxat-example.com", "target": "copper-foxat-example.com"}
+{"id": "fa-063", "condition": "phone", "asr": "Could you send it to ra1 at example.net please?", "target": "ra1 at example.net"}
+{"id": "fa-064", "condition": "phone", "asr": "It's clear underscore wasted example dot com.", "target": "clear underscore wasted example dot com"}
+{"id": "fa-065", "condition": "phone", "asr": "My email address is oscar.triutexample.net", "target": "oscar.triutexample.net"}
+{"id": "fa-066", "condition": "phone", "asr": "The invoice goes to Juniper at example.org.", "target": "Juniper at example.org"}
+{"id": "fa-067", "condition": "phone", "asr": "you can reach me at cedar.bayetexample.com", "target": "cedar.bayetexample.com"}
+{"id": "fa-068", "condition": "phone", "asr": "email the confirmation to willowatexample.net", "target": "willowatexample.net"}
+{"id": "fa-069", "condition": "phone", "asr": "That's Penny.Stone at example.org, all lower case.", "target": "Penny.Stone at example.org"}
+{"id": "fa-070", "condition": "phone", "asr": "I'll use harbour-pointedexample.net for receipts.", "target": "harbour-pointedexample.net"}
+{"id": "fa-071", "condition": "phone", "asr": "The address is misty.py not example.org.", "target": "misty.py not example.org"}
+{"id": "fa-072", "condition": "phone", "asr": "My emails winter at example.com", "target": "winter at example.com"}
+{"id": "fa-073", "condition": "phone", "asr": "My card number is 4242424242424242424242.", "target": "4242424242424242424242"}
+{"id": "fa-074", "condition": "phone", "asr": "It's a visa, for 012888888881.", "target": "for 012888888881"}
+{"id": "fa-075", "condition": "phone", "asr": "The long number on the front is 41111111111111111111.", "target": "41111111111111111111"}
+{"id": "fa-076", "condition": "phone", "asr": "card number 555555555555444444.", "target": "555555555555444444"}
+{"id": "fa-077", "condition": "phone", "asr": "Please charge 510-510-510-510-510-0-0-0.", "target": "510-510-510-510-510-0-0-0"}
+{"id": "fa-078", "condition": "phone", "asr": "Can I use my card? 37828224631005?", "target": "37828224631005"}
+{"id": "fa-079", "condition": "phone", "asr": "My credit card is 371449635398431.", "target": "371449635398431"}
+{"id": "fa-080", "condition": "phone", "asr": "The number of my card is 6, 0, 11, 11, 11, 11, 11, 11, 11, 11, 7.", "target": "6, 0, 11, 11, 11, 11, 11, 11, 11, 11, 7"}
+{"id": "fa-081", "condition": "phone", "asr": "but I'll see you on number 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,", "target": "4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0"}
+{"id": "fa-082", "condition": "phone", "asr": "Pay with 42424242424242424242424242. Thanks.", "target": "42424242424242424242424242"}
+{"id": "fa-083", "condition": "phone", "asr": "The card ends in 6-3-1-7.", "target": "6-3-1-7"}
+{"id": "fa-084", "condition": "phone", "asr": "the last 4 digits of my card are 8256.", "target": "8256"}
+{"id": "fa-085", "condition": "phone", "asr": "My phone cost 790 pounds.", "target": null}
+{"id": "fa-086", "condition": "phone", "asr": "Please call me in about 40 minutes.", "target": null}
+{"id": "fa-087", "condition": "phone", "asr": "Can you book a table for 6 on the 4th of June?", "target": null}
+{"id": "fa-088", "condition": "phone", "asr": "My flight lands at 20 past 8.", "target": null}
+{"id": "fa-089", "condition": "phone", "asr": "I'd like to pin the address to the map.", "target": null}
+{"id": "fa-090", "condition": "phone", "asr": "The error code is 9042.", "target": null}
+{"id": "fa-091", "condition": "phone", "asr": "Is the dress code still black time?", "target": null}
+{"id": "fa-092", "condition": "phone", "asr": "What is your Returns policy on mobile phones?", "target": null}
+{"id": "fa-093", "condition": "phone", "asr": "the conference world held on 2 May 2022.", "target": null}
+{"id": "fa-094", "condition": "phone", "asr": "The table was listed under God and furniture.", "target": null}
+{"id": "fa-095", "condition": "phone", "asr": "My name tag is missing a clip.", "target": null}
+{"id": "fa-096", "condition": "phone", "asr": "Can I pay by card when we get there?", "target": null}
+{"id": "fa-097", "condition": "phone", "asr": "I need to charge my phone before the call.", "target": null}
+{"id": "fa-098", "condition": "phone", "asr": "The branch was opened in 1985.", "target": null}
+{"id": "fa-099", "condition": "phone", "asr": "email me or reminder when the tickets go on sale.", "target": null}
+{"id": "fa-100", "condition": "phone", "asr": "My pin hasn't worked since 2019.", "target": null}
+{"id": "fa-101", "condition": "phone", "asr": "The calendar says Friday the 15th.", "target": null}
+{"id": "fa-102", "condition": "phone", "asr": "It came to $2650.", "target": null}
+{"id": "fa-103", "condition": "phone", "asr": "It's New York, but the flight goes via Dublin.", "target": null}
+{"id": "fa-104", "condition": "phone", "asr": "This is my first time using your app.", "target": null}
+{"id": "fa-105", "condition": "phone", "asr": "The security code has expired again.", "target": null}
+{"id": "fa-106", "condition": "phone", "asr": "Could you text me at 5.30 tonight?", "target": null}
+{"id": "fa-107", "condition": "phone", "asr": "The train departs from Platform 14.", "target": null}
+{"id": "fa-108", "condition": "phone", "asr": "Where can I change my email address?", "target": null}
+{"id": "fa-109", "condition": "phone", "asr": "We're celebrating a birthday next Wednesday.", "target": null}
+{"id": "fa-110", "condition": "phone", "asr": "That model was discontinued in 2015.", "target": null}
+{"id": "fa-111", "condition": "phone", "asr": "I need 325 sheets of paper.", "target": null}
+{"id": "fa-112", "condition": "phone", "asr": "The promo code is 461825.", "target": null}
+{"id": "fa-113", "condition": "phone", "asr": "I'm calling about a broken card reader.", "target": null}
+{"id": "fa-114", "condition": "phone", "asr": "I want to block international calls after 6.", "target": null}
+{"id": "fa-115", "condition": "phone", "asr": "My goal was 10,000 steps a day.", "target": null}
+{"id": "fa-116", "condition": "phone", "asr": "The office number has changed twice already.", "target": null}
+{"id": "fa-117", "condition": "phone", "asr": "it says the payment went through on April 1.", "target": null}
+{"id": "fa-118", "condition": "phone", "asr": "Can I move the date from January to March?", "target": null}
+{"id": "fa-119", "condition": "phone", "asr": "Do you still sell birthday cards for children?", "target": null}
+{"id": "fa-120", "condition": "phone", "asr": "Send a new code in 15 seconds.", "target": null}

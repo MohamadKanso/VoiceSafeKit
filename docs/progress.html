@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://mohamadkanso.github.io/VoiceSafeKit/progress.html">
   <meta property="og:title" content="How VoiceSafeKit was built">
   <meta property="og:description" content="What broke in VoiceSafeKit, how it was fixed and what comes next.">
-  <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=20261222">
+  <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=20261229">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="VoiceSafeKit protected 93% of private details on 723 recorded calls. Microsoft Presidio protected 47%.">
+  <meta property="og:image:alt" content="VoiceSafeKit 0.8.0 protected 96.3% of scored details on transcripts from 723 recorded calls, up from 93.4% in 0.7.3.">
   <meta name="twitter:card" content="summary_large_image">
   <link
     rel="icon"
@@ -61,18 +61,18 @@
     <section class="progress-summary-grid" aria-label="Current progress summary">
       <article>
         <span class="small-label">Now</span>
-        <strong>Phase 0.7</strong>
-        <p>Real phone calls. Details given in pieces are now caught.</p>
+        <strong>Phase 0.8</strong>
+        <p>Review a recording, mask missed words and save a bleeped or silent edit.</p>
       </article>
       <article>
         <span class="small-label">Latest result</span>
-        <strong>93% on real calls</strong>
-        <p>Presidio: 47%. One line at a time: 6%.</p>
+        <strong>96.3% on real calls</strong>
+        <p>2,137 of 2,220 scored details on the SpokenWOZ test transcripts.</p>
       </article>
       <article>
-        <span class="small-label">Shipped 27 December 2026</span>
-        <strong>v0.7.3</strong>
-        <p>Sessions handle credentials, email addresses and short phone numbers more reliably.</p>
+        <span class="small-label">Shipped 29 December 2026</span>
+        <strong>v0.8.0</strong>
+        <p>Try <code>voicesafekit call --demo</code> for a full conversation.</p>
       </article>
     </section>
 
@@ -413,13 +413,23 @@
             <p>84% on 138 new sentences with no false alarms. Presidio: 65% with 13.</p>
           </div>
         </article>
+        <article class="progress-item current">
+          <div class="progress-marker">36</div>
+          <div>
+            <span class="status-chip">Shipped 29 Dec 2026</span>
+            <h3>Review the recording as well as the transcript.</h3>
+            <p>Listen to a masked sample, hide additional words and export the edited audio.
+              The new call command handles split answers and agent read-backs.
+              <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.0.md">See the accuracy and speed tests.</a></p>
+          </div>
+        </article>
       </div>
     </section>
 
     <section class="progress-section" id="results">
       <div class="section-heading">
         <p class="eyebrow">Results</p>
-        <h2>Measured</h2>
+        <h2>Earlier comparisons from v0.7</h2>
       </div>
 
       <div class="progress-summary-grid" aria-label="Benchmark headline numbers">
@@ -485,13 +495,13 @@
         </article>
         <article>
           <span class="small-label">Next up</span>
-          <strong>Two held out misses</strong>
-          <p>A PIN written as money and a date read as a phone number. <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/9">Issue #9</a></p>
+          <strong>Unclear email addresses</strong>
+          <p>Recover more details when speech recognition changes the email spelling.</p>
         </article>
         <article>
           <span class="small-label">Next up</span>
-          <strong>Bleeping in the browser</strong>
-          <p>Hear your own recording with the details bleeped out.</p>
+          <strong>Unexpected replies</strong>
+          <p>Reduce false alarms when callers answer a different question.</p>
         </article>
         <article>
           <span class="small-label">Open</span>

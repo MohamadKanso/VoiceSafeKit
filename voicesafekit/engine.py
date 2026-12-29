@@ -3,10 +3,10 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 
-from voicesafekit.context import context_findings
+from voicesafekit.context import context_findings, contextualize_phone
 from voicesafekit.models import AnalysisResult, ConversationResult, ConversationTurn, Finding
 from voicesafekit.rules import INTENT_RULES, NOT_NAMES, PATTERN_RULES, PatternRule
-from voicesafekit.spoken import NormalizedText, normalize_spoken
+from voicesafekit.spoken import NormalizedText, _normalized_changes
 
 SEVERITY_POINTS = {
     "low": 10,
@@ -88,34 +88,50 @@ def analyze_conversation(
 # internal helpers
 
 
+# These detectors require a digit *after* spoken forms have been rewritten.
+# Keep text-only rules (including spelled-out dates) active on every turn.
+_NUMERIC_KINDS = frozenset({
+    "phone", "payment_card", "payment_card_partial", "cvv", "ssn", "iban", "ip_address",
+    "passport", "postcode", "national_insurance", "address", "id_number", "pin", "otp",
+})
+_ALL_RULES = PATTERN_RULES + INTENT_RULES
+_TEXT_RULES = tuple(r for r in _ALL_RULES if r.kind not in _NUMERIC_KINDS)
+_DIGIT = re.compile(r"\d")
+
+
 def _find_risks(transcript: str, *, spoken: bool = True) -> list[Finding]:
-    norm = normalize_spoken(transcript) if spoken else None
-    text = norm.text if norm is not None and norm.changed else transcript
+    norm = _normalized_changes(transcript) if spoken else None
+    text = norm.text if norm is not None else transcript
     findings: list[Finding] = []
-    for rule in (*PATTERN_RULES, *INTENT_RULES):
-        findings.extend(_matches_for_rule(text, rule))
-    if norm is not None and norm.changed:
+    for rule in _ALL_RULES if _DIGIT.search(text) else _TEXT_RULES:
+        if rule.kind == "email" and "." not in text:
+            continue
+        if rule.pattern.search(text):
+            findings.extend(_matches_for_rule(text, rule))
+    if not findings:
+        return findings
+    if norm is not None:
         findings = [_to_original(f, norm) for f in findings]
-    return _remove_overlaps(sorted(findings, key=lambda f: (f.start, -f.end)))
+    return _remove_overlaps(findings) if len(findings) > 1 else findings
 
 
 def _with_context(transcript: str, findings: list[Finding], expect: str) -> list[Finding]:
     """Add the pieces of the expected detail; a rule hit of the same kind joins its run."""
+    if expect in {"pin", "otp", "cvv", "private_fragment"}:
+        # A spaced code ("1 2 3 4 5 6") can look long enough to be a phone.
+        # Let the requested credential own it so it cannot become restorable.
+        findings = [contextualize_phone(transcript, f, expect) for f in findings]
     others = [f for f in findings if f.kind != expect]
     same = [f for f in findings if f.kind == expect]
     runs = context_findings(transcript, expect, covered=[(f.start, f.end) for f in others])
     merged: list[Finding] = []
-    for run in runs:
-        touching = [f for f in same if f.start <= run.end and run.start <= f.end]
-        if touching:
-            same = [f for f in same if f not in touching]
-            run = replace(
-                run,
-                start=min(run.start, *(f.start for f in touching)),
-                end=max(run.end, *(f.end for f in touching)),
-            )
-        merged.append(run)
-    return sorted([*others, *same, *merged], key=lambda f: f.start)
+    for current in sorted(same + runs, key=lambda f: f.start):
+        if merged and current.start <= merged[-1].end:
+            prev = merged.pop()
+            best = max((prev, current), key=lambda f: f.confidence)
+            current = replace(best, start=prev.start, end=max(prev.end, current.end))
+        merged.append(current)
+    return sorted(others + merged, key=lambda f: f.start)
 
 
 def _to_original(finding: Finding, norm: NormalizedText) -> Finding:
@@ -126,7 +142,8 @@ def _to_original(finding: Finding, norm: NormalizedText) -> Finding:
 
 def _score(findings: list[Finding]) -> int:
     total = sum(SEVERITY_POINTS[f.severity] * f.confidence for f in findings)
-    return min(100, round(total))
+    # A lone 0.75-confidence name scores 16.5. Round up to the REDACT threshold.
+    return min(100, int(total + 0.5))
 
 
 def _matches_for_rule(transcript: str, rule: PatternRule) -> list[Finding]:
@@ -213,32 +230,29 @@ def _adjusted_confidence(
 
 def _looks_like_name(value: str) -> bool:
     """Drop "British Airways", "New York", "Monday Morning": not names."""
-    words = re.findall(r"[A-Za-z]+", value)
+    words = re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿĀ-ɏḀ-ỿ\u0300-\u036f]+", value)
     return bool(words) and not any(w.lower() in NOT_NAMES for w in words)
 
 
 def _remove_overlaps(findings: list[Finding]) -> list[Finding]:
+    """Apply priority in four ordered passes, even on many-thousand-word calls."""
+    levels: dict[int, list[Finding]] = {}
+    for f in sorted(findings, key=lambda f: (f.start, -f.end)):
+        levels.setdefault(SEVERITY_RANK[f.severity], []).append(f)
     accepted: list[Finding] = []
-    occupied: list[range] = []
-    priority_sorted = sorted(
-        findings,
-        key=lambda f: (
-            -SEVERITY_RANK[f.severity],
-            f.start,
-            -(f.end - f.start),
-        ),
-    )
-    for finding in priority_sorted:
-        span = range(finding.start, finding.end)
-        if any(_ranges_overlap(span, used) for used in occupied):
-            continue
-        accepted.append(finding)
-        occupied.append(span)
-    return sorted(accepted, key=lambda f: f.start)
-
-
-def _ranges_overlap(left: range, right: range) -> bool:
-    return left.start < right.stop and right.start < left.stop
+    for rank in sorted(levels, reverse=True):
+        i = 0
+        extra: list[Finding] = []
+        for f in levels[rank]:
+            if extra and f.start < extra[-1].end:
+                continue
+            while i < len(accepted) and accepted[i].end <= f.start:
+                i += 1
+            if i == len(accepted) or f.end <= accepted[i].start:
+                extra.append(f)
+        if extra:
+            accepted = sorted(accepted + extra, key=lambda f: f.start) if accepted else extra
+    return accepted
 
 
 def _redact(transcript: str, findings: list[Finding]) -> str:
@@ -246,7 +260,7 @@ def _redact(transcript: str, findings: list[Finding]) -> str:
         return transcript.strip()
     chunks: list[str] = []
     cursor = 0
-    for finding in sorted(findings, key=lambda f: f.start):
+    for finding in findings:
         chunks.append(transcript[cursor : finding.start])
         chunks.append(finding.replacement)
         cursor = finding.end
@@ -259,7 +273,7 @@ def _build_redaction_map(
 ) -> tuple[tuple[str, str], ...]:
     return tuple(
         (transcript[f.start : f.end], f.replacement)
-        for f in sorted(findings, key=lambda f: f.start)
+        for f in findings
     )
 
 

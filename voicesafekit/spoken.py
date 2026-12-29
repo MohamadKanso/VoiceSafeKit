@@ -115,49 +115,75 @@ class NormalizedText:
         return self.src_start[start], self.src_end[end - 1]
 
 
-@dataclass
+@dataclass(slots=True)
 class _Tok:
     text: str
     start: int
     end: int
+    low: str
 
-    @property
-    def low(self) -> str:
-        return self.text.lower()
+
+_NUMBER_WORDS = frozenset((*UNITS, *TEENS, *TENS, *REPEATERS, "hundred", "plus"))
+_SPEECH_WORDS = _NUMBER_WORDS | ORDINALS.keys() | SENSITIVE_KEYWORDS | {
+    "at", "dot", "dash", "period", "underscore", "hyphen",
+}
+_WORDS = re.compile("[a-z]+")
 
 
 def normalize_spoken(text: str) -> NormalizedText:
     """Rewrite spoken numbers, emails and symbols into written form."""
-    tokens = [_Tok(m.group(0), m.start(), m.end()) for m in _TOKEN.finditer(text)]
+    changed = _normalized_changes(text)
+    if changed is not None:
+        return changed
+    return NormalizedText(text, text, tuple(range(len(text))), tuple(range(1, len(text) + 1)))
+
+
+def _normalized_changes(text: str) -> NormalizedText | None:
+    """Only allocate an offset map when a rewrite actually took place."""
+    lower = text.lower()
+    if text.isascii() and _SPEECH_WORDS.isdisjoint(_WORDS.findall(lower)):
+        return None
+    tokens = [_Tok(m[0], m.start(), m.end(), m[0].lower()) for m in _TOKEN.finditer(text)]
+    may_email = "@" in text or "at" in lower
+    email_suffixes: set[int] = set()
     i = 0
+    number_end = 0
     replaced: list[tuple[int, int, str, list[tuple[int, int]]]] = []
 
     while i < len(tokens):
-        email = _match_spoken_email(tokens, i)
+        word = tokens[i].low
+        email = (
+            _match_spoken_email(tokens, i, email_suffixes)
+            if may_email and i not in email_suffixes else None
+        )
         if email:
             j, value = email
             span = (tokens[i].start, tokens[j - 1].end)
             replaced.append((span[0], span[1], value, [span] * len(value)))
             i = j
             continue
-        ordinal = _match_date_ordinal(tokens, i)
+        ordinal = (
+            _match_date_ordinal(tokens, i)
+            if word in ORDINALS or word in {"twenty", "thirty"} else None
+        )
         if ordinal:
             j, value = ordinal
             span = (tokens[i].start, tokens[j - 1].end)
             replaced.append((span[0], span[1], value, [span] * len(value)))
             i = j
             continue
-        number = _match_number_run(tokens, i)
-        if number:
-            j, value, spans = number
-            replaced.append((tokens[i].start, tokens[j - 1].end, value, spans))
-            i = j
-            continue
+        if i >= number_end and (word.isdigit() or word in _NUMBER_WORDS):
+            number = _match_number_run(tokens, i)
+            if number:
+                number_end, value, spans = number
+                if value:
+                    replaced.append((tokens[i].start, tokens[number_end - 1].end, value, spans))
+                    i = number_end
+                    continue
         i += 1
 
     if not replaced:
-        n = len(text)
-        return NormalizedText(text, text, tuple(range(n)), tuple(range(1, n + 1)))
+        return None
 
     out: list[str] = []
     src_start: list[int] = []
@@ -312,13 +338,15 @@ def _match_number_run(
         spans.pop()
         j -= 1
 
-    digit_count = sum(ch.isdigit() for ch in digits)
+    digit_count = len(digits) - separators
     if word_tokens == 0:
         # Written digits are left alone unless STT split one number into punctuated
         # groups right after a sensitive word: "my visa, 3790, 4339, 7110, 7181",
         # "SSN65424467.5", "my mobile is 073, 49.95, 3022". Join those groups.
         if separators == 0 or digit_count < 4 or not _has_sensitive_keyword(tokens, i):
-            return None
+            # No suffix of this written run needs joining either. Still visit
+            # the tokens for email matching ("12 123 at example dot org").
+            return j, "", []
         kept = [(ch, sp) for ch, sp in zip(digits, spans, strict=True) if ch != " "]
         digits = [ch for ch, _ in kept]
         spans = [sp for _, sp in kept]
@@ -351,16 +379,21 @@ _NOT_EMAIL_LOCAL = {
 
 
 def _email_word(tok: _Tok) -> bool:
-    return bool(re.fullmatch(r"[A-Za-z0-9]+", tok.text))
+    return tok.text.isascii() and tok.text.isalnum()
 
 
-def _match_spoken_email(tokens: list[_Tok], i: int) -> tuple[int, str] | None:
+def _match_spoken_email(
+    tokens: list[_Tok], i: int, suffixes: set[int]
+) -> tuple[int, str] | None:
     """Match 'alex dot rivera at gmail dot com' -> 'alex.rivera@gmail.com'."""
     if not _email_word(tokens[i]) or tokens[i].low in {"at", "dot"}:
         return None
     local = [tokens[i].text]
     j = i + 1
     while j + 1 < len(tokens) and tokens[j].low in _LOCAL_JOINERS and _email_word(tokens[j + 1]):
+        # Every suffix of this local part would reach the same domain.
+        # Avoid rescanning long chains of "dot" after a failed match.
+        suffixes.add(j + 1)
         local.append(_LOCAL_JOINERS[tokens[j].low])
         local.append(tokens[j + 1].text)
         j += 2

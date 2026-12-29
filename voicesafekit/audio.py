@@ -144,6 +144,7 @@ def words_from_dicts(items: Iterable[Any], *, unit: str = "s") -> list[Word]:
     The text key may be ``punctuated_word``, ``word`` or ``text`` (first found wins).
     ``unit="ms"`` converts millisecond timings (AssemblyAI). Words missing a time
     (WhisperX leaves some numbers unaligned) borrow it from their neighbours.
+    Consecutive untimed words share the full gap between known timestamps.
     """
     scale = {"s": 1.0, "ms": 0.001}.get(unit)
     if scale is None:
@@ -200,12 +201,26 @@ def _get(item: Any, key: str) -> Any:
 
 def _fill_missing_times(raw: list[tuple[str, float | None, float | None]]) -> list[Word]:
     words: list[Word] = []
+    previous = 0.0
+    next_time = 0
     for i, (text, start, end) in enumerate(raw):
         if start is None:
-            start = words[-1].end if words else 0.0
+            start = previous
+        # Only advance the left edge on a measured time. If multiple words
+        # lack timings, each could contain the private detail anywhere in the gap.
+        previous = end if end is not None else start
         if end is None:
-            nxt = next((s for _, s, _ in raw[i + 1 :] if s is not None), None)
-            end = nxt if nxt is not None and nxt >= start else start
+            next_time = max(i + 1, next_time)
+            while next_time < len(raw):
+                _, left, right = raw[next_time]
+                end = left if left is not None else right
+                if end is not None:
+                    break
+                next_time += 1
+            if end is None:
+                end = start
+        if not math.isfinite(start) or not math.isfinite(end):
+            raise ValueError("Word timings must be finite.")
         words.append(Word(text=text, start=start, end=max(start, end)))
     return words
 
@@ -222,14 +237,17 @@ def redact_audio_spans(
     analysed with ``analyze_transcript``, and every PII finding (intent findings
     such as "medical" are not bleeped) is mapped to the words it overlaps. Spans
     are padded by ``padding`` seconds each side, clamped at 0 and merged.
+    A private word without a usable time interval raises ``ValueError``.
     """
-    if padding < 0:
-        raise ValueError("padding must be >= 0")
+    if not math.isfinite(padding) or padding < 0:
+        raise ValueError("padding must be >= 0 and finite")
     kept = [w for w in words if w.text.strip()]
     pieces: list[str] = []
     offsets: list[tuple[int, int]] = []
     cursor = 0
     for word in kept:
+        if not math.isfinite(word.start) or not math.isfinite(word.end):
+            raise ValueError("Word timings must be finite.")
         text = word.text.strip()
         # Whisper marks word boundaries with a leading space; a piece that starts with
         # punctuation and no space ("-55", ".rivera") belongs to the previous word.
@@ -244,16 +262,24 @@ def redact_audio_spans(
     result = analyze_transcript(transcript, spoken=spoken)
 
     raw_spans: list[AudioSpan] = []
+    # Findings and word offsets are in transcript order. A single ASR word
+    # can contain several findings, so advance past it only once it ends.
+    first = 0
     for finding in result.findings:
         if finding.kind in INTENT_KINDS:
             continue
-        hit = [
-            kept[i]
-            for i, (s, e) in enumerate(offsets)
-            if s < finding.end and finding.start < e
-        ]
-        if not hit:
+        while first < len(offsets) and offsets[first][1] <= finding.start:
+            first += 1
+        stop = first
+        while stop < len(offsets) and offsets[stop][0] < finding.end:
+            stop += 1
+        if first == stop:
             continue
+        hit = kept[first:stop]
+        if any(w.end <= max(0.0, w.start) for w in hit):
+            raise ValueError(
+                "A private word has no usable time interval. Supply word start and end times."
+            )
         raw_spans.append(
             AudioSpan(
                 start=max(0.0, min(w.start for w in hit) - padding),
@@ -313,6 +339,8 @@ def bleep_wav(
     """
     if mode not in ("beep", "silence"):
         raise ValueError('mode must be "beep" or "silence"')
+    if not math.isfinite(freq) or not math.isfinite(fade):
+        raise ValueError("freq and fade must be finite")
     if not 0.0 <= level <= 1.0:
         raise ValueError("level must be between 0 and 1")
     in_path, out_path = Path(in_path), Path(out_path)
@@ -338,13 +366,23 @@ def bleep_wav(
             dst.setsampwidth(width)
             dst.setframerate(rate)
             pos = 0
+            active = 0
             while True:
                 chunk = src.readframes(_CHUNK_FRAMES)
                 if not chunk:
                     break
                 count = len(chunk) // (channels * width)
+                while active < len(frame_spans) and frame_spans[active][1] <= pos:
+                    active += 1
+                if active == len(frame_spans) or frame_spans[active][0] >= pos + count:
+                    dst.writeframesraw(chunk)
+                    pos += count
+                    continue
                 buf = bytearray(chunk)
-                for s, e in frame_spans:
+                for index in range(active, len(frame_spans)):
+                    s, e = frame_spans[index]
+                    if s >= pos + count:
+                        break
                     lo, hi = max(s, pos), min(e, pos + count)
                     if lo < hi:
                         a, b = (lo - pos) * channels * width, (hi - pos) * channels * width
@@ -359,6 +397,8 @@ def _frame_spans(
 ) -> list[tuple[int, int]]:
     out: list[tuple[int, int]] = []
     for start, end in pairs:
+        if not math.isfinite(start) or not math.isfinite(end):
+            raise ValueError("Audio span times must be finite.")
         s = min(nframes, max(0, math.floor(start * rate)))
         e = min(nframes, max(0, math.ceil(end * rate)))
         if e <= s:
@@ -389,7 +429,8 @@ class _ToneWriter:
     def render(self, lo: int, hi: int, span_start: int, span_end: int) -> bytes:
         """Encoded samples for frames [lo, hi) of the span [span_start, span_end)."""
         if self.mode == "silence":
-            values = [0] * ((hi - lo) * self.channels)
+            size = (hi - lo) * self.channels * self.width
+            return b"\x80" * size if self.width == 1 else bytes(size)
         else:
             step = 2.0 * math.pi * self.freq / self.rate
             values = []

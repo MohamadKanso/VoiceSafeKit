@@ -30,7 +30,11 @@
 
 # VoiceSafeKit
 
-**Your voice agent is sending card numbers to the LLM, and your PII filter can't see them.**
+**Redact private details in conversation transcripts and call recordings, on your device.**
+
+[Try the sample call](https://mohamadkanso.github.io/VoiceSafeKit/#demo) → **Try sample audio** →
+listen to the bleeped version. Select a missed word to hide it, switch to silence or save a WAV.
+The sample needs no installation, microphone or model download.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/MohamadKanso/VoiceSafeKit/main/docs/assets/demo.gif" alt="A spoken card number and email are recorded in the browser, transcribed by Whisper on-device, and both are flagged for redaction" width="860">
@@ -38,7 +42,7 @@
   <sub>A voice says a card number and an email into the <a href="https://mohamadkanso.github.io/VoiceSafeKit/">live app</a>. Whisper runs on-device and both are caught. Recording sped up 5×.</sub>
 </p>
 
-Speech-to-text writes what people *say*, not what they *mean*:
+People often give numbers and addresses like this in speech.
 
 ```text
 my card is four two four two four two four two four two four two four two four two
@@ -46,27 +50,25 @@ email me at alex dot rivera at gmail dot com
 call me on oh seven seven double oh nine double oh one two three
 ```
 
-Regex filters and NER models (Presidio, most guardrail libraries) are built for written
-text, so they pass all three straight through. VoiceSafeKit reads speech the way STT
-writes it, redacts the sensitive parts, and gives the values back when the agent needs
-to say them.
+VoiceSafeKit recognises spoken forms, maps each detection back to the original words
+and replaces them with placeholders. A session can restore allowed values for a reply.
 
-And on a real call, people rarely say a detail in one go:
+On a call, a single detail often takes several turns.
 
 ```text
 Agent  : Can I take your phone number?
 Caller : sure, it's 5 6 1.          ->  sure, it's [PHONE_1].
-Agent  : 5 6 1.
+Agent  : 5 6 1.                     ->  [PHONE_1].
 Caller : 9 1 6.                     ->  [PHONE_2].
 Caller : 4 4 0 2.                   ->  [PHONE_3].
 ```
 
-A filter that checks one turn at a time sees "9 1 6." and lets it through. On 723 recorded
-phone calls that missed 94% of the personal details callers gave. VoiceSafeKit 0.7 is
-**call-aware**: it hears what the agent asked for and reads the caller's next turns as that
-detail. It protects **93%** of them ([benchmark](#real-phone-calls)). It can also bleep them out of the call recording. Zero dependencies, about
-0.06 ms per utterance, and drop-ins for **Pipecat**, **LiveKit Agents**, **Open WebUI** and
-**LiteLLM**.
+The agent’s question tells VoiceSafeKit how to interpret “9 1 6.” On transcripts from
+723 recorded phone calls, **the Python session protected 96.3% of scored details**.
+It missed 83 of 2,220. [See what we counted](#real-phone-calls).
+
+The core runs offline with zero dependencies. Optional integrations support
+**Pipecat**, **LiveKit Agents**, **Open WebUI** and **LiteLLM**.
 
 ```text
 User says    : Hi, my name is Alex Rivera. My card number is four two four two four two four two
@@ -80,7 +82,8 @@ TTS says     : Thanks Alex Rivera. I'll send the receipt to alex dot rivera at g
 ## Install
 
 ```bash
-pip install voicesafekit
+python -m pip install --upgrade voicesafekit
+voicesafekit call --demo
 # extras: [pipecat] [livekit] [openwebui] [litellm] [audio] [crypto]
 ```
 
@@ -88,6 +91,34 @@ pip install voicesafekit
 echo "my pin is four eight two one" | voicesafekit redact
 # my pin is [PIN removed]
 ```
+
+## Redact a call
+
+Save a UTF-8 transcript with one `Agent:` or `Caller:` turn per line. Pass a separate
+file or stream for each call. `Assistant`, `User` and `Customer` also work.
+
+```bash
+voicesafekit call call.txt
+voicesafekit call call.txt --jsonl --summary > review.jsonl
+```
+
+The summary goes to stderr. A blocked turn becomes `[TURN_BLOCKED]`. Exit code 1
+means at least one turn was blocked. Code 2 means input failed and any streamed
+output may be incomplete. Review the result, including turns marked `SAFE`,
+before you share it. Missing or mistranscribed words can escape detection.
+
+```python
+from voicesafekit import redact_call
+
+turns = [("agent", "Can I have your phone number?"), ("caller", "5 6 1.")]
+for turn in redact_call(turns):
+    print(turn.speaker, turn.decision, turn.text)
+# agent SAFE Can I have your phone number?
+# caller REDACT [PHONE_1].
+```
+
+Each iterator uses a new session. Exported turns include the speaker, masked text,
+decision and finding types. They carry no original-text field or restoration map.
 
 ## See it
 
@@ -115,41 +146,36 @@ digits or @ signs anywhere in the transcript:
 
 ## SpokenPII benchmark
 
-No public benchmark measures PII *as speech-to-text writes it*, so this repo ships one.
+[Full 0.8.0 results, limitations and reproduction steps](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.0.md)
 
 ### Real phone calls
 
-The fairest test: 723 recorded calls from [SpokenWOZ](https://spokenwoz.github.io/)
-(NeurIPS 2023), where people phone a human agent and give made-up details from a card. A
-detail counts as protected only if no piece of it can be read back. The test calls were
-scored once, after tuning on separate calls.
+[SpokenWOZ](https://spokenwoz.github.io/) recorded human callers reading fictional details.
+We replayed the supplied speech-to-text transcripts. The official test split has 1,000 calls,
+723 with scorable details. A detail counts as protected when no tracked piece of three or
+more characters remains in the caller’s turn.
 
-| Detector | Details protected | False alarms on ordinary caller turns |
+| Detector on the same test split | Details protected | False alarms on ordinary caller turns |
 |---|---:|---:|
-| **VoiceSafeKit 0.7.1, call-aware** | **93%** (2,074/2,220) | **1.6%** (217/13,906) |
-| VoiceSafeKit 0.7.1, one turn at a time | 6% (127/2,220) | 0.2% (28/13,906) |
-| Microsoft Presidio 2.2 | 47% (1,034/2,220) | 15.5% (2,151/13,906) |
+| **0.8.0, call-aware** | **96.3%** (2,137/2,220) | **1.5%** (210/13,906) |
+| 0.7.3, call-aware | 93.4% (2,074/2,220) | 1.6% (218/13,906) |
+| 0.8.0, one turn at a time | 18.1% (402/2,220) | 0.4% (49/13,906) |
 
-One turn at a time fails because callers give numbers in chunks ("4 4 1 7.") and spell out
-names ("h u g h"). So [tell the session what the agent said](#on-a-call-tell-the-session-what-the-agent-said).
+Across 4,200 additional calls, the call-aware score rose from 8,660 to 8,915 of
+9,301 details. [Tell the session what the agent said](#on-a-call-tell-the-session-what-the-agent-said)
+so it can interpret short answers, or use `redact_call` on labelled transcripts.
 
-### Every other test
+### Harder cases
 
-| Test | VoiceSafeKit 0.7.1 | Presidio 2.2 | Full results |
-|---|---:|---:|---|
-| The same calls through our own Whisper | **94%** | 30% | [spokenwoz](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-spokenwoz.md) |
-| Everyday wording, one sentence at a time | **84%** | 65% | [everyday](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-everyday.md) |
-| Computer voice read aloud, then Whisper | **99%** | 65% | [asr-heldout](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-asr-heldout.md) |
-| Synthetic sentences, spoken form | **100%** | 21% | [synthetic](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS.md) |
+- **Everyday phrasing** improved from 81 to 105 of 108 fully masked sentences on the
+  [strict development test](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-everyday-strict.md).
+- **Synthetic voices** exposed a larger gap. In the [paired audio test](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-field-audio.md),
+  55 of 84 prompts were fully masked on both clean and telephone-quality transcripts.
+  Asking for the right field first raised coverage to 76 of 84, but triggered false alarms
+  on 101 of 252 deliberately unrelated responses. Email addresses remain difficult.
 
-False alarms, in the same order: VoiceSafeKit 2.1%, 0%, 2% and 0%; Presidio 16%, 43%, 42%
-and 45%.
-
-**Read these numbers honestly.** I wrote the synthetic set and the detector, so 100% there
-mostly shows the templates are covered. The callers' details are fake and read from a card,
-so people may be more careful than with their own. Presidio is a general-purpose tool on its
-default settings, not tuned for speech. Still weak: very long spellings, names with no cue
-("Siobhan O'Sullivan, that's me") and dates with no birth word.
+These are regression tests. They measure transcript coverage, which cannot guarantee
+that an edited recording is safe to share. Listen back and review every output.
 
 [How each test is scored and how to rerun it](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/README.md). Transcripts from your own STT
 engine are welcome, and so is [your voice](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/human/SCRIPT.md): 44 lines of fake details to
@@ -160,9 +186,9 @@ read in one take. Only the transcript is published, never the audio.
 | Category | Detectors |
 |---|---|
 | Spoken forms | digits as words, "oh" / "double" / "triple", "plus four four", tens and hundreds, spoken emails, spoken dates |
-| Payment | card number (Luhn + context), partial card ("ends in 4821"), CVV, PIN, IBAN (mod-97) |
+| Payment | card number (Luhn + context), partial card ("ends in 4821"), expiry, CVV, PIN, IBAN (mod-97) |
 | Identity | SSN (with or without dashes), passport, UK National Insurance, date of birth, self-introduced name |
-| Contact | email, phone, street address, UK postcode, IP address |
+| Contact | email, phone and extension, street address, UK postcode, IP address |
 | Credentials | passwords and secrets in speech, one-time / verification codes, API keys (OpenAI, AWS, GitHub, Slack, Google) |
 | Safety signals | emergency, emotional distress, coercion, medical / legal / financial advice requests |
 
@@ -369,10 +395,16 @@ voicesafekit check transcript.txt --out result.enc.json   # AES-256-GCM, needs [
 
 ## Browser app
 
-The [live app](https://mohamadkanso.github.io/VoiceSafeKit/) records your voice,
-transcribes it with Whisper on your device and runs the same rules in the browser. No
-server and no API key, and nothing leaves the page. Say a card number out loud and watch
-it disappear.
+The [live app](https://mohamadkanso.github.io/VoiceSafeKit/#demo) checks a single transcript.
+For a conversation with speaker labels, use `voicesafekit call`. A sample comes with word
+timings. Record or open your own clip (up to two minutes, 24 MB) to use Whisper in a
+browser worker. The app fetches model files and runtime code on demand. Your voice
+and transcript are processed on your device. Use fictional details for testing.
+
+Choose **Hide selection** to add a manual mask, then listen and save the edited WAV.
+Editing the transcript detaches the audio to avoid using stale word positions.
+A missing timestamp can prevent export. The Python audio path also rejects unbounded
+private words. Supply accurate word timings and review before sharing.
 
 ```bash
 python3 -m http.server 8124 --directory docs   # run it locally

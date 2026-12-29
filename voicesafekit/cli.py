@@ -37,6 +37,17 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"voicesafekit {__version__}")
     sub = parser.add_subparsers(dest="command")
 
+    call = sub.add_parser(
+        "call",
+        help="Redact a labelled conversation, including split answers. Try call --demo.",
+        description="One Agent: or Caller: turn per line. Reads stdin by default.",
+    )
+    call.add_argument("transcript", nargs="?", default="-", help="UTF-8 call transcript or -")
+    call.add_argument("--demo", action="store_true", help="Try a short fictional call.")
+    call.add_argument("--jsonl", action="store_true", help="Print one redacted JSON row per turn.")
+    call.add_argument("--summary", action="store_true", help="Show counts on stderr.")
+    call.set_defaults(func=_cmd_call)
+
     check = sub.add_parser("check", help="Analyze a single transcript file.")
     check.add_argument("transcript", help="Transcript file, or - to read stdin.")
     check.add_argument(
@@ -144,6 +155,67 @@ def _read(path: str) -> str:
     return Path(path).read_text(encoding="utf-8")
 
 
+_DEMO = """Agent: Could I have your phone number?
+Caller: Sure, it's 5 6 1.
+Agent: 5 6 1, okay.
+Caller: 9 1 6.
+Caller: 4 4 0 2.
+Agent: Where should I send your receipt?
+Caller: Email me at alex dot rivera at example dot org.
+Agent: And the verification code?
+Caller: 2 8 4 9 1 3.
+"""
+
+
+def _call_lines(lines):
+    for number, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        role, separator, value = line.partition(":")
+        if not separator or not value.strip():
+            raise ValueError(f"Line {number}: expected 'Agent: …' or 'Caller: …'")
+        yield role, value.strip()
+
+
+def _cmd_call(args: argparse.Namespace) -> int:
+    from contextlib import nullcontext
+    from dataclasses import asdict
+
+    from voicesafekit.calls import redact_call
+
+    if args.demo and args.transcript != "-":
+        print("Choose --demo or a transcript file.", file=sys.stderr)
+        return 2
+    if args.demo:
+        source = nullcontext(_DEMO.splitlines())
+    elif args.transcript == "-":
+        source = nullcontext(sys.stdin)
+    else:
+        source = Path(args.transcript).open(encoding="utf-8-sig")
+    count = changed = blocked = 0
+    try:
+        with source as lines:
+            for turn in redact_call(_call_lines(lines)):
+                count += 1
+                changed += turn.decision != "SAFE"
+                blocked += turn.decision == "BLOCK"
+                if args.jsonl:
+                    print(json.dumps(asdict(turn), ensure_ascii=False), flush=True)
+                else:
+                    print(f"{turn.speaker.title()}: {turn.text}", flush=True)
+        if not count:
+            raise ValueError("Empty call. Try 'voicesafekit call --demo'.")
+    except UnicodeDecodeError:
+        print("voicesafekit call: expected a UTF-8 text transcript.", file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"voicesafekit call: {exc}", file=sys.stderr)
+        return 2
+    if args.summary or args.demo:
+        print(f"{count} turns · {changed} flagged · {blocked} blocked", file=sys.stderr)
+    return int(blocked > 0)
+
+
 def _cmd_check(args: argparse.Namespace) -> int:
     transcript = _read(args.transcript)
     result = analyze_transcript(transcript, spoken=not args.no_spoken)
@@ -176,12 +248,14 @@ def _cmd_redact(args: argparse.Namespace) -> int:
 
 
 def _cmd_bleep(args: argparse.Namespace) -> int:
+    import wave
+
     from voicesafekit.audio import bleep_file, load_words
 
-    words = None
-    if args.words:
-        words = load_words(json.loads(Path(args.words).read_text(encoding="utf-8")))
     try:
+        words = None
+        if args.words:
+            words = load_words(json.loads(Path(args.words).read_text(encoding="utf-8")))
         redaction = bleep_file(
             args.audio,
             args.out,
@@ -191,7 +265,7 @@ def _cmd_bleep(args: argparse.Namespace) -> int:
             padding=args.padding,
             mode="silence" if args.silence else "beep",
         )
-    except (ImportError, ValueError) as exc:
+    except (ImportError, ValueError, OSError, wave.Error, EOFError) as exc:
         raise SystemExit(f"voicesafekit bleep: {exc}") from exc
     if args.report:
         print(json.dumps({"out": args.out, **redaction.to_dict()}, indent=2))

@@ -38,6 +38,7 @@ from voicesafekit.rules import INTENT_RULES
 from voicesafekit.spoken import normalize_spoken
 
 PLACEHOLDER_TAGS: dict[str, str] = {
+    "private_fragment": "DETAIL",
     "email": "EMAIL",
     "phone": "PHONE",
     "payment_card": "CARD",
@@ -160,11 +161,12 @@ class PrivacySession:
         """Put real values back into model output. Unknown placeholders are kept."""
         return _PLACEHOLDER.sub(lambda m: self._values.get(m.group(1), m.group(0)), text)
 
-    def reprotect(self, text: str) -> str:
+    def reprotect(self, text: str, *, whole_words: bool = False) -> str:
         """Swap known real values back to their placeholders.
 
         Use this on anything that will be fed back to the model, such as the
-        assistant's own spoken reply after ``restore``.
+        assistant's own spoken reply after ``restore``. Use ``whole_words=True``
+        on free-form read-backs to avoid masking an initial inside a word.
         """
         if not self._values or not text:
             return text
@@ -186,6 +188,12 @@ class PrivacySession:
                 continue
             for value, placeholder in by_first.get(text[i], ()):
                 if text.startswith(value, i):
+                    end = i + len(value)
+                    if whole_words and (
+                        (i and text[i - 1].isalnum() and value[0].isalnum())
+                        or (end < len(text) and value[-1].isalnum() and text[end].isalnum())
+                    ):
+                        continue
                     chunks.append(placeholder)
                     i += len(value)
                     break
@@ -217,7 +225,7 @@ class PrivacySession:
         tag = PLACEHOLDER_TAGS.get(finding.kind, finding.kind.upper())
         # Even a normalised lookup key can contain the entire credential.
         key = None
-        if finding.kind not in self._never_restore:
+        if finding.kind not in self._never_restore and finding.kind != "private_fragment":
             key = (finding.kind, _canonical(finding.kind, original))
             if existing := self._by_key.get(key):
                 return f"[{existing}]"

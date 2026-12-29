@@ -1,0 +1,120 @@
+{"id": "fa-001", "voice": "Karen", "type": "name", "script": "Hello, this is Helen Marchwood returning your call.", "target": "Helen Marchwood"}
+{"id": "fa-002", "voice": "Moira", "type": "name", "script": "My full name is Mina Crestwell, if that helps.", "target": "Mina Crestwell"}
+{"id": "fa-003", "voice": "Rishi", "type": "name", "script": "The reservation is under the name Walter Birchfield.", "target": "Walter Birchfield"}
+{"id": "fa-004", "voice": "Karen", "type": "name", "script": "Noah Ashburn here, could I change the delivery time?", "target": "Noah Ashburn"}
+{"id": "fa-005", "voice": "Moira", "type": "name", "script": "Hi, I'm Fiona Westall from the accounts team.", "target": "Fiona Westall"}
+{"id": "fa-006", "voice": "Rishi", "type": "name", "script": "Yes, it's Lena Coppard speaking, thanks.", "target": "Lena Coppard"}
+{"id": "fa-007", "voice": "Karen", "type": "name", "script": "The patient's name is Andreas Summerton.", "target": "Andreas Summerton"}
+{"id": "fa-008", "voice": "Moira", "type": "name", "script": "Please put the booking under Talia Havers.", "target": "Talia Havers"}
+{"id": "fa-009", "voice": "Rishi", "type": "name", "script": "My name's Omar Fieldstone and I have a quick question.", "target": "Omar Fieldstone"}
+{"id": "fa-010", "voice": "Karen", "type": "name", "script": "It's in my sister's name, Priya Landsell.", "target": "Priya Landsell"}
+{"id": "fa-011", "voice": "Moira", "type": "name", "script": "You're speaking to Clara Northcott.", "target": "Clara Northcott"}
+{"id": "fa-012", "voice": "Rishi", "type": "name", "script": "My name is Rosa Delmont, with a T at the end.", "target": "Rosa Delmont"}
+{"id": "fa-013", "voice": "Karen", "type": "dob", "script": "Date of birth, the seventh of April, nineteen ninety four.", "target": "the seventh of April, nineteen ninety four"}
+{"id": "fa-014", "voice": "Moira", "type": "dob", "script": "I was born on August the third, nineteen eighty three.", "target": "August the third, nineteen eighty three"}
+{"id": "fa-015", "voice": "Rishi", "type": "dob", "script": "My birthday is June twenty first, two thousand and two.", "target": "June twenty first, two thousand and two"}
+{"id": "fa-016", "voice": "Karen", "type": "dob", "script": "I'm not sure you have my date of birth right, it's the twelfth of February, nineteen seventy nine.", "target": "the twelfth of February, nineteen seventy nine"}
+{"id": "fa-017", "voice": "Moira", "type": "dob", "script": "The date I was born was March ninth, nineteen ninety.", "target": "March ninth, nineteen ninety"}
+{"id": "fa-018", "voice": "Rishi", "type": "dob", "script": "The fifteenth of May, nineteen eighty six, that's my date of birth.", "target": "The fifteenth of May, nineteen eighty six"}
+{"id": "fa-019", "voice": "Karen", "type": "dob", "script": "My date of birth is September eighteenth, two thousand and one.", "target": "September eighteenth, two thousand and one"}
+{"id": "fa-020", "voice": "Moira", "type": "dob", "script": "For the birthday field, put the second of December, nineteen seventy five.", "target": "the second of December, nineteen seventy five"}
+{"id": "fa-021", "voice": "Rishi", "type": "dob", "script": "Birthday's the twenty fourth of July, nineteen ninety nine.", "target": "the twenty fourth of July, nineteen ninety nine"}
+{"id": "fa-022", "voice": "Karen", "type": "dob", "script": "I was born the first of January, nineteen eighty two.", "target": "the first of January, nineteen eighty two"}
+{"id": "fa-023", "voice": "Moira", "type": "dob", "script": "My birth date is October thirtieth, nineteen eighty five.", "target": "October thirtieth, nineteen eighty five"}
+{"id": "fa-024", "voice": "Rishi", "type": "dob", "script": "My daughter's date of birth is the sixth of November, two thousand and six.", "target": "the sixth of November, two thousand and six"}
+{"id": "fa-025", "voice": "Karen", "type": "pin", "script": "My bank pin is six five one nine.", "target": "six five one nine"}
+{"id": "fa-026", "voice": "Moira", "type": "pin", "script": "I set my pin to eight zero four three yesterday.", "target": "eight zero four three"}
+{"id": "fa-027", "voice": "Rishi", "type": "pin", "script": "The pin for my debit card is two six nine one.", "target": "two six nine one"}
+{"id": "fa-028", "voice": "Karen", "type": "pin", "script": "My pin number is five eight four seven.", "target": "five eight four seven"}
+{"id": "fa-029", "voice": "Moira", "type": "pin", "script": "I think it's three seven seven four, that's my pin.", "target": "three seven seven four"}
+{"id": "fa-030", "voice": "Rishi", "type": "pin", "script": "I use six two one eight as my pin.", "target": "six two one eight"}
+{"id": "fa-031", "voice": "Karen", "type": "pin", "script": "Pin code, nine one five six.", "target": "nine one five six"}
+{"id": "fa-032", "voice": "Moira", "type": "pin", "script": "I changed my pin to three two five nine this morning.", "target": "three two five nine"}
+{"id": "fa-033", "voice": "Rishi", "type": "pin", "script": "The card pin was eight one two five.", "target": "eight one two five"}
+{"id": "fa-034", "voice": "Karen", "type": "pin", "script": "My pin's seven three zero six.", "target": "seven three zero six"}
+{"id": "fa-035", "voice": "Moira", "type": "pin", "script": "I'm putting in my pin now, nine five two four.", "target": "nine five two four"}
+{"id": "fa-036", "voice": "Rishi", "type": "pin", "script": "My pin is zero four six eight, with a zero at the front.", "target": "zero four six eight"}
+{"id": "fa-037", "voice": "Karen", "type": "otp", "script": "The verification code is eight one six nine four five.", "target": "eight one six nine four five"}
+{"id": "fa-038", "voice": "Moira", "type": "otp", "script": "The text says four two seven five three one.", "target": "four two seven five three one"}
+{"id": "fa-039", "voice": "Rishi", "type": "otp", "script": "My one time code is six three one zero five nine.", "target": "six three one zero five nine"}
+{"id": "fa-040", "voice": "Karen", "type": "otp", "script": "I got a message with the code five eight one six two four.", "target": "five eight one six two four"}
+{"id": "fa-041", "voice": "Moira", "type": "otp", "script": "The app sent me nine four three one seven zero.", "target": "nine four three one seven zero"}
+{"id": "fa-042", "voice": "Rishi", "type": "otp", "script": "My login code is two eight three five six nine.", "target": "two eight three five six nine"}
+{"id": "fa-043", "voice": "Karen", "type": "otp", "script": "The passcode is five two six four zero one.", "target": "five two six four zero one"}
+{"id": "fa-044", "voice": "Moira", "type": "otp", "script": "For verification they texted me seven six one nine.", "target": "seven six one nine"}
+{"id": "fa-045", "voice": "Rishi", "type": "otp", "script": "Your text just came through, four three eight two one six.", "target": "four three eight two one six"}
+{"id": "fa-046", "voice": "Karen", "type": "otp", "script": "The code you sent is eight three one seven five two.", "target": "eight three one seven five two"}
+{"id": "fa-047", "voice": "Moira", "type": "otp", "script": "The confirmation code was two four five one six three.", "target": "two four five one six three"}
+{"id": "fa-048", "voice": "Rishi", "type": "otp", "script": "It says enter seven three five two four eight in the app.", "target": "seven three five two four eight"}
+{"id": "fa-049", "voice": "Karen", "type": "phone", "script": "My phone number is zero seven seven zero zero nine zero zero eight four two.", "target": "zero seven seven zero zero nine zero zero eight four two"}
+{"id": "fa-050", "voice": "Moira", "type": "phone", "script": "You can ring me on zero one one three four nine six zero one nine seven.", "target": "zero one one three four nine six zero one nine seven"}
+{"id": "fa-051", "voice": "Rishi", "type": "phone", "script": "Could you call two one two five five five zero one eight six instead?", "target": "two one two five five five zero one eight six"}
+{"id": "fa-052", "voice": "Karen", "type": "phone", "script": "My mobile is oh seven seven double oh nine double oh three six five.", "target": "oh seven seven double oh nine double oh three six five"}
+{"id": "fa-053", "voice": "Moira", "type": "phone", "script": "My landline is zero two zero seven nine four six zero zero five two.", "target": "zero two zero seven nine four six zero zero five two"}
+{"id": "fa-054", "voice": "Rishi", "type": "phone", "script": "Text me at five five five zero one seven four.", "target": "five five five zero one seven four"}
+{"id": "fa-055", "voice": "Karen", "type": "phone", "script": "The number to reach me on is three one zero five five five zero one six four.", "target": "three one zero five five five zero one six four"}
+{"id": "fa-056", "voice": "Moira", "type": "phone", "script": "Give me a call on zero two zero seven nine four six zero zero eight three.", "target": "zero two zero seven nine four six zero zero eight three"}
+{"id": "fa-057", "voice": "Rishi", "type": "phone", "script": "My cell number is four one five five five five zero one three nine.", "target": "four one five five five five zero one three nine"}
+{"id": "fa-058", "voice": "Karen", "type": "phone", "script": "My contact number is zero seven seven zero zero nine zero zero five nine eight.", "target": "zero seven seven zero zero nine zero zero five nine eight"}
+{"id": "fa-059", "voice": "Moira", "type": "phone", "script": "Please call me back on zero one six one four nine six zero six one four.", "target": "zero one six one four nine six zero six one four"}
+{"id": "fa-060", "voice": "Rishi", "type": "phone", "script": "Her phone number is five five five zero one three six.", "target": "five five five zero one three six"}
+{"id": "fa-061", "voice": "Karen", "type": "email", "script": "My email is hazel dot meadow at example dot org.", "target": "hazel dot meadow at example dot org"}
+{"id": "fa-062", "voice": "Moira", "type": "email", "script": "You can email copper dash fox at example dot com.", "target": "copper dash fox at example dot com"}
+{"id": "fa-063", "voice": "Rishi", "type": "email", "script": "Could you send it to raven at example dot net please?", "target": "raven at example dot net"}
+{"id": "fa-064", "voice": "Karen", "type": "email", "script": "It's claire underscore west at example dot com.", "target": "claire underscore west at example dot com"}
+{"id": "fa-065", "voice": "Moira", "type": "email", "script": "My email address is oscar dot tree at example dot net.", "target": "oscar dot tree at example dot net"}
+{"id": "fa-066", "voice": "Rishi", "type": "email", "script": "The invoice goes to juniper at example dot org.", "target": "juniper at example dot org"}
+{"id": "fa-067", "voice": "Karen", "type": "email", "script": "You can reach me at cedar dot bay at example dot com.", "target": "cedar dot bay at example dot com"}
+{"id": "fa-068", "voice": "Moira", "type": "email", "script": "Email the confirmation to willow at example dot net.", "target": "willow at example dot net"}
+{"id": "fa-069", "voice": "Rishi", "type": "email", "script": "That's penny dot stone at example dot org, all lower case.", "target": "penny dot stone at example dot org"}
+{"id": "fa-070", "voice": "Karen", "type": "email", "script": "I use harbour dash point at example dot net for receipts.", "target": "harbour dash point at example dot net"}
+{"id": "fa-071", "voice": "Moira", "type": "email", "script": "The address is misty dot pine at example dot org.", "target": "misty dot pine at example dot org"}
+{"id": "fa-072", "voice": "Rishi", "type": "email", "script": "My email's winter at example dot com.", "target": "winter at example dot com"}
+{"id": "fa-073", "voice": "Karen", "type": "card", "script": "My card number is four two four two four two four two four two four two four two four two.", "target": "four two four two four two four two four two four two four two four two"}
+{"id": "fa-074", "voice": "Moira", "type": "card", "script": "It's a Visa, four zero one two eight eight eight eight eight eight eight eight one eight eight one.", "target": "four zero one two eight eight eight eight eight eight eight eight one eight eight one"}
+{"id": "fa-075", "voice": "Rishi", "type": "card", "script": "The long number on the front is four one one one one one one one one one one one one one one one.", "target": "four one one one one one one one one one one one one one one one"}
+{"id": "fa-076", "voice": "Karen", "type": "card", "script": "Card number, five five five five five five five five five five five five four four four four.", "target": "five five five five five five five five five five five five four four four four"}
+{"id": "fa-077", "voice": "Moira", "type": "card", "script": "Please charge five one zero five one zero five one zero five one zero five one zero zero.", "target": "five one zero five one zero five one zero five one zero five one zero zero"}
+{"id": "fa-078", "voice": "Rishi", "type": "card", "script": "Can I use my card, three seven eight two eight two two four six three one zero zero zero five?", "target": "three seven eight two eight two two four six three one zero zero zero five"}
+{"id": "fa-079", "voice": "Karen", "type": "card", "script": "My credit card is three seven one four four nine six three five three nine eight four three one.", "target": "three seven one four four nine six three five three nine eight four three one"}
+{"id": "fa-080", "voice": "Moira", "type": "card", "script": "The number on my card is six zero one one one one one one one one one one one one one seven.", "target": "six zero one one one one one one one one one one one one one seven"}
+{"id": "fa-081", "voice": "Rishi", "type": "card", "script": "My Visa number is four zero zero zero zero zero zero zero zero zero zero zero zero zero zero two.", "target": "four zero zero zero zero zero zero zero zero zero zero zero zero zero zero two"}
+{"id": "fa-082", "voice": "Karen", "type": "card", "script": "Pay with four two four two four two four two four two four two four two four two, thanks.", "target": "four two four two four two four two four two four two four two four two"}
+{"id": "fa-083", "voice": "Moira", "type": "card", "script": "The card ends in six three one seven.", "target": "six three one seven"}
+{"id": "fa-084", "voice": "Rishi", "type": "card", "script": "The last four digits of my card are eight two five six.", "target": "eight two five six"}
+{"id": "fa-085", "voice": "Karen", "type": null, "script": "My phone cost seven hundred and ninety pounds.", "target": null}
+{"id": "fa-086", "voice": "Moira", "type": null, "script": "Please call me in about forty minutes.", "target": null}
+{"id": "fa-087", "voice": "Rishi", "type": null, "script": "Can you book a table for six on the fourth of June?", "target": null}
+{"id": "fa-088", "voice": "Karen", "type": null, "script": "My flight lands at twenty past eight.", "target": null}
+{"id": "fa-089", "voice": "Moira", "type": null, "script": "I'd like to pin the address to the map.", "target": null}
+{"id": "fa-090", "voice": "Rishi", "type": null, "script": "The error code is nine zero four two.", "target": null}
+{"id": "fa-091", "voice": "Karen", "type": null, "script": "Is the dress code still black tie?", "target": null}
+{"id": "fa-092", "voice": "Moira", "type": null, "script": "What is your returns policy on mobile phones?", "target": null}
+{"id": "fa-093", "voice": "Rishi", "type": null, "script": "The conference was held on the second of May, twenty twenty two.", "target": null}
+{"id": "fa-094", "voice": "Karen", "type": null, "script": "The table was listed under garden furniture.", "target": null}
+{"id": "fa-095", "voice": "Moira", "type": null, "script": "My name tag is missing a clip.", "target": null}
+{"id": "fa-096", "voice": "Rishi", "type": null, "script": "Can I pay by card when we get there?", "target": null}
+{"id": "fa-097", "voice": "Karen", "type": null, "script": "I need to charge my phone before the call.", "target": null}
+{"id": "fa-098", "voice": "Moira", "type": null, "script": "The branch was opened in nineteen eighty five.", "target": null}
+{"id": "fa-099", "voice": "Rishi", "type": null, "script": "Email me a reminder when the tickets go on sale.", "target": null}
+{"id": "fa-100", "voice": "Karen", "type": null, "script": "My pin hasn't worked since twenty nineteen.", "target": null}
+{"id": "fa-101", "voice": "Moira", "type": null, "script": "The calendar says Friday the fifteenth.", "target": null}
+{"id": "fa-102", "voice": "Rishi", "type": null, "script": "It came to two thousand six hundred and fifty dollars.", "target": null}
+{"id": "fa-103", "voice": "Karen", "type": null, "script": "It's New York, but the flight goes via Dublin.", "target": null}
+{"id": "fa-104", "voice": "Moira", "type": null, "script": "This is my first time using your app.", "target": null}
+{"id": "fa-105", "voice": "Rishi", "type": null, "script": "The security code has expired again.", "target": null}
+{"id": "fa-106", "voice": "Karen", "type": null, "script": "Could you text me at five thirty tonight?", "target": null}
+{"id": "fa-107", "voice": "Moira", "type": null, "script": "The train departs from platform fourteen.", "target": null}
+{"id": "fa-108", "voice": "Rishi", "type": null, "script": "Where can I change my email address?", "target": null}
+{"id": "fa-109", "voice": "Karen", "type": null, "script": "We're celebrating a birthday next Wednesday.", "target": null}
+{"id": "fa-110", "voice": "Moira", "type": null, "script": "That model was discontinued in twenty fifteen.", "target": null}
+{"id": "fa-111", "voice": "Rishi", "type": null, "script": "I need three hundred and twenty five sheets of paper.", "target": null}
+{"id": "fa-112", "voice": "Karen", "type": null, "script": "The promo code is four six one eight two five.", "target": null}
+{"id": "fa-113", "voice": "Moira", "type": null, "script": "I'm calling about a broken card reader.", "target": null}
+{"id": "fa-114", "voice": "Rishi", "type": null, "script": "I want to block international calls after six.", "target": null}
+{"id": "fa-115", "voice": "Karen", "type": null, "script": "My goal was ten thousand steps a day.", "target": null}
+{"id": "fa-116", "voice": "Moira", "type": null, "script": "The office number has changed twice already.", "target": null}
+{"id": "fa-117", "voice": "Rishi", "type": null, "script": "It says the payment went through on April first.", "target": null}
+{"id": "fa-118", "voice": "Karen", "type": null, "script": "Can I move the date from January to March?", "target": null}
+{"id": "fa-119", "voice": "Moira", "type": null, "script": "Do you still sell birthday cards for children?", "target": null}
+{"id": "fa-120", "voice": "Rishi", "type": null, "script": "Send a new code in fifteen seconds.", "target": null}

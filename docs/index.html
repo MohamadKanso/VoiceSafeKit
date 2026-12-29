@@ -11,16 +11,16 @@
   <meta property="og:url" content="https://mohamadkanso.github.io/VoiceSafeKit/">
   <meta property="og:title" content="VoiceSafeKit: keep spoken card numbers away from your voice AI">
   <meta property="og:description" content="Keeps card numbers, codes and other private details out of your voice AI, even when people say them out loud.">
-  <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=20261222">
+  <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=20261229">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="VoiceSafeKit protected 93% of private details on 723 recorded calls. Microsoft Presidio protected 47%.">
+  <meta property="og:image:alt" content="VoiceSafeKit 0.8.0 protected 96.3% of scored details on transcripts from 723 recorded calls, up from 93.4% in 0.7.3.">
   <meta name="twitter:card" content="summary_large_image">
   <link
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3Cpath d='M11 18c3 3 7 3 10 0' fill='none' stroke='%23f6fff9' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"
   >
-  <link rel="stylesheet" href="styles.css?v=20261220b">
+  <link rel="stylesheet" href="styles.css?v=20261229">
 <style data-redesign="editorial-square">
   :root { --bg: #040605 !important; --surface: #080d0a !important; --surface-2: #0d1510 !important; --glass: rgba(0, 255, 132, 0.05) !important; --text: #f0fdf4 !important; --muted: #7a9a87 !important; --dim: #445a4e !important; --line: rgba(0, 255, 132, 0.28) !important; --line-soft: rgba(240, 253, 244, 0.1) !important; --green: #00ff84 !important; --green-2: #97ffd0 !important; --amber: #c8ff4d !important; --red: #ff5c5c !important; }
   *, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
@@ -66,12 +66,11 @@
     <!-- Hero -->
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">Privacy for voice AI &middot; v0.7.3</p>
+        <p class="eyebrow">Privacy for voice AI &middot; v0.8.0</p>
         <h1>Catch the private details people say out loud.</h1>
         <p>
-          Card numbers spoken as words. Phone numbers given in pieces. Most filters miss them.
-          VoiceSafeKit swaps them for placeholders before your AI ever sees them.
-          On 723 real phone calls it caught 93%.
+          Hear a private detail bleeped out, select any words the detector missed and save the edited call.
+          The Python session protected 96.3% of scored details on transcripts from 723 recorded calls.
         </p>
         <div class="hero-actions">
           <a class="button primary" href="#demo">Try it</a>
@@ -82,7 +81,7 @@
 
       <div class="hero-console" aria-label="VoiceSafeKit system summary">
         <div class="console-top">
-          <span>VOICE / SAFE / KIT v0.7.3</span>
+          <span>VOICE / SAFE / KIT v0.8.0</span>
           <span id="heroDecision">REVIEW</span>
         </div>
         <div class="glyph-board" aria-hidden="true">
@@ -168,7 +167,7 @@
             <p class="turn-history-empty">No turns yet.</p>
           </div>
 
-          <p class="panel-desc">Record your voice or pick a sample.</p>
+          <p class="panel-desc">Try a sample, paste a transcript or redact a recording.</p>
 
           <div class="sample-buttons" aria-label="Load a sample transcript">
             <button data-sample="spoken">Spoken digits</button>
@@ -182,29 +181,33 @@
           <!-- Recorder -->
           <div class="recorder-card">
             <div class="recorder-info">
-              <span class="small-label">Voice to text</span>
-              <p id="recordingStatus">Press record and speak.</p>
+              <span class="small-label">On-device transcription</span>
+              <p id="recordingStatus" role="status">Record a clip or open a file.</p>
               <div class="waveform" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span>
                 <span></span><span></span><span></span><span></span><span></span>
               </div>
             </div>
             <div class="recorder-actions">
-              <button class="icon-button" id="startRecording" title="Start recording">
-                <span></span>
+              <button class="icon-button" id="startRecording" title="Start recording" aria-label="Start recording">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="2" width="6" height="12" rx="3"/>
+                  <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/>
+                </svg> Record
               </button>
-              <button class="icon-button stop" id="stopRecording" title="Stop recording" disabled>
-                <span></span>
+              <button class="icon-button stop" id="stopRecording" title="Stop recording" aria-label="Stop recording" disabled>
+                <span aria-hidden="true"></span> Stop
               </button>
             </div>
           </div>
 
-          <!-- Upload -->
           <div class="upload-row">
-            <label class="upload-button" for="fileInput">Upload .txt</label>
-            <input id="fileInput" type="file" accept=".txt,.md,.json,text/plain">
+            <button type="button" class="ghost-button" id="sampleAudio">Try sample audio</button>
+            <button type="button" class="ghost-button" id="uploadButton">Open audio or text</button>
+            <input id="fileInput" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.webm,.txt,.md,.json,text/plain">
             <button class="ghost-button" id="clearButton">Clear</button>
           </div>
+          <p class="capture-note">Audio stays here. Record or open a clip up to 2 minutes long. Only your own clips need a speech model download.</p>
 
           <!-- Transcript box -->
           <div class="transcript-head">
@@ -213,7 +216,15 @@
               title="Read spoken numbers, emails and dates as written form">Spoken mode: on</button>
           </div>
           <p class="spoken-hint">Reads &ldquo;four two&rdquo; as 42. Turn it off to see what a plain filter misses.</p>
-          <textarea id="transcriptInput" spellcheck="true" placeholder="Type, paste or record."></textarea>
+          <textarea id="transcriptInput" spellcheck="false" autocorrect="off" autocomplete="off"
+            placeholder="Type, paste or record." aria-describedby="selectionHint"></textarea>
+          <div class="mask-tools">
+            <button type="button" id="maskSelection" class="ghost-button">Hide selection</button>
+            <button type="button" id="undoMask" class="ghost-button" hidden>Undo</button>
+            <span id="manualCount" role="status"></span>
+            <a href="#protectedOutput">View result &darr;</a>
+          </div>
+          <p class="capture-note" id="selectionHint">Select words above to hide them in both the text and the audio.</p>
 
           <!-- Add Turn button (conversation mode) -->
           <button id="addTurnBtn" class="add-turn-btn" hidden title="Add this turn (Cmd+Enter)">
@@ -258,39 +269,62 @@
               <span class="legend-item legend-medium">Medium</span>
               <span class="legend-item legend-high">High</span>
               <span class="legend-item legend-critical">Critical</span>
-              <span class="legend-hint">Hover to see why</span>
+              <span class="legend-item legend-manual" id="manualLegend" hidden>Manual</span>
+              <span class="legend-hint">Tap a mark to see why</span>
             </div>
             <div id="transcriptHighlight" class="transcript-highlight" aria-live="polite"></div>
+            <p id="markDetail" role="status" hidden></p>
           </div>
+
+          <section id="clipReview" class="clip-review" hidden aria-label="Audio review">
+            <div class="clip-row">
+              <strong class="small-label">Audio preview</strong>
+              <span id="clipStats"></span>
+            </div>
+            <div class="clip-wave" hidden>
+              <canvas id="wave" width="1000" height="104" aria-hidden="true"></canvas>
+              <span id="playhead"></span>
+            </div>
+            <audio id="previewAudio" controls controlslist="nodownload" preload="metadata" aria-label="Redacted audio" hidden></audio>
+            <div class="clip-row" id="clipTools" hidden>
+              <div role="group" aria-label="Mask sound">
+                <button type="button" class="ghost-button" id="tone" aria-pressed="true">Bleep</button>
+                <button type="button" class="ghost-button" id="silence" aria-pressed="false">Silence</button>
+              </div>
+              <a id="saveWave" download="voicesafekit-redacted.wav">Save WAV &darr;</a>
+            </div>
+            <p id="clipAdvice" role="status"></p>
+          </section>
         </section>
 
         <!-- Row 2: Protect (full width) -->
-        <section class="panel protect-panel">
+        <section class="panel protect-panel" id="protectedOutput">
           <div class="panel-title">
             <span class="step-badge">03</span>
             <strong>Protect</strong>
             <div class="protect-actions">
-              <button id="copyBtn" class="action-btn" title="Copy the safe transcript">Copy</button>
+              <button id="copyBtn" class="action-btn" title="Copy the redacted transcript">Copy</button>
               <button id="exportBtn" class="action-btn" title="Save an encrypted copy">Export encrypted</button>
             </div>
           </div>
 
-          <p class="panel-desc">Safe to send, with advice for the assistant.</p>
+          <p class="panel-desc">Review before sharing. Automatic checks can miss details.</p>
 
-          <div class="export-options">
+          <div class="export-options" hidden>
             <label class="text-label" for="exportPassphrase">Export key</label>
             <input
-              id="exportPassphrase"
+              id="exportPassphrase" aria-describedby="exportWarning"
               type="password"
               minlength="12"
               autocomplete="new-password"
               placeholder="12+ characters"
             >
+            <p id="exportWarning">Encrypted JSON includes the original flagged values. Keep the key private.</p>
           </div>
 
           <div class="protect-body">
             <div class="protect-col">
-              <label class="text-label">Safe transcript</label>
+              <label class="text-label">Redacted transcript</label>
               <pre id="safeTranscript"></pre>
             </div>
             <div class="protect-col">
@@ -320,32 +354,32 @@
         <p class="eyebrow">Results</p>
         <h2>Tested on real phone calls.</h2>
         <p class="section-lede">
-          723 recorded calls from SpokenWOZ, a public research set. Callers give numbers in
-          pieces and spell names out loud. Here is VoiceSafeKit next to Microsoft Presidio.
+          Human callers gave fictional details in pieces and spelled names out loud.
+          We replayed SpokenWOZ transcripts through the Python call-aware session.
         </p>
       </div>
       <div class="steps bench-grid">
         <article>
-          <span>Details caught</span>
-          <h3>93% <small>vs 47%</small></h3>
-          <p>2,220 details from callers. Checking one line at a time caught only 6%.</p>
+          <span>Official test set</span>
+          <h3>96.3%</h3>
+          <p>2,137 of 2,220 details protected across 723 calls, up from 2,074 in v0.7.3.</p>
         </article>
         <article>
-          <span>With our own Whisper</span>
-          <h3>94% <small>vs 30%</small></h3>
-          <p>The same calls transcribed again from the audio.</p>
+          <span>4,200 additional calls</span>
+          <h3>95.8%</h3>
+          <p>8,915 of 9,301 details protected. Callers supplied scorable details in 2,990 calls.</p>
         </article>
         <article>
           <span>False alarms</span>
-          <h3>1.6% <small>vs 15.5%</small></h3>
-          <p>Across 13,906 ordinary lines with nothing private in them.</p>
+          <h3>1.5%</h3>
+          <p>210 of 13,906 ordinary replies in the official test set were flagged.</p>
         </article>
       </div>
       <p class="section-note">
-        The details are made up and read from a card. Tuned on 500 other calls, then scored once.
-        Rerun it with <code>benchmarks/spokenwoz.py</code>.
-        <a href="paper.html#real-calls">Method</a> &middot;
-        <a href="paper.html#benchmark">Computer voice tests</a>
+        This browser demo checks a single transcript. Use <code>voicesafekit call --demo</code>
+        for split answers. Speech recognition and timing can miss details.
+        <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.0.md">Full results</a> &middot;
+        <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-field-audio.md">Synthetic voice tests</a>
       </p>
     </section>
 
@@ -428,7 +462,8 @@ Bleeped 3 span(s)
         </article>
         <article id="use-python">
           <span>Python or CLI</span>
-          <pre class="code-panel small"><code>pip install voicesafekit
+          <pre class="code-panel small"><code>pip install -U voicesafekit
+voicesafekit call --demo
 
 from voicesafekit import PrivacySession
 s = PrivacySession()
@@ -493,7 +528,7 @@ echo "..." | voicesafekit redact</code></pre>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=20261229"></script>
   <script src="sections.js?v=20261220a"></script>
 </body>
 </html>

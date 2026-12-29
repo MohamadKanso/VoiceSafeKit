@@ -1,5 +1,6 @@
 """VoiceSafeKit public API."""
 
+from voicesafekit.calls import RedactedTurn, redact_call
 from voicesafekit.context import CallContext, asked_for
 from voicesafekit.engine import analyze_conversation, analyze_transcript
 from voicesafekit.models import AnalysisResult, ConversationResult, ConversationTurn, Finding
@@ -15,10 +16,12 @@ __all__ = [
     "NormalizedText",
     "PrivacySession",
     "Protected",
+    "RedactedTurn",
     "StreamRestorer",
     "analyze_conversation",
     "analyze_transcript",
     "asked_for",
     "normalize_spoken",
+    "redact_call",
 ]
-__version__ = "0.7.3"
+__version__ = "0.8.0"

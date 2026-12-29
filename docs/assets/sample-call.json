@@ -1,0 +1,96 @@
+{
+  "text": " This is Thomas Parker, my mobile number is 077, 009, 00123, thank you.",
+  "chunks": [
+    {
+      "text": " This",
+      "timestamp": [
+        0,
+        0.3
+      ]
+    },
+    {
+      "text": " is",
+      "timestamp": [
+        0.3,
+        0.6
+      ]
+    },
+    {
+      "text": " Thomas",
+      "timestamp": [
+        0.6,
+        0.88
+      ]
+    },
+    {
+      "text": " Parker,",
+      "timestamp": [
+        0.88,
+        1.8
+      ]
+    },
+    {
+      "text": " my",
+      "timestamp": [
+        1.8,
+        2
+      ]
+    },
+    {
+      "text": " mobile",
+      "timestamp": [
+        2,
+        2.32
+      ]
+    },
+    {
+      "text": " number",
+      "timestamp": [
+        2.32,
+        2.68
+      ]
+    },
+    {
+      "text": " is",
+      "timestamp": [
+        2.68,
+        3.02
+      ]
+    },
+    {
+      "text": " 077,",
+      "timestamp": [
+        3.02,
+        4.4
+      ]
+    },
+    {
+      "text": " 009,",
+      "timestamp": [
+        4.4,
+        5.84
+      ]
+    },
+    {
+      "text": " 00123,",
+      "timestamp": [
+        5.84,
+        8
+      ]
+    },
+    {
+      "text": " thank",
+      "timestamp": [
+        8,
+        8.34
+      ]
+    },
+    {
+      "text": " you.",
+      "timestamp": [
+        8.34,
+        11.74
+      ]
+    }
+  ]
+}

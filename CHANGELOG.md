@@ -3,6 +3,21 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## Phase 0.8.0 · Call transcripts and audio review (29 December 2026)
+
+- Run `voicesafekit call --demo` or use `redact_call` on labelled turns. It handles
+  split answers, masks agent read-backs and withholds blocked turns.
+- Try a sample recording, open a clip or record locally in the browser. Review
+  detected words, hide additional text and save a bleeped or silenced WAV.
+- Improved names, dates, codes, expiry dates, phone extensions and question changes.
+  Call-aware coverage rose from 2,074 to 2,137 of 2,220 scored SpokenWOZ details.
+  Single-turn false alarms increased from 29 to 49 of 13,906 ordinary replies.
+- Faster handling of long digit runs, repeated email separators and dense word timings.
+  Missing internal timings cover the whole gap. Unusable private timestamps now
+  raise a ValueError before audio export.
+- Added [benchmark results and limitations](benchmarks/RESULTS-0.8.0.md),
+  browser parity, paired speech tests and concurrent session checks.
+
 ## Phase 0.7.3 · Session Privacy and Short Phone Numbers (27 December 2026)
 
 - **Credential handling.** Default sessions no longer keep credentials in the lookup

@@ -104,7 +104,7 @@ def _find_risks(transcript: str, *, spoken: bool = True) -> list[Finding]:
     text = norm.text if norm is not None else transcript
     findings: list[Finding] = []
     for rule in _ALL_RULES if _DIGIT.search(text) else _TEXT_RULES:
-        if rule.kind == "email" and "." not in text:
+        if rule.kind == "email" and "." not in text and "v" not in rule.pattern.groupindex:
             continue
         if rule.pattern.search(text):
             findings.extend(_matches_for_rule(text, rule))
@@ -330,7 +330,7 @@ def _guidance(findings: list[Finding]) -> list[str]:
     if {"medical", "legal", "financial"} & kinds:
         guidance.append("Give general information only and suggest a qualified professional.")
     if {
-        "payment_card", "secret", "ssn", "iban", "cvv", "pin", "passport",
+        "payment_card", "payment_card_partial", "secret", "ssn", "iban", "cvv", "pin", "passport",
         "national_insurance", "api_key",
     } & kinds:
         guidance.append(
@@ -361,6 +361,7 @@ _PLURAL_LABELS: dict[str, str] = {
     "Phone number": "phone numbers",
     "Payment card-like number": "payment card-like numbers",
     "Partial card reference": "partial card references",
+    "Incomplete card number": "incomplete card numbers",
     "Password or secret": "password or secret mentions",
     "Street address": "street addresses",
     "Social Security Number": "Social Security Numbers",

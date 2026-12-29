@@ -36,7 +36,8 @@ console.log(JSON.stringify(data.map(text => {
 def examples() -> list[tuple[str, int, str]]:
     """Read literal transcript cases without importing pytest or running the tests."""
     rows = []
-    for name in ("accuracy_080", "asr_mangled", "short_phone_numbers", "everyday_phrasing"):
+    for name in ("accuracy_080", "asr_mangled", "short_phone_numbers", "everyday_phrasing",
+                 "asr_repair"):
         path = ROOT / "tests" / f"test_{name}.py"
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
@@ -47,6 +48,9 @@ def examples() -> list[tuple[str, int, str]]:
                 item = row.elts[0] if isinstance(row, ast.Tuple) else row
                 if isinstance(item, ast.Constant) and isinstance(item.value, str):
                     rows.append((path.name, item.lineno, item.value))
+    from benchmarks.stress_asr import cases
+
+    rows.extend(("stress_asr.py", i, case.text) for i, case in enumerate(cases(), 1))
     return rows
 
 

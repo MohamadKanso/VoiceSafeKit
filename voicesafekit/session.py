@@ -223,6 +223,9 @@ class PrivacySession:
 
     def _placeholder_for(self, finding: Finding, original: str) -> str:
         tag = PLACEHOLDER_TAGS.get(finding.kind, finding.kind.upper())
+        if finding.kind == "payment_card_partial" and finding.severity == "high":
+            # The recognizer may have lost digits anywhere in the number.
+            tag = "CARD_FRAGMENT"
         # Even a normalised lookup key can contain the entire credential.
         key = None
         if finding.kind not in self._never_restore and finding.kind != "private_fragment":

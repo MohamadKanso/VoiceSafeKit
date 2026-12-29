@@ -3,6 +3,17 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## 0.8.1 · Damaged card and email transcripts (29 December 2026)
+
+- Catch card fragments and interrupted digit groups after a card cue. A partial
+  number gets a `CARD_FRAGMENT` placeholder unless explicitly identified as the last four.
+- Catch fused, spaced and misspelled addresses after an email cue, including a
+  missing @. Masks cover the original text and its timed words.
+- New recordings and uploads turn spoken mode back on. Listen before saving,
+  especially around partially recognised details.
+- Added [paired synthetic speech and stress tests](benchmarks/RESULTS-asr-repair.md),
+  browser WAV checks and ongoing coverage checks for both delivery paths.
+
 ## Phase 0.8.0 · Call transcripts and audio review (29 December 2026)
 
 - Run `voicesafekit call --demo` or use `redact_call` on labelled turns. It handles

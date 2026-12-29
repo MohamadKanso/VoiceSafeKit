@@ -146,6 +146,15 @@ digits or @ signs anywhere in the transcript:
 
 ## SpokenPII benchmark
 
+**New in 0.8.1** · After clear card or email wording, the browser and Python
+checker can mask short card fragments and email addresses with missing separators.
+For example, “my card number is 6521 738, my email is brook81gm.com” becomes
+“my card number is [partial card reference removed], my email is [email removed]”.
+A session uses `[CARD_FRAGMENT_1]` for an incomplete number and reserves
+`[CARD_LAST4_1]` for explicit last-four references. Review the audio around
+each mask. Words that never appear in the transcript can remain audible.
+
+[0.8.1 speech tests and limitations](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-asr-repair.md) ·
 [Full 0.8.0 results, limitations and reproduction steps](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.0.md)
 
 ### Real phone calls
@@ -157,11 +166,11 @@ more characters remains in the caller’s turn.
 
 | Detector on the same test split | Details protected | False alarms on ordinary caller turns |
 |---|---:|---:|
-| **0.8.0, call-aware** | **96.3%** (2,137/2,220) | **1.5%** (210/13,906) |
+| **0.8.1, call-aware** | **96.3%** (2,137/2,220) | **1.5%** (210/13,906) |
 | 0.7.3, call-aware | 93.4% (2,074/2,220) | 1.6% (218/13,906) |
-| 0.8.0, one turn at a time | 18.1% (402/2,220) | 0.4% (49/13,906) |
+| 0.8.1, one turn at a time | 18.3% (407/2,220) | 0.4% (49/13,906) |
 
-Across 4,200 additional calls, the call-aware score rose from 8,660 to 8,915 of
+Across 4,200 additional calls, the call-aware score rose from 8,660 to 8,917 of
 9,301 details. [Tell the session what the agent said](#on-a-call-tell-the-session-what-the-agent-said)
 so it can interpret short answers, or use `redact_call` on labelled transcripts.
 
@@ -170,8 +179,8 @@ so it can interpret short answers, or use `redact_call` on labelled transcripts.
 - **Everyday phrasing** improved from 81 to 105 of 108 fully masked sentences on the
   [strict development test](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-everyday-strict.md).
 - **Synthetic voices** exposed a larger gap. In the [paired audio test](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-field-audio.md),
-  55 of 84 prompts were fully masked on both clean and telephone-quality transcripts.
-  Asking for the right field first raised coverage to 76 of 84, but triggered false alarms
+  0.8.1 fully masked 60 of 84 prompts on both clean and telephone-quality transcripts.
+  Asking for the right field first raised coverage to 77 of 84, but triggered false alarms
   on 101 of 252 deliberately unrelated responses. Email addresses remain difficult.
 
 These are regression tests. They measure transcript coverage, which cannot guarantee

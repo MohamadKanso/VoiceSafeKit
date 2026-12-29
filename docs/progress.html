@@ -71,8 +71,8 @@
       </article>
       <article>
         <span class="small-label">Shipped 29 December 2026</span>
-        <strong>v0.8.0</strong>
-        <p>Try <code>voicesafekit call --demo</code> for a full conversation.</p>
+        <strong>v0.8.1</strong>
+        <p>Catch incomplete card numbers and addresses that lost their @ during transcription.</p>
       </article>
     </section>
 
@@ -421,6 +421,15 @@
             <p>Listen to a masked sample, hide additional words and export the edited audio.
               The new call command handles split answers and agent read-backs.
               <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.0.md">See the accuracy and speed tests.</a></p>
+          </div>
+        </article>
+        <article class="progress-item current">
+          <div class="progress-marker">37</div>
+          <div>
+            <span class="status-chip">Shipped 29 Dec 2026</span>
+            <h3>Speech recognition cut a card number short and merged an email address.</h3>
+            <p>VoiceSafeKit now uses the words introducing each detail to catch damaged values.
+              <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-asr-repair.md">See the audio tests.</a></p>
           </div>
         </article>
       </div>

@@ -1,5 +1,9 @@
 # SpokenPII
 
+[0.8.1 speech regression results](RESULTS-asr-repair.md) cover incomplete card
+numbers and damaged email addresses on two audio channels. Run
+`python benchmarks/asr_repair.py` and `python benchmarks/stress_asr.py`.
+
 [0.8.0 results and reproduction steps](RESULTS-0.8.0.md) cover call context,
 strict transcript masking, synthetic speech and stress tests.
 

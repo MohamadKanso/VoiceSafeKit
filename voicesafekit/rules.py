@@ -93,6 +93,80 @@ _PHONE_WORDS = (
     r"|(?:call|text|ring|reach|phone)\s+(?:me|us|him|her|them)\s+(?:on|at)\s+)"
 )
 _SHORT_PHONE = r"(?P<v>\d{3,4}[\s.-]?\d{4})\b(?![-.,/ ]?\d)"
+
+# Speech recognition can lose groups of digits, punctuation and even the @.
+# Only relax the shape of a value directly after the speaker identifies it.
+# Keep the original characters for the audio offsets. Never invent missing digits.
+_ASR_PAUSE = r"[ \t.,:;#=…–—-]{0,8}"
+_ASR_LINK = (
+    r"(?:['’]s\b|[ \t.,:-]{1,6}(?:is|was|would be|will be|should be|it['’]s|it is)\b)?"
+    + _ASR_PAUSE + r"(?:(?:um+|uh+|erm|sorry|it['’]s|it is)\b[ \t,:-]{1,5}){0,2}"
+)
+_CARD_CUE = (
+    r"\b(?:(?<!gift )(?<!library )(?<!loyalty )(?<!sim )(?<!membership )"
+    r"card[ \t-]+(?:num(?:ber)?s?|no)\b|card(?=[ \t]*#)|"
+    r"(?:my|the|your|his|her|credit|debit|payment|bank)[ \t]+card"
+    r"(?=['’]s\b|[ \t]+(?:is|was|starts? with|begins? with)\b|[ \t]*[:=])|"
+    r"number (?:on|of|for) (?:my|the|your) (?:(?:credit|debit) )?card\b|"
+    r"(?:visa|master[ -]?card|amex)(?:[ \t]+(?:number|no\.?))?\b)"
+    r"(?:[ \t]+(?:starts?|begins?) with\b)?" + _ASR_LINK
+)
+_CARD_SEP = r"[ \t,./…–—-]{0,4}"
+# A hesitation or a near-homophone has to be between groups. Include it in
+# the mask without guessing which digit was spoken or changing general prose.
+_CARD_GAP = (
+    r"(?:(?<=\d)[-–—][a-z][-–—](?=\d)|"
+    + _CARD_SEP + r"(?:(?:um+|uh+|erm|sorry|too|ate|won|tree|free|gate|weight|wait)"
+    r"[ \t,./…–—-]{1,4}){0,2})"
+)
+# Only accept a letter substitution touching a digit. In particular, leave
+# the pronoun in "1234. I also need ..." outside the redaction.
+_CARD_DIGIT = r"(?:\d|\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b)"
+_CARD_CHAR = r"(?:" + _CARD_DIGIT + r"|[oil](?=[oil]{0,2}\d)|(?<=\d)[oil]\b)"
+_CARD_FRAGMENT = (
+    # At least three digits, counting short spoken groups left unnormalised
+    # after interruptions. Uninterrupted full cards take precedence on ties.
+    r"(?=[^.!?\n]{0,80}\d)(?=[oil]{0,3}" + _CARD_DIGIT
+    + r"(?:" + _CARD_GAP + r"[oil]{0,3}" + _CARD_DIGIT + r"){2})"
+    r"(?P<v>" + _CARD_CHAR + r"(?:" + _CARD_GAP + _CARD_CHAR + r"){2,23})\b"
+    r"(?!" + _CARD_GAP + r"\d)(?![ \t]+(?:digits?|characters?|numbers?|years?|months?)\b)"
+    + _NOT_A_QUANTITY
+)
+_EMAIL_CUE = (
+    r"\b(?:e[ -]?mail(?:[ \t]+address)?(?:[ \t]+on file)?(?:s\b|\b)"
+    r"|(?:send|forward) (?:it|that|the receipt) to\b)"
+    r"(?:[ \t]+(?:(?:it|that|the confirmation|the receipt) to|(?:me|us) (?:at|on)|to)\b)?"
+    + _ASR_LINK
+)
+# Each step consumes a complete word and a distinct separator. Bounded steps
+# keep long, incomplete spellings from triggering repeated scans of the line.
+_MAIL_PART = (
+    r"(?!(?:my|your|the|is|was|down|broken|working|not|from|about|visit|check|open|"
+    r"website|site|server|link|available|www|https?|address|(?<!\bat )and|or|please|go|use|"
+    r"hosted|listed|printed|settings?|provider|client|sent|delayed|see|read|"
+    r"through|wrong|correct|unavailable|login|sign|account|inbox|help|support|"
+    r"bounced|failed|because|offline|on|try|outage|blocked|delivered|for|email)\b)"
+    r"[a-zÀ-ÖØ-öø-ÿĀ-ɏ0-9_][a-zÀ-ÖØ-öø-ÿĀ-ɏ0-9_+'’\u0300-\u036f-]{0,63}"
+)
+_MAIL_GAP = r"(?:[ \t]{0,4}[@.,][ \t]{0,4}|[ \t]{1,4})"
+_MAIL_DOT = r"(?:[ \t]{0,3}\.[ \t]{0,3}|[ \t]{1,3}(?:dot|period)[ \t]{0,3})"
+_MAIL_TLD = (
+    r"(?:(?:co|org|com|ac)" + _MAIL_DOT + r"(?:uk|au|nz|in|za)|"
+    r"com|net|org|edu|gov|co|uk|io|me|ca|us|ie|au|de|fr|dev|info|biz|ai|app|xyz|tech)"
+)
+_MAIL_PROVIDER = r"(?:g[ -]?mail|gm|googlemail|outlook|hot[ -]?mail|yahoo|icloud|protonmail)"
+_ASR_EMAIL = (
+    r"(?P<v>(?:" + _MAIL_PART + _MAIL_GAP + r"){0,23}?"
+    + _MAIL_PART + r"(?:" + _MAIL_DOT + _MAIL_TLD
+    + r"|[ \t]*(?:at[ \t]*)?" + _MAIL_PROVIDER + r"[ \t]*(?:com|net|org)"
+    + r"|[ \t]+(?:com|org|net)"
+    # A truncated domain is still sensitive after an explicit @, or a
+    # spoken 'at' plus a known provider. Prefer a full address when available.
+    r"|[ \t]{0,3}@[ \t]{0,3}[a-z0-9-]{2,63}(?![ \t]{0,3}\.[ \t]{0,3}[a-z0-9])"
+    r"|[ \t]+at[ \t]+" + _MAIL_PROVIDER + r"(?![ \t]{0,3}\.[ \t]{0,3}[a-z0-9])))"
+    r"\b(?![._+-]?[a-z0-9]*@)(?![ \t]+(?:dot|period)\b)"
+    r"(?![ \t]+(?:" + _MAIL_PROVIDER + r"|com|org|net)\b)"
+)
 _ONE_TIME_CODE = (
     r"\b(?:(?:verification|one[- ]time|login|log-in|sign[- ]in|auth(?:entication)?|"
     r"2fa|two[- ]factor|sms|text|access)\s+code|otp|"
@@ -249,6 +323,18 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
             r"proton|protonmail|aol|gmx)\.(?:com|co\.uk|me|net)\b",
             re.IGNORECASE,
         ),
+    ),
+    PatternRule(
+        kind="email",
+        label="Email address",
+        severity="medium",
+        confidence=0.83,
+        explanation=(
+            "An email cue precedes an address with missing or misplaced separators. "
+            "Check the recording for words the transcript may have lost."
+        ),
+        replacement="[email removed]",
+        pattern=re.compile(_EMAIL_CUE + _ASR_EMAIL, re.IGNORECASE),
     ),
     PatternRule(
         kind="phone",
@@ -653,6 +739,33 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
             r"(?:" + _ONE_TIME_CODE + r"|\bcode (?:my bank|you|they) (?:sent|texted))\b",
             re.IGNORECASE,
         ),
+    ),
+    PatternRule(
+        kind="payment_card_partial",
+        label="Partial card reference",
+        severity="medium",
+        confidence=0.92,
+        explanation="The final digits of a card can be used for identity checks.",
+        replacement="[partial card reference removed]",
+        pattern=re.compile(
+            r"\b(?:last|final)[ -](?:four|4)(?: digits?)? (?:of|on|from) "
+            r"(?:(?:my|the|your|his|her) )?(?:(?:credit|debit|payment) )?card"
+            r"(?: number)?(?:[ ,]+(?:are|is|were|was|at))?" + _ASR_PAUSE
+            + r"(?P<v>\d(?:[ .,-]{0,3}\d){3})\b(?![ .,-]{0,3}\d)" + _NOT_A_QUANTITY,
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="payment_card_partial",
+        label="Incomplete card number",
+        severity="high",
+        confidence=0.85,
+        explanation=(
+            "The speaker introduced a card number, but only a fragment was recognised. "
+            "Check the recording for digits the transcript may have lost."
+        ),
+        replacement="[partial card reference removed]",
+        pattern=re.compile(_CARD_CUE + _CARD_FRAGMENT, re.IGNORECASE),
     ),
     PatternRule(
         kind="passport",

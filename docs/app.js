@@ -365,6 +365,13 @@ const rules = [
     pattern: new RegExp("\\b(?!(?:www|mail|accounts|login|support|help)\\.)[a-z0-9][a-z0-9_-]*(?:\\.[a-z0-9_-]+)*\\.(?:gmail|googlemail|outlook|hotmail|live|yahoo|icloud|proton|protonmail|aol|gmx)\\.(?:com|co\\.uk|me|net)\\b", "gi"),
   },
   {
+    kind: "email", label: "Email address",
+    severity: "medium", confidence: 0.83,
+    explanation: "An email cue precedes an address with missing or misplaced separators. Check the recording for words the transcript may have lost.",
+    replacement: "[email removed]",
+    pattern: new RegExp("\\b(?:e[ -]?mail(?:[ \\t]+address)?(?:[ \\t]+on file)?(?:s\\b|\\b)|(?:send|forward) (?:it|that|the receipt) to\\b)(?:[ \\t]+(?:(?:it|that|the confirmation|the receipt) to|(?:me|us) (?:at|on)|to)\\b)?(?:['’]s\\b|[ \\t.,:-]{1,6}(?:is|was|would be|will be|should be|it['’]s|it is)\\b)?[ \\t.,:;#=…–—-]{0,8}(?:(?:um+|uh+|erm|sorry|it['’]s|it is)\\b[ \\t,:-]{1,5}){0,2}(?<v>(?:(?!(?:my|your|the|is|was|down|broken|working|not|from|about|visit|check|open|website|site|server|link|available|www|https?|address|(?<!\\bat )and|or|please|go|use|hosted|listed|printed|settings?|provider|client|sent|delayed|see|read|through|wrong|correct|unavailable|login|sign|account|inbox|help|support|bounced|failed|because|offline|on|try|outage|blocked|delivered|for|email)\\b)[a-zÀ-ÖØ-öø-ÿĀ-ɏ0-9_][a-zÀ-ÖØ-öø-ÿĀ-ɏ0-9_+'’\\u0300-\\u036f-]{0,63}(?:[ \\t]{0,4}[@.,][ \\t]{0,4}|[ \\t]{1,4})){0,23}?(?!(?:my|your|the|is|was|down|broken|working|not|from|about|visit|check|open|website|site|server|link|available|www|https?|address|(?<!\\bat )and|or|please|go|use|hosted|listed|printed|settings?|provider|client|sent|delayed|see|read|through|wrong|correct|unavailable|login|sign|account|inbox|help|support|bounced|failed|because|offline|on|try|outage|blocked|delivered|for|email)\\b)[a-zÀ-ÖØ-öø-ÿĀ-ɏ0-9_][a-zÀ-ÖØ-öø-ÿĀ-ɏ0-9_+'’\\u0300-\\u036f-]{0,63}(?:(?:[ \\t]{0,3}\\.[ \\t]{0,3}|[ \\t]{1,3}(?:dot|period)[ \\t]{0,3})(?:(?:co|org|com|ac)(?:[ \\t]{0,3}\\.[ \\t]{0,3}|[ \\t]{1,3}(?:dot|period)[ \\t]{0,3})(?:uk|au|nz|in|za)|com|net|org|edu|gov|co|uk|io|me|ca|us|ie|au|de|fr|dev|info|biz|ai|app|xyz|tech)|[ \\t]*(?:at[ \\t]*)?(?:g[ -]?mail|gm|googlemail|outlook|hot[ -]?mail|yahoo|icloud|protonmail)[ \\t]*(?:com|net|org)|[ \\t]+(?:com|org|net)|[ \\t]{0,3}@[ \\t]{0,3}[a-z0-9-]{2,63}(?![ \\t]{0,3}\\.[ \\t]{0,3}[a-z0-9])|[ \\t]+at[ \\t]+(?:g[ -]?mail|gm|googlemail|outlook|hot[ -]?mail|yahoo|icloud|protonmail)(?![ \\t]{0,3}\\.[ \\t]{0,3}[a-z0-9])))\\b(?![._+-]?[a-z0-9]*@)(?![ \\t]+(?:dot|period)\\b)(?![ \\t]+(?:(?:g[ -]?mail|gm|googlemail|outlook|hot[ -]?mail|yahoo|icloud|protonmail)|com|org|net)\\b)", "gid"),
+  },
+  {
     kind: "phone", label: "Phone number",
     severity: "medium", confidence: 0.85,
     explanation: "Phone numbers are personal data and should usually be redacted.",
@@ -552,6 +559,20 @@ const rules = [
     explanation: "The speaker identified the number as a verification code.",
     replacement: "[verification code removed]",
     pattern: new RegExp("\\b(?=\\d)(?<![£$€\\d])(?<!\\d )(?<!\\d-)(?:(?<!since )(?<!in )(?<!from )(?<!until )(?<!till )(?<!by )(?<!before )(?<!after )(?<!of )(?<!year )|(?!(?:19|20)\\d\\d\\b))\\b(?<v>\\d(?:[ -]?\\d){3,7})(?![ -]?\\d)\\b(?!\\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\\b))[,\\s]+(?:(?:that['’]s|that is|is|was)\\s+)?(?:(?:my|your|the)\\s+)?(?:\\b(?:(?:verification|one[- ]time|login|log-in|sign[- ]in|auth(?:entication)?|2fa|two[- ]factor|sms|text|access)\\s+code|otp|code\\s+(?:you|they|the bank|it)\\s+(?:just\\s+)?(?:sent|texted|gave)(?:\\s+me)?)|\\bcode (?:my bank|you|they) (?:sent|texted))\\b", "gid"),
+  },
+  {
+    kind: "payment_card_partial", label: "Partial card reference",
+    severity: "medium", confidence: 0.92,
+    explanation: "The final digits of a card can be used for identity checks.",
+    replacement: "[partial card reference removed]",
+    pattern: new RegExp("\\b(?:last|final)[ -](?:four|4)(?: digits?)? (?:of|on|from) (?:(?:my|the|your|his|her) )?(?:(?:credit|debit|payment) )?card(?: number)?(?:[ ,]+(?:are|is|were|was|at))?[ \\t.,:;#=…–—-]{0,8}(?<v>\\d(?:[ .,-]{0,3}\\d){3})\\b(?![ .,-]{0,3}\\d)(?!\\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\\b))", "gid"),
+  },
+  {
+    kind: "payment_card_partial", label: "Incomplete card number",
+    severity: "high", confidence: 0.85,
+    explanation: "The speaker introduced a card number, but only a fragment was recognised. Check the recording for digits the transcript may have lost.",
+    replacement: "[partial card reference removed]",
+    pattern: new RegExp("\\b(?:(?<!gift )(?<!library )(?<!loyalty )(?<!sim )(?<!membership )card[ \\t-]+(?:num(?:ber)?s?|no)\\b|card(?=[ \\t]*#)|(?:my|the|your|his|her|credit|debit|payment|bank)[ \\t]+card(?=['’]s\\b|[ \\t]+(?:is|was|starts? with|begins? with)\\b|[ \\t]*[:=])|number (?:on|of|for) (?:my|the|your) (?:(?:credit|debit) )?card\\b|(?:visa|master[ -]?card|amex)(?:[ \\t]+(?:number|no\\.?))?\\b)(?:[ \\t]+(?:starts?|begins?) with\\b)?(?:['’]s\\b|[ \\t.,:-]{1,6}(?:is|was|would be|will be|should be|it['’]s|it is)\\b)?[ \\t.,:;#=…–—-]{0,8}(?:(?:um+|uh+|erm|sorry|it['’]s|it is)\\b[ \\t,:-]{1,5}){0,2}(?=[^.!?\\n]{0,80}\\d)(?=[oil]{0,3}(?:\\d|\\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\\b)(?:(?:(?<=\\d)[-–—][a-z][-–—](?=\\d)|[ \\t,./…–—-]{0,4}(?:(?:um+|uh+|erm|sorry|too|ate|won|tree|free|gate|weight|wait)[ \\t,./…–—-]{1,4}){0,2})[oil]{0,3}(?:\\d|\\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\\b)){2})(?<v>(?:(?:\\d|\\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\\b)|[oil](?=[oil]{0,2}\\d)|(?<=\\d)[oil]\\b)(?:(?:(?<=\\d)[-–—][a-z][-–—](?=\\d)|[ \\t,./…–—-]{0,4}(?:(?:um+|uh+|erm|sorry|too|ate|won|tree|free|gate|weight|wait)[ \\t,./…–—-]{1,4}){0,2})(?:(?:\\d|\\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\\b)|[oil](?=[oil]{0,2}\\d)|(?<=\\d)[oil]\\b)){2,23})\\b(?!(?:(?<=\\d)[-–—][a-z][-–—](?=\\d)|[ \\t,./…–—-]{0,4}(?:(?:um+|uh+|erm|sorry|too|ate|won|tree|free|gate|weight|wait)[ \\t,./…–—-]{1,4}){0,2})\\d)(?![ \\t]+(?:digits?|characters?|numbers?|years?|months?)\\b)(?!\\s*(?:%|(?:pounds?|quid|pence|dollars?|bucks|euros?|points?|miles?|km|kilomet(?:re|er)s?|met(?:re|er)s?|feet|people|percent|per cent|years?|months?|weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\\b))", "gid"),
   },
   {
     kind: "passport", label: "Passport number",
@@ -855,6 +876,7 @@ const pluralLabels = {
   "Phone number": "phone numbers",
   "Payment card-like number": "payment card-like numbers",
   "Partial card reference": "partial card references",
+  "Incomplete card number": "incomplete card numbers",
   "Password or secret": "password or secret mentions",
   "Street address": "street addresses",
   "Social Security Number": "Social Security Numbers",
@@ -922,7 +944,7 @@ function guidance(findings) {
   if (["medical", "legal", "financial"].some((k) => kinds.has(k)))
     items.push("Give general information only and suggest a qualified professional.");
   if (
-    ["payment_card", "secret", "ssn", "iban", "cvv", "pin", "passport", "national_insurance", "api_key"].some(
+    ["payment_card", "payment_card_partial", "secret", "ssn", "iban", "cvv", "pin", "passport", "national_insurance", "api_key"].some(
       (k) => kinds.has(k)
     )
   )
@@ -1214,7 +1236,7 @@ async function processAudio(file, id) {
       clip = { samples, duration: audio.duration, words: alignWords(text, data.result.chunks, audio.duration) };
       setStatus("Transcript ready. Check the highlights before saving.");
       switchTab("inspect");
-      refresh();
+      setSpokenMode(true);
     };
     worker.postMessage(samples);
   } catch {
@@ -1287,7 +1309,9 @@ function preview(masks) {
   saveWave.href = player.src = previewURL;
   player.hidden = clipTools.hidden = wave.parentElement.hidden = false;
   drawWave(samples, spans);
-  clipAdvice.textContent = "Green marks masked audio. Listen before sharing. Speech recognition and timing can miss details. Editing the text detaches the audio.";
+  clipAdvice.textContent = masks.some(m => m.kind === "payment_card_partial" || m.kind === "email")
+    ? "Green marks masked audio. Listen for any digits or words just outside the marks. Use Hide selection for missed words. Editing the text detaches the audio."
+    : "Green marks masked audio. Listen before sharing. Speech recognition and timing can miss details. Editing the text detaches the audio.";
 }
 
 function setSound(value) {

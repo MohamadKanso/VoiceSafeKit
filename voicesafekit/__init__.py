@@ -24,4 +24,4 @@ __all__ = [
     "normalize_spoken",
     "redact_call",
 ]
-__version__ = "0.8.0"
+__version__ = "0.8.1"

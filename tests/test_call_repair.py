@@ -216,3 +216,16 @@ def test_bare_name_readback_and_next_question():
     assert turns[2].text == " [NAME_1] ."
     assert turns[2].decision == "REDACT"
     assert turns[4].text == "Do you need a hotel?"
+
+
+@pytest.mark.parametrize("kind", ["phone", "id_number", "payment_card", "pin", "otp", "cvv"])
+def test_every_digit_in_repeated_runs_is_masked(kind):
+    from itertools import product
+
+    for parts in product(("one", "oh", "zero", "seven"), repeat=3):
+        for separator in (", ", ". "):
+            raw = separator.join(parts)
+            result = analyze_transcript(raw, expect=kind)
+            assert [v for v, _ in result.redaction_map] == [raw]
+    for raw in ("Oh, one second.", "One, one hundred pounds.", "One moment."):
+        assert analyze_transcript(raw, expect=kind).safe_transcript == raw

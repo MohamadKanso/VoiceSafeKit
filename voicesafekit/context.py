@@ -147,7 +147,8 @@ _NOT_AN_ANSWER = re.compile(
 
 # A number followed by one of these is a time or an amount ("9 15 p m", "five nights").
 _UNITS = frozenset(
-    """pm am o'clock oclock minute minutes min mins hour hours night nights day days week
+    """pm am o'clock oclock minute minutes min mins second seconds hour hours
+    night nights day days week
     weeks people persons person adults guests star stars pounds pound dollars dollar quid
     percent tickets ticket rooms room seats""".split()
 )
@@ -443,13 +444,17 @@ def context_findings(
         ):
             marks[index:index + 2] = ["yes", "yes"]
     if expected in {"phone", "id_number", "pin", "otp", "payment_card", "cvv"}:
-        # A single digit is a valid correction or the end of a number.
+        # A caller can give a single digit or start a group with several
+        # ambiguous digits. "One, one, three" must include the first one.
         for i, tok in enumerate(tokens):
             if tok.low not in {"one", "oh"}:
                 continue
-            if len(tokens) == 1 or (
-                i > 0 and tokens[i - 1].low in {"said", "digit", "at"}
-                and "yes" in marks[i + 1:i + 4]
+            neighbours = tokens[max(0, i - 1):i] + tokens[i + 1:i + 2]
+            if (
+                len(tokens) == 1
+                or any(t.segment == tok.segment and t.low in _NUMBER_WORDS for t in neighbours)
+                or (i > 0 and tokens[i - 1].low in {"said", "digit", "at"}
+                    and "yes" in marks[i + 1:i + 4])
             ):
                 marks[i] = "yes"
     _drop_quantities(tokens, marks)

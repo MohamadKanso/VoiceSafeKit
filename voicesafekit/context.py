@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, replace
 
 from voicesafekit.models import AnalysisResult, Finding
-from voicesafekit.rules import INTENT_RULES
+from voicesafekit.rules import INTENT_RULES, NOT_NAMES
 
 _INTENT_KINDS = frozenset(rule.kind for rule in INTENT_RULES)
 
@@ -59,7 +59,10 @@ _ASKS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         (
             "id_number",
             r"\b(i\.? ?d\.?|identification|identity|membership|member|account|customer|"
-            r"policy|licen[cs]e)( card)? (number|no)\b|\byour i\.? ?d\b",
+            r"policy|licen[cs]e)( card)? (number|no)\b|"
+            r"\byour[\s,]+(?:(?:uh|um|erm)[\s,]+)?"
+            r"(?:(?:member|customer|user|account|student|personal|train|travel|passenger)\s+)?"
+            r"i\.? ?d\b",
         ),
         ("address", r"\b(home|street|postal|billing|delivery|your) address\b"),
         (
@@ -77,13 +80,39 @@ _ASKS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
 # The agent is asking, not telling ("Your reference number is ..." is not a question).
 _REQUEST = re.compile(
     r"\?|\b(may|can|could|would) (i|we|you)\b|\bplease\b|\bwhat(?:'s| is| was)\b|"
-    r"\btell me\b|\bgive me\b|\bprovide\b|\bspell\b|\bread (me |out )?(the|your)\b|"
+    r"\bshare your\b|\btell me\b|\bgive me\b|\bprovide\b|\bspell\b|\bread (me |out )?(the|your)\b|"
     r"\bconfirm\b|\bgo ahead\b|\benter\b|"
     r"\b(needs?|have|get|take|know|grab|want|just)\b[^.?!]{0,20}\b(your|a|an)\b",
     re.IGNORECASE,
 )
 
-# Agent words that keep the current request open: a read-back, "go on", "and the rest?".
+# ASR often ends a prompt with a period where a question mark would go.
+# Only accept an unfinished field, never a statement with a value after it.
+_OPEN_FIELD = re.compile(
+    r"\byour\s+(?:i\.? ?d\.?|identification|phone|telephone|mobile|account|membership)"
+    r"\s+number\s+is[\s.,:…-]*$", re.I,
+)
+# Offering to send something by email is weaker than explicitly asking for
+# an address. Wait for an actual spelling before treating replies as email.
+_EMAIL_OFFER = re.compile(
+    r"\b(?:want|like|send|receive|get|deliver)\b[^.!?]{0,72}\b(?:by|via) e[ -]?mail\b", re.I,
+)
+_CODE_FIELD = re.compile(
+    r"\b(?:p[ .-]*i[ .-]*n|c[ .-]*v[ .-]*[vc]|o[ .-]*t[ .-]*p|"
+    r"(?:verification|security|one[ -]time) code)\b", re.I,
+)
+_SPELLED_RUN = re.compile(r"\b[a-z](?:[\s,.-]+[a-z]){2}\b", re.I)
+# Topic changes survive missing punctuation and leading acknowledgements
+# such as "okay, how many seats". Do not resume an old ID for a price.
+_DIGIT_ASK = re.compile(r"\b(?:digits?|letters?|characters?|figures?)\b", re.I)
+_OTHER_QUESTION = re.compile(
+    r"\b(?:how (?:many|much|long)|what time|which (?:city|station|hotel|train|venue)|"
+    r"(?:what|where) (?:is|was) (?:the|your) (?:budget|cost|total|destination|bill)|"
+    r"what does (?:the|your) (?:bill|invoice|receipt) say|"
+    r"when (?:is|was) (?:the|your) (?:meeting|booking|appointment))\b", re.I,
+)
+
+
 # The agent has moved on: the detail is done (or was refused).
 _MOVING_ON = re.compile(
     r"\b(anything else|is there anything|you'?re welcome|have a (nice|good|great)|"
@@ -103,7 +132,7 @@ _KEEP_GOING = re.compile(
 # "Can you spell that?" with no kind named: the caller is back on the last detail.
 _RESUME = re.compile(
     r"\b(spell|repeat|say (it|that) again|one more time|the rest|go ahead|continue|"
-    r"carry on|slowly)\b",
+    r"carry on|slowly|need (?:that|the same) (?:detail|number|information))\b",
     re.IGNORECASE,
 )
 # A caller turn that is a question or a refusal, not an answer: no word guessing.
@@ -149,7 +178,7 @@ _KIND_INFO: dict[str, tuple[str, str, str]] = {
 EXPECTABLE_KINDS = frozenset(_KIND_INFO)
 
 _NUMBER_WORDS = frozenset(
-    """zero oh one two three four five six seven eight nine ten eleven twelve thirteen
+    """zero nought naught oh one two three four five six seven eight nine ten eleven twelve thirteen
     fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty
     seventy eighty ninety hundred thousand double triple treble""".split()
 )
@@ -170,7 +199,18 @@ _EMAIL_PARTS = frozenset(
     """at dot gmail yahoo outlook hotmail icloud live aol proton protonmail mail com co
     uk net org edu""".split()
 )
+# Domain-only continuations are common after a caller pauses at the @.
+_DOMAIN_REPLY = re.compile(
+    r"\s*(?:(?:at\b|@)\s*)?(?:[a-z0-9-]{1,63}\s*(?:\.|\bdot\b)\s*){1,3}"
+    r"(?:com|org|net|edu|co|uk|io|gov|de|fr|ca|au|me|us|in)[.!?,\s]*", re.I,
+)
+_DOMAIN_SUFFIX = re.compile(r"\s*dot\s+(?:com|org|net|edu|co|uk|io|gov)[.!?,\s]*", re.I)
 # Words that introduce the value itself in name answers: "my name is ...", "it's ...".
+_SELF_NAME = re.compile(r"\bmy (?:full |first |last )?name(?:['’]s| is)\b", re.I)
+_NAME_BEFORE_SPELLING = re.compile(
+    r"(\bname(?:['’]s| is)\s+[^\W\d_]{2,40})\s+pin\b(?=[.,!\s]+"
+    r"(?:(?:that|it) (?:will be|is) )?(?:spelled|spelt|spelling)\b)", re.I,
+)
 _NAME_CUE = re.compile(
     r"\b(?:(?:first |last |sur|full |family )?name(?:'s| is)?|it'?s|this is|i'?m|i am|called|"
     r"spelled|spelt|speaking with|speaking to)\s+",
@@ -210,6 +250,7 @@ _COMMON = frozenset(
     you'll you're you've your yours yourself yourselves address phone mobile book booking
     reservation details information confirm confirmed thing things fine great alright
     actually again already anyway because believe call wrong mistake letter letters capital
+    absolutely moment told waiting course hang
     small mm mhm mmhmm hmm huh ah er erm uhm ahh ooh aha monday tuesday wednesday thursday
     friday saturday sunday today tomorrow tonight morning afternoon evening night nights week
     weekend minute minutes hour hours time o'clock pm am noon midnight early late before
@@ -242,12 +283,12 @@ _OTHER_VALUE = re.compile(
     r"(?:[£$€]\s*\d+(?:[.,]\d+)*\b"
     r"|\b\d+(?:[.,]\d+)*\s*(?:%|(?:euros?|cents?|pence|bucks?|quid|pounds?|dollars?|"
     r"items?|coffees?|bags?|miles?|points?|metres?|kilometres?|km|kg|years?|months?|"
-    r"weeks?|days?|hours?|minutes?|seconds?|seats?|tickets?|rooms?|nights?)\b)"
+    r"weeks?|days?|hours?|minutes?|seconds?|seats?|tickets?|rooms?|books?|nights?)\b)"
     r"|\b(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[ap]\.?m\.?)?\b"
     r"|\b(?:error|promo|discount|product|voucher|coupon|area|status|tracking|"
     r"order|ticket|flight|invoice|reference|booking)\s+"
     r"(?:(?:code|number|no\.?|ref)\s*)?(?:(?:is|was)\s*)?[:#]?\s*\d{1,12}\b"
-    r"|\b(?:party|table|booking|reservation|room)\s+(?:of|for)\s+(?:\d{1,2}|one|two|"
+    r"|\b(?:party|table|booking|reservation|room)\s+(?:is\s+)?(?:of|for)\s+(?:\d{1,2}|one|two|"
     r"three|four|five|six|seven|eight|nine|ten)\b)",
     re.I,
 )
@@ -264,6 +305,14 @@ _DEFERRAL = re.compile(
     r"(?:rather|want to|need to) (?:speak|talk|wait)|hold (?:on|the line)|"
     r"i(?:'m| am) (?:checking|looking|driving|busy)|i (?:need|ordered|paid|want) |"
     r"costs?|price|balance|refund|how much|by the way|instead|one moment)\b",
+    re.I,
+)
+# Acknowledgements can be followed by a genuine answer. Match only at
+# the end of the turn, so "of course, Aubrey" still protects the name.
+_PAUSE = re.compile(
+    r"\b(?:just a moment|hang on|already told you|of course|never mind|no signal|"
+    r"bad reception|breaking up|printed copy|not over the phone|that['’]s private|"
+    r"prefer the online form|through the app)(?:,? please)?[\s,.!]*$",
     re.I,
 )
 
@@ -290,7 +339,7 @@ def asked_for(agent_text: str) -> str | None:
     """
     # A correction can replace a request mid-turn ("Your ID? Sorry, your name?").
     for clause in reversed(_NEW_REQUEST.split(agent_text.strip())):
-        if _REQUEST.search(clause):
+        if _REQUEST.search(clause) or _OPEN_FIELD.search(clause):
             for kind, pattern in _ASKS:
                 if kind == "person_name" and _NON_PERSON.search(clause):
                     continue
@@ -303,6 +352,15 @@ def _volunteered(caller_text: str) -> str | None:
     """A caller who starts giving a detail unasked: "my phone number is 5 6 1."."""
     if not re.search(r"\bmy\b", caller_text, re.IGNORECASE):
         return None
+    # A surname can sound like a credential keyword. Ignore "Pin" only
+    # inside an explicitly introduced name followed by a spelling. Never
+    # suppress a second, separate PIN cue or a numeric response.
+    if (
+        _SELF_NAME.search(caller_text)
+        and not _HAS_DIGIT.search(caller_text)
+        and _NUMBER_WORDS.isdisjoint(_TOKEN.findall(caller_text.lower()))
+    ):
+        caller_text = _NAME_BEFORE_SPELLING.sub(r"\1", caller_text)
     as_asked = re.sub(r"\bmy\b", "your", caller_text, flags=re.IGNORECASE)
     for kind, pattern in _ASKS:
         if pattern.search(as_asked):
@@ -351,13 +409,49 @@ def context_findings(
         cue_from = None
     # Guess at unknown words only in a short answer ("Hugh Grover."), never in a long turn.
     letters = sum(1 for t in tokens if len(t.text) == 1 and t.text.isalpha())
+    # "I need a receipt" contains two single letters but is not a spelling.
+    spelling = letters >= 2 and any(
+        len(t.text) == 1 and t.text.isalpha() and t.low not in {"a", "i"} for t in tokens
+    )
     guess = (
         words
-        and (len(tokens) <= 8 or letters >= 2 or cue_from is not None)
-        and (letters >= 2 or not (unrelated or schedule or _DEFERRAL.search(text)))
-        and (not _NOT_AN_ANSWER.search(text) or "spell" in text.lower() and letters >= 2)
+        and (len(tokens) <= 8 or spelling or cue_from is not None)
+        and (
+            spelling or not (unrelated or schedule or _DEFERRAL.search(text) or _PAUSE.search(text))
+        )
+        and (not _NOT_AN_ANSWER.search(text) or "spell" in text.lower() and spelling)
     )
     marks = [_maskable(tokens, i, expected, cue_from, guess) for i in range(len(tokens))]
+    if expected == "email" and (_DOMAIN_REPLY.fullmatch(text) or _DOMAIN_SUFFIX.fullmatch(text)):
+        marks = ["yes"] * len(tokens)
+    if expected == "person_name" and len(tokens) >= 2:
+        # The given name can also be a verb or month ("Will", "May"), and
+        # the surname a direction ("West"). Require a pair at the start
+        # or a confirmation such as "Did you say ...?".
+        index = 0
+        for pos in range(min(32, len(tokens) - 2)):
+            if tokens[pos].low in {"under", "say"} and tokens[pos + 1].start < 64:
+                index = pos + 1
+        first, second = tokens[index:index + 2]
+        if (
+            first.segment == second.segment == 0
+            and text[first.end:second.start].isspace()
+            and all(
+                t.text.istitle() and t.text.isalpha() and len(t.text) >= 2
+                and t.low not in NOT_NAMES for t in (first, second)
+            )
+        ):
+            marks[index:index + 2] = ["yes", "yes"]
+    if expected in {"phone", "id_number", "pin", "otp", "payment_card", "cvv"}:
+        # A single digit is a valid correction or the end of a number.
+        for i, tok in enumerate(tokens):
+            if tok.low not in {"one", "oh"}:
+                continue
+            if len(tokens) == 1 or (
+                i > 0 and tokens[i - 1].low in {"said", "digit", "at"}
+                and "yes" in marks[i + 1:i + 4]
+            ):
+                marks[i] = "yes"
     _drop_quantities(tokens, marks)
     # "i d number", "p i n": letters that name the thing, not part of its value.
     for i in range(len(tokens) - 1):
@@ -368,6 +462,12 @@ def context_findings(
     # Ambiguous tokens count only next to a real piece ("oh" in "5 oh 2", not "oh, sure").
     for i in range(len(tokens)):
         if marks[i] == "maybe":
+            if (
+                tokens[i].low in {"i", "a"} and i + 1 < len(tokens)
+                and tokens[i + 1].low in {"paid", "ordered", "need", "want", "booked"}
+            ):
+                marks[i] = "no"
+                continue
             near = [marks[j] for j in (i - 1, i + 1) if 0 <= j < len(tokens)]
             marks[i] = "yes" if "yes" in near else "no"
     if expected == "person_name":  # names have no digits: "a table for 4" is not a name
@@ -382,6 +482,8 @@ def context_findings(
             t.low for t, m in zip(tokens, marks, strict=True) if m == "yes" and len(t.text) == 1
         )
         for i, tok in enumerate(tokens):
+            if expected == "person_name" and len(spelled) >= 3 and tok.low == spelled:
+                marks[i] = "yes"
             if marks[i] != "yes" and len(tok.low) >= 3 and tok.low not in _COMMON:
                 if tok.low in spelled or spelled and spelled in tok.low:
                     marks[i] = "yes"
@@ -532,6 +634,8 @@ class CallContext:
 
     def __init__(self) -> None:
         self._agent: list[str] = []
+        self._gave_name = False
+        self._email_offer = 0
         self.expected: str | None = None
         self._last: str | None = None
         self._turns = 0
@@ -541,36 +645,76 @@ class CallContext:
     def agent_said(self, text: str) -> None:
         self._agent.append(text)
 
-    def expecting(self, caller_text: str) -> str | None:
-        """What this caller turn is expected to contain (reads the agent's words first)."""
-        if self._agent:
-            agent = " ".join(self._agent)
-            self._agent.clear()
-            kind = asked_for(agent)
-            if kind:
-                self.expected, self._turns, self._empty = kind, 0, 0
-            elif self.expected is None and self._last and _RESUME.search(agent):
+    def _read_agent(self, agent: str) -> None:
+        """Advance the request. Never keep the previous caller's raw reply."""
+        kind = asked_for(agent)
+        if self._gave_name and not kind and re.search(r"\bspell\b", agent, re.I):
+            # A compound question can get a name first. Switch only when
+            # the agent follows that name with a spelling request.
+            kind = "person_name"
+        if kind in {None, "email"} and _EMAIL_OFFER.search(agent) and not re.search(
+            r"\b(?:your e[ -]?mail|e[ -]?mail address)\b", agent, re.I
+        ):
+            # An incidental delivery offer cannot override an unfinished code.
+            if self.expected and self.expected not in _WORD_KINDS:
+                return
+            self.reset()
+            self._email_offer = 2
+        elif kind:
+            self._email_offer = 0
+            self.expected, self._turns, self._empty = kind, 0, 0
+        elif (
+            _OTHER_QUESTION.search(agent)
+            and not _RESUME.search(agent) and not _DIGIT_ASK.search(agent)
+        ):
+            self.reset()
+        elif self._last and _RESUME.search(agent) and not _MOVING_ON.search(agent):
+            # A spelling request can follow a weak first answer. Even a long
+            # clarification should keep the same field open for the next reply.
+            if not self.expected:
                 self.expected, self._turns = self._last, 0
-            elif self.expected and (
-                _MOVING_ON.search(agent)
-                or _new_question(agent)
+            self._empty = 0
+        elif self.expected or self._email_offer:
+            if (
+                _MOVING_ON.search(agent) or _new_question(agent)
                 or not _continues(agent, patient=self._empty == 0)
             ):
+                self._email_offer = 0
                 self.expected, self._empty = None, 0
-            # A transcription can lose the question entirely. A short reply of
-            # separated digits or letters still needs masking. Do not infer its
-            # identity or restore it as a phone number when it may be a code.
-            if (
-                self.expected in {None, "person_name"}
-                and _REPEATED_PIECES.search(caller_text)
-                and _only_pieces(caller_text)
-                and (self.expected is None or _HAS_DIGIT.search(caller_text))
-                and not (self._last and self._since <= 6 and self.expected is None)
-            ):
-                return "private_fragment"
+
+    def expecting(self, caller_text: str) -> str | None:
+        """What this caller turn is expected to contain (reads the agent's words first)."""
+        heard_agent = bool(self._agent)
+        if heard_agent:
+            agent = " ".join(self._agent)
+            self._agent.clear()
+            self._read_agent(agent)
         kind = _volunteered(caller_text)
+        if self._email_offer:
+            self._email_offer -= 1
+            if kind or self.expected:
+                self._email_offer = 0
+            elif _CODE_FIELD.search(caller_text) or (
+                _SPELLED_RUN.search(caller_text) and _only_pieces(caller_text)
+            ):
+                # A weak hint does not justify retaining a possible code.
+                self._email_offer = 0
+                self.expected = "private_fragment"
+            elif _SPELLED_RUN.search(caller_text) or _DOMAIN_REPLY.fullmatch(caller_text):
+                self.expected = "email"
+                self._email_offer = 0
+        # The question can be lost entirely. A reply of separated digits or
+        # letters still needs masking, without making a possible code restorable.
+        if (
+            heard_agent and self.expected in {None, "person_name"}
+            and _REPEATED_PIECES.search(caller_text)
+            and _only_pieces(caller_text)
+            and (self.expected is None or _HAS_DIGIT.search(caller_text))
+            and not (self._last and self._since <= 6 and self.expected is None)
+        ):
+            return "private_fragment"
         if kind and (self.expected is None or kind in {"pin", "otp", "cvv"}):
-            self.expected, self._turns = kind, 0
+            self.expected, self._turns, self._empty = kind, 0, 0
         elif not self.expected and self._last and self._since <= 6 and _only_pieces(caller_text):
             # "8 2 , 4 ." on its own, just after giving a number: still that number.
             self.expected, self._turns = self._last, 0
@@ -580,6 +724,11 @@ class CallContext:
 
     def caller_said(self, result: AnalysisResult) -> None:
         """Record the caller turn's result: the request stays open while details keep coming."""
+        self._gave_name = (
+            self.expected in {"email", "phone"}
+            and any(f.kind == "person_name" for f in result.findings)
+            and not any(f.kind == self.expected for f in result.findings)
+        )
         if self.expected is None:
             self._since += 1
             return
@@ -592,6 +741,8 @@ class CallContext:
 
     def reset(self) -> None:
         self._agent.clear()
+        self._gave_name = False
+        self._email_offer = 0
         self.expected = self._last = None
         self._turns = self._empty = self._since = 0
 

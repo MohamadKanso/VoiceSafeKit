@@ -1,4 +1,4 @@
-import { RATE, MAX_SECONDS, alignWords, audioSpans, maskedWave } from "./audio.mjs?v=0.8.2";
+import { RATE, MAX_SECONDS, alignWords, audioSpans, maskedWave } from "./audio.mjs?v=0.8.3";
 
 // sample transcripts
 
@@ -624,6 +624,13 @@ const rules = [
     explanation: "This matches a known API key format. Revoke it if it was shared.",
     replacement: "[API key removed]",
     pattern: new RegExp("\\b(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35})\\b", "g"),
+  },
+  {
+    kind: "person_name", label: "Person name",
+    severity: "medium", confidence: 0.8,
+    explanation: "A speaker gave their name after a greeting.",
+    replacement: "[name removed]",
+    pattern: new RegExp("(?:(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_])|(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_]))(?:[Hh][Ii]|[Hh][Ee][Ll][Ll][Oo]|[Hh][Ii]\\s+[Tt][Hh][Ee][Rr][Ee]|[Hh][Ee][Yy]|[Gg][Oo][Oo][Dd]\\s+[Mm][Oo][Rr][Nn][Ii][Nn][Gg]|[Gg][Oo][Oo][Dd]\\s+[Aa][Ff][Tt][Ee][Rr][Nn][Oo][Oo][Nn]|[Gg][Oo][Oo][Dd]\\s+[Ee][Vv][Ee][Nn][Ii][Nn][Gg]|[Gg][Oo][Oo][Dd]\\s+[Dd][Aa][Yy])[\\s,.!]{1,12}[Tt][Hh][Ii][Ss]\\s+[Ii][Ss]\\s+(?<v>(?!(?:Urgent|Important|Regarding|About|Amazing|Perfect|Excellent|Reception|Emergency|Fine|Great|Wonderful)(?:(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_])|(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])))[A-ZÀ-ÖØ-Þ](?:[A-Za-zÀ-ÖØ-öø-ÿĀ-ɏḀ-ỿ̀-ͯ]{1,39}|(?=['’]))(?:[-'’][A-Za-zÀ-ÖØ-öø-ÿĀ-ɏḀ-ỿ̀-ͯ]{1,32}){0,2})(?=\\s*(?:[,.!;]|$|(?:[Ss][Pp][Ee][Aa][Kk][Ii][Nn][Gg]|[Cc][Aa][Ll][Ll][Ii][Nn][Gg]|[Hh][Ee][Rr][Ee]|[Ff][Rr][Oo][Mm])(?:(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_])|(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_]))))", "gdu"),
   },
   {
     kind: "name_spelling", label: "Spelled name",

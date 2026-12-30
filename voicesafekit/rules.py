@@ -903,6 +903,25 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         ),
     ),
     PatternRule(
+        kind="person_name",
+        label="Person name",
+        severity="medium",
+        confidence=0.8,
+        explanation="A speaker gave their name after a greeting.",
+        replacement="[name removed]",
+        # Only a greeting plus an introduction supports a lone first name.
+        # Keep case for a single name and require a natural stopping point.
+        pattern=re.compile(
+            r"\b" + _any_of("hi", "hello", "hi there", "hey", "good morning",
+                              "good afternoon", "good evening", "good day")
+            + r"[\s,.!]{1,12}" + _anycase("this is")
+            + r"\s+(?P<v>(?!(?:Urgent|Important|Regarding|About|Amazing|Perfect|"
+            r"Excellent|Reception|Emergency|Fine|Great|Wonderful)\b)"
+            + _NAME_WORD + r")(?=\s*(?:[,.!;]|$|"
+            + _any_of("speaking", "calling", "here", "from") + r"\b))"
+        ),
+    ),
+    PatternRule(
         kind="name_spelling",
         label="Spelled name",
         severity="medium",

@@ -111,3 +111,17 @@ test("weak email cue needs a fused address and leaves standalone sites alone", (
     assert.equal(analyze(control).safeTranscript, control);
   }
 });
+
+test("a brief spoken introduction masks just the first name", () => {
+  const intro = "Hi, good morning. This is Éloïse.";
+  const result = analyze(intro);
+  assert.equal(result.safeTranscript, "Hi, good morning. This is [name removed].");
+  const tokens = alignWords(intro, [
+    {text: "Hi, good morning. This is", timestamp: [0, 2]},
+    {text: " Éloïse.", timestamp: [2, 2.65]},
+  ], 3);
+  const spans = audioSpans(tokens, result.findings, 3);
+  assert.equal(spans.length, 1);
+  assert.deepEqual(spans[0], { from: 2 - 0.55, to: 3 });
+  assert.equal(analyze("Hi, this is Support.").findings.length, 0);
+});

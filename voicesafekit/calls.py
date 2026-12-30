@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
@@ -25,6 +26,17 @@ _SPEAKERS = {
 _READ_BACK = {"pin", "otp", "cvv", "phone", "id_number", "payment_card", "private_fragment"}
 
 
+def _name_echo(session: PrivacySession, text: str, names: tuple[str, ...]) -> str:
+    """Catch a lone given name repeated from a longer masked name."""
+    match = re.fullmatch(r"\s*([^\W\d_]{2,40}(?:[-’'][^\W\d_]+)*)[\s.?!,]*", text)
+    if match:
+        word = match[1].casefold()
+        for placeholder in names:
+            if word in session.restore(placeholder).casefold().split():
+                return text[:match.start(1)] + placeholder + text[match.end(1):]
+    return text
+
+
 def redact_call(
     turns: Iterable[tuple[str, str]], *, spoken: bool = True
 ) -> Iterator[RedactedTurn]:
@@ -36,6 +48,7 @@ def redact_call(
     """
     session = PrivacySession(spoken=spoken)
     echo = ""
+    names: tuple[str, ...] = ()
     try:
         for index, turn in enumerate(turns, 1):
             if not isinstance(turn, (tuple, list)) or len(turn) != 2:
@@ -49,10 +62,15 @@ def redact_call(
                 # repeat a non-restorable code and ask a new question in one turn.
                 protected = session.protect(text, expect=echo)
                 masked = session.reprotect(protected.text, whole_words=True)
+                if names and masked == text:
+                    masked = _name_echo(session, masked, names)
                 session.agent_said(masked)
             else:
                 protected = session.protect(text)
                 masked = protected.text
+                names = tuple(
+                    token for token, kind in protected.placeholders if kind == "person_name"
+                )
                 echo = next(
                     (f.kind for f in reversed(protected.result.findings) if f.kind in _READ_BACK),
                     "",

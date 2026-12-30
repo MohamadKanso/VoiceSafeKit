@@ -15,6 +15,8 @@ downloads the test split (1,000 calls) from Hugging Face into a folder you pick.
     python benchmarks/spokenwoz.py score DIR --presidio  # the dataset's own ASR text
     python benchmarks/spokenwoz.py transcribe DIR        # Whisper on the real audio
     python benchmarks/spokenwoz.py score DIR --asr whisper --presidio
+    python benchmarks/spokenwoz.py transcribe DIR --model base.en --both-sides
+    python benchmarks/spokenwoz.py score DIR --asr both --export
 
 Every caller turn that gives part of a profile value is scored against the same
 labels with and without prior call context. Add --export to test redact_call.
@@ -137,14 +139,23 @@ def load_turns(
     if only is not None:
         calls = {k: v for k, v in calls.items() if k in only}
     whisper, skipped = {}, set()
-    if asr == "whisper":
-        path = data_dir / "whisper.jsonl"
+    if asr in {"whisper", "both"}:
+        path = data_dir / ("both.jsonl" if asr == "both" else "whisper.jsonl")
         whisper = {
             (r["call"], r["turn"]): r["asr"]
             for r in map(json.loads, path.read_text().splitlines())
             if r
         }
         skipped = mismatched_calls(calls, whisper)
+        if asr == "both":
+            # Compare against references *before* substituting agent prompts.
+            # A partial run must never be silently filled with reference text.
+            for call_id, call in calls.items():
+                for i, turn in enumerate(call["log"]):
+                    if (call_id, i) not in whisper:
+                        raise ValueError("Incomplete two-sided ASR. Finish transcription first.")
+                    if turn["tag"] != "user":
+                        turn["text"] = whisper[(call_id, i)]
     texts: dict[tuple[str, int], str] = {}
     pii, clean = [], []
     for call_id, call in calls.items():
@@ -273,11 +284,13 @@ def score(
     source = (
         "the dataset's own ASR transcripts"
         if asr == "dataset"
-        else f"faster-whisper on the real audio ({len(skipped)} calls left out because "
-        "their audio is a different conversation from their transcript)"
+        else f"faster-whisper on {'both channels' if asr == 'both' else 'caller replies'} "
+        f"({len(skipped)} calls excluded for low transcript similarity)"
     )
     n_calls = len({r["call"] for r in pii})
-    split = "test split" if only is None else f"{len(calls)} selected calls"
+    split = (
+        "test split" if only is None and asr == "dataset" else f"{len(calls)} selected calls"
+    )
     print(
         f"SpokenWOZ {split}: {len(pii)} caller turns carrying personal details from "
         f"{n_calls} real phone calls, plus {len(clean)} ordinary caller turns; {source}.\n"
@@ -404,7 +417,9 @@ def _read_wav(path: Path):
     return audio[: len(audio) // channels * channels].reshape(-1, channels), rate
 
 
-def transcribe(data_dir: Path, model_name: str, clean_sample: int, shard: str) -> None:
+def transcribe(
+    data_dir: Path, model_name: str, clean_sample: int, shard: str, both: bool = False,
+) -> None:
     """Cut caller turns out of the call audio by their word timings and run Whisper.
 
     Every caller turn that gives a profile value is transcribed, plus an evenly
@@ -419,7 +434,7 @@ def transcribe(data_dir: Path, model_name: str, clean_sample: int, shard: str) -
     wavs = _wav_index(data_dir)
     part, parts = (int(x) for x in shard.split("/"))
     model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=2)
-    out_path = data_dir / "whisper.jsonl"
+    out_path = data_dir / ("both.jsonl" if both else "whisper.jsonl")
     done = set()
     if out_path.exists():
         done = {
@@ -436,9 +451,14 @@ def transcribe(data_dir: Path, model_name: str, clean_sample: int, shard: str) -
             for _, v in pairs
         )
     }
-    _, _, _, clean, _ = load_turns(data_dir, "dataset")
-    step = max(1, len(clean) // clean_sample) if clean_sample else 1
-    wanted = (giving | {(r["call"], r["turn"]) for r in clean[::step]}) - done
+    if both:
+        wanted = {
+            (key, i) for key, call in calls.items() for i in range(len(call["log"]))
+        } - done
+    else:
+        _, _, _, clean, _ = load_turns(data_dir, "dataset")
+        step = max(1, len(clean) // clean_sample) if clean_sample else 1
+        wanted = (giving | {(r["call"], r["turn"]) for r in clean[::step]}) - done
     with out_path.open("a") as out:
         for n, (call_id, call) in enumerate(calls.items()):
             if n % parts != part:
@@ -451,21 +471,27 @@ def transcribe(data_dir: Path, model_name: str, clean_sample: int, shard: str) -
             except ValueError as error:  # 9 SNG calls are mono MP3s: no caller channel
                 print(f"skipped {call_id}: {error}", file=sys.stderr)
                 continue
+            if both and (audio.shape[1] != 2 or np.array_equal(audio[:, 0], audio[:, 1])):
+                raise ValueError("Two-sided ASR requires separate caller and agent channels.")
             for i in turns:
                 words = call["log"][i]["words"]
                 start = max(0, words[0]["BeginTime"] - 300) * rate // 1000
                 end = (words[-1]["EndTime"] + 300) * rate // 1000
                 # The caller is on the left channel, the agent on the right.
-                clip = audio[start:end, 0]
+                channel = 0 if call["log"][i]["tag"] == "user" else 1
+                clip = audio[start:end, channel]
                 # Whisper wants 16 kHz; SpokenWOZ is 8 kHz telephone audio.
-                clip = np.interp(np.arange(0, len(clip), rate / 16000), np.arange(len(clip)), clip)
-                segments, _ = model.transcribe(
-                    clip.astype(np.float32),
-                    language="en",
-                    beam_size=1,
-                    condition_on_previous_text=False,
-                )
-                text = " ".join(s.text.strip() for s in segments)
+                text = ""
+                if len(clip):
+                    clip = np.interp(
+                        np.arange(0, len(clip), rate / 16000), np.arange(len(clip)), clip,
+                    )
+                    options = {"temperature": 0.0, "max_new_tokens": 96} if both else {}
+                    segments, _ = model.transcribe(
+                        clip.astype(np.float32), language="en", beam_size=1,
+                        condition_on_previous_text=False, **options,
+                    )
+                    text = " ".join(s.text.strip() for s in segments)
                 out.write(
                     json.dumps({"call": call_id, "turn": i, "asr": text, "model": model_name})
                     + "\n"
@@ -485,9 +511,10 @@ def main() -> None:
     p.add_argument("--model", default="small.en")
     p.add_argument("--clean", type=int, default=600, help="ordinary turns to sample (0 = all)")
     p.add_argument("--shard", default="0/1", help="K/N: only every Nth call, starting at K")
+    p.add_argument("--both-sides", action="store_true", help="transcribe every turn, both roles")
     p = sub.add_parser("score")
     p.add_argument("dir", type=Path)
-    p.add_argument("--asr", choices=["dataset", "whisper"], default="dataset")
+    p.add_argument("--asr", choices=["dataset", "whisper", "both"], default="dataset")
     p.add_argument("--presidio", action="store_true")
     p.add_argument("--export", action="store_true", help="also evaluate redact_call")
     p.add_argument("--examples", action="store_true", help="include raw examples in local output")
@@ -501,7 +528,7 @@ def main() -> None:
     if args.cmd == "download":
         download(args.dir)
     elif args.cmd == "transcribe":
-        transcribe(args.dir, args.model, args.clean, args.shard)
+        transcribe(args.dir, args.model, args.clean, args.shard, args.both_sides)
     else:
         if args.dev or args.additional:  # SpokenWOZ-Train-Text: text only
             if args.asr != "dataset":

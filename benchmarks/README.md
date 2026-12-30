@@ -1,5 +1,9 @@
 # SpokenPII
 
+[0.8.3 recording tests](RESULTS-0.8.3.md) cover the 12 previous misses, two
+new batches of human calls, recognition of both speakers and a separate
+[split-number test](speech_commands.py) built from recorded digits.
+
 [0.8.2 recorded speech results](RESULTS-0.8.2.md) include human digit recordings,
 fresh transcriptions of phone calls and a separate test of damaged number cues.
 

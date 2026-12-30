@@ -64,8 +64,8 @@ Caller : 4 4 0 2.                   ->  [PHONE_3].
 ```
 
 The agent’s question tells VoiceSafeKit how to interpret “9 1 6.” On transcripts from
-723 recorded phone calls, **the Python session protected 96.3% of scored details**.
-It missed 83 of 2,220. [See what we counted](#real-phone-calls).
+723 recorded phone calls, **the Python session protected 96.7% of scored details**.
+It missed 73 of 2,220. [See what we counted](#real-phone-calls).
 
 The core runs offline with zero dependencies. Optional integrations support
 **Pipecat**, **LiveKit Agents**, **Open WebUI** and **LiteLLM**.
@@ -146,7 +146,15 @@ digits or @ signs anywhere in the transcript:
 
 ## SpokenPII benchmark
 
-**New in 0.8.2** · Even if speech recognition drops “card”, the checker
+**New in 0.8.3** · The Python session and call export keep track of a detail
+across hesitant questions, pauses and spelling requests. They caught all 12
+previous misses on replay. Across 300 fresh phone recordings, the session
+protected 626 of 651 scored details and missed 25. [Read the recording tests and limits](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md).
+Use `PrivacySession.agent_said` or `redact_call` for a conversation.
+The browser checks single transcripts, including short introductions such as
+“Good morning, this is Nadia.”
+
+Even if speech recognition drops “card”, the checker
 can mask “my number is 9476 205” as “my number is [detail removed]”.
 When the type is unclear, a session uses `[DETAIL_1]` and does not keep
 the value for restoration. Explicit phone and card cues still get specific labels.
@@ -172,11 +180,12 @@ more characters remains in the caller’s turn.
 
 | Detector on the same test split | Details protected | False alarms on ordinary caller turns |
 |---|---:|---:|
-| **0.8.2, call-aware** | **96.3%** (2,138/2,220) | **1.5%** (210/13,906) |
+| **0.8.3, call-aware** | **96.7%** (2,147/2,220) | **1.4%** (199/13,906) |
+| 0.8.2, call-aware | 96.3% (2,138/2,220) | 1.5% (210/13,906) |
 | 0.7.3, call-aware | 93.4% (2,074/2,220) | 1.6% (218/13,906) |
-| 0.8.2, one turn at a time | 18.6% (413/2,220) | 0.4% (49/13,906) |
+| 0.8.3, one turn at a time | 18.6% (413/2,220) | 0.4% (49/13,906) |
 
-Across 4,200 additional calls, the call-aware score rose from 8,660 to 8,917 of
+Across 4,200 additional calls, the call-aware score rose from 8,660 to 8,953 of
 9,301 details. [Tell the session what the agent said](#on-a-call-tell-the-session-what-the-agent-said)
 so it can interpret short answers, or use `redact_call` on labelled transcripts.
 

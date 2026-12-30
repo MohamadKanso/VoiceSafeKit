@@ -3,6 +3,17 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## 0.8.3 · Interrupted calls and spelling (30 December 2026)
+
+- Catch a brief first-name introduction after a greeting in Python and the browser.
+- In call sessions, follow split IDs and phone numbers through hesitant prompts,
+  corrections and repeated digits. Stop carrying them into clear changes of topic.
+- Recognise spelled names and email continuations. A delivery offer by itself
+  cannot make an ambiguous code restorable. Mask a short name read back by an
+  agent immediately after a longer caller name.
+- Added [fresh speech benchmarks](benchmarks/RESULTS-0.8.3.md), including an
+  option to transcribe both speakers without supplying agent text.
+
 ## 0.8.2 · Missing number cues and audio timing (30 December 2026)
 
 - Catch split personal numbers after wording such as “my number is” even if the

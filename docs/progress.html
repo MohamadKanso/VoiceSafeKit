@@ -66,13 +66,13 @@
       </article>
       <article>
         <span class="small-label">Latest result</span>
-        <strong>96.3% on real calls</strong>
-        <p>2,138 of 2,220 scored details on the SpokenWOZ test transcripts.</p>
+        <strong>96.7% on real calls</strong>
+        <p>2,147 of 2,220 scored details on the SpokenWOZ test transcripts.</p>
       </article>
       <article>
         <span class="small-label">Shipped 30 December 2026</span>
-        <strong>v0.8.2</strong>
-        <p>Hide split personal numbers when a word goes missing and cover the start and end of spoken digits.</p>
+        <strong>v0.8.3</strong>
+        <p>Catch brief introductions and keep track of names and numbers across pauses.</p>
       </article>
     </section>
 
@@ -440,6 +440,16 @@
             <p>Even when speech recognition drops &ldquo;card&rdquo;, the checker can now catch
               a split number after &ldquo;my number is&rdquo;. Audio masks start earlier and end later.
               <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.2.md">See the tests on recorded speech.</a></p>
+          </div>
+        </article>
+        <article class="progress-item current">
+          <div class="progress-marker">39</div>
+          <div>
+            <span class="status-chip">Shipped 30 Dec 2026</span>
+            <h3>Callers paused, spelled names and repeated digits.</h3>
+            <p>The Python session now protects all 12 missed details from the previous
+              recording test. New calls still exposed gaps.
+              <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">See the fresh recording tests.</a></p>
           </div>
         </article>
       </div>

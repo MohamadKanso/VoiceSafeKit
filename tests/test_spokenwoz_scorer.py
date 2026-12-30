@@ -34,3 +34,28 @@ def test_redaction_placeholder_cannot_rebuild_a_spelled_run() -> None:
 
 def test_ordinary_words_are_not_name_leaks() -> None:
     assert not leaked("name", "karen davis", "i need a taxi to the station please .")
+
+
+def test_two_sided_asr_never_uses_a_reference_prompt(tmp_path):
+    import json
+
+    import pytest
+    from spokenwoz import call_aware_texts, load_turns
+
+    data = {"one": {"goal": {}, "log": [
+        {"tag": "system", "text": "May I have your ID number?"},
+        {"tag": "user", "text": "825"},
+        {"tag": "system", "text": "Okay."},
+    ]}}
+    (tmp_path / "data.json").write_text(json.dumps(data))
+    path = tmp_path / "both.jsonl"
+    rows = [json.dumps({"call": "one", "turn": i, "asr": value})
+            for i, value in enumerate(["How many tickets?", "825", "Okay."])]
+    path.write_text("\n".join(rows[:2]))
+    with pytest.raises(ValueError, match="Incomplete"):
+        load_turns(tmp_path, "both")
+    path.write_text("\n".join(rows))
+    calls, texts, _, _, skipped = load_turns(tmp_path, "both")
+    assert not skipped
+    assert calls["one"]["log"][0]["text"] == "How many tickets?"
+    assert call_aware_texts(calls, texts, skipped)["one", 1] == "825"

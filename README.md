@@ -427,6 +427,10 @@ protected text in a fresh event. Context and audio stay local. The function retu
 `None` for interim chunks and other events without a valid final transcript.
 Wait for a reply only on `SAFE` or `REDACT`. Handle `REVIEW` and `BLOCK` locally.
 
+When the assistant replies, call `session.agent_said(reply_text)` before processing
+the next transcript. For example, if the assistant asks for a phone number, the
+session can then mask a short answer like `5 6 1` as `[PHONE_1]`.
+
 ## CLI
 
 ```bash

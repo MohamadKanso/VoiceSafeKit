@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Every Monday, against the newest Pipecat, LiveKit, LiteLLM and Open WebUI
+  # Every Monday, against the newest Pipecat, LiveKit, Wyoming, LiteLLM and Open WebUI
   # releases, so an upstream change that breaks an integration shows up here
   # (and in the maintainer's inbox) before a user hits it.
   schedule:
@@ -47,8 +47,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -e ".[dev,pipecat,livekit]"
+      - run: python -m pip install -e ".[dev,pipecat,livekit]" "wyoming>=1.7"
       - run: python -m pytest tests/test_pipecat.py tests/test_livekit.py
+      - run: python -m pytest tests/test_wyoming.py
 
   gateways:
     runs-on: ubuntu-latest

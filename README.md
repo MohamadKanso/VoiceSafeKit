@@ -146,8 +146,14 @@ digits or @ signs anywhere in the transcript:
 
 ## SpokenPII benchmark
 
-**New in 0.8.1** · After clear card or email wording, the browser and Python
-checker can mask short card fragments and email addresses with missing separators.
+**New in 0.8.2** · Even if speech recognition drops “card”, the checker
+can mask “my number is 9476 205” as “my number is [detail removed]”.
+When the type is unclear, a session uses `[DETAIL_1]` and does not keep
+the value for restoration. Explicit phone and card cues still get specific labels.
+Audio masks now start 550 ms earlier and end 450 ms later than the word timings.
+[See the recorded speech tests and remaining misses](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.2.md).
+
+The browser and Python checker also catch short card fragments and damaged email addresses.
 For example, “my card number is 6521 738, my email is brook81gm.com” becomes
 “my card number is [partial card reference removed], my email is [email removed]”.
 A session uses `[CARD_FRAGMENT_1]` for an incomplete number and reserves
@@ -166,9 +172,9 @@ more characters remains in the caller’s turn.
 
 | Detector on the same test split | Details protected | False alarms on ordinary caller turns |
 |---|---:|---:|
-| **0.8.1, call-aware** | **96.3%** (2,137/2,220) | **1.5%** (210/13,906) |
+| **0.8.2, call-aware** | **96.3%** (2,138/2,220) | **1.5%** (210/13,906) |
 | 0.7.3, call-aware | 93.4% (2,074/2,220) | 1.6% (218/13,906) |
-| 0.8.1, one turn at a time | 18.3% (407/2,220) | 0.4% (49/13,906) |
+| 0.8.2, one turn at a time | 18.6% (413/2,220) | 0.4% (49/13,906) |
 
 Across 4,200 additional calls, the call-aware score rose from 8,660 to 8,917 of
 9,301 details. [Tell the session what the agent said](#on-a-call-tell-the-session-what-the-agent-said)
@@ -362,10 +368,8 @@ pip install "voicesafekit[audio]"           # adds faster-whisper for word times
 voicesafekit bleep call.wav -o call.bleeped.wav
 # Hi, my name is [name removed], my card number is [payment number removed] and my pin is [PIN removed].
 #
-# Bleeped 3 span(s) -> call.bleeped.wav
-#   00:00.950 - 00:01.870  Person name
-#   00:02.990 - 00:07.330  Payment card-like number
-#   00:07.730 - 00:08.850  PIN
+# Set a custom margin in seconds on both sides if you have verified word timings.
+voicesafekit bleep call.wav -o call.review.wav --padding 0.6
 ```
 
 Already have word timings from Deepgram, Whisper or WhisperX? Pass them and no extras are
@@ -378,9 +382,14 @@ redaction = redact_audio_spans(words_from_deepgram(response))   # PII -> time sp
 bleep_wav("call.wav", "call.bleeped.wav", redaction)            # or mode="silence"
 ```
 
-Checked end to end: transcribing the bleeped file with Whisper finds no card or PIN digits,
-while the rest of the sentence still comes through. PCM WAV (8/16/24/32-bit, any channel count), streamed in
-chunks; every sample outside the spans is copied byte for byte.
+The browser, CLI and Python default to 0.55 seconds before each finding and 0.45
+seconds after it. Overlapping masks merge and can cover nearby words. Pass
+`padding=0` for exact word boundaries or a positive number for a symmetric margin.
+Listen to both edges of the mask before sharing. A recogniser can drop a word
+entirely or get its timing wrong by more than the margin.
+
+The Python writer streams 8/16/24/32-bit PCM WAV files with any channel count.
+It copies every sample outside the masked intervals byte for byte.
 
 ## OpenVoiceOS
 

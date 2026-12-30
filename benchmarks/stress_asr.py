@@ -1,4 +1,4 @@
-"""Pressure-test two transcription errors using deterministic fictional speech.
+"""Pressure-test common transcription errors using deterministic fictional speech.
 
     python benchmarks/stress_asr.py --details
     python benchmarks/stress_asr.py --source /path/to/checkout
@@ -6,6 +6,7 @@
 The primary cases have a direct cue followed by a 4–12 digit card fragment
 or an email with a missing @ and a recognizable provider. Harder probes
 also lose digits or word boundaries, or break the provider's spelling.
+Lost-cue cases drop or mishear "card" and vary the split inside a personal number.
 These are synthetic text mutations, not recordings or independent callers.
 
 Full coverage requires every character of the target, including internal
@@ -66,6 +67,16 @@ def positive_cases() -> Iterator[tuple[str, str, str, str]]:
         ):
             yield "card", variant, cue, value
 
+    # Deliberately include splits that do not resemble local phone numbers.
+    # Test every internal boundary, not just groups of three or four.
+    for width in range(6, 20):
+        number = "6839572140863572914"[:width]
+        for cue, split, sep in product(
+            ("my number is ", "my car number is ", "my phone number is "),
+            range(1, width), (" ", "  ", "-", ", ", ". ", " uh ", " — "),
+        ):
+            yield "lost-cue", cue.strip(), cue, number[:split] + sep + number[split:]
+
     email_cues = (
         "my email is ", "email address: ", "my e-mail address is ",
         "my email, ", "EMAIL IS  ",
@@ -94,6 +105,11 @@ def positive_cases() -> Iterator[tuple[str, str, str, str]]:
 
 
 def controls() -> Iterator[tuple[str, str]]:
+    for n in FRAGMENTS[2:5]:
+        for label in ("order", "ticket", "reference", "invoice", "model"):
+            yield "reference", f"My {label} number is {n[:4]} {n[4:]}."
+        for unit in ("points", "steps", "dollars", "items"):
+            yield "quantity", f"My number is {n[:4]} {n[4:]} {unit}."
     for kind, length in product(("card", "credit card", "debit card"), (4, 8, 12, 16)):
         yield "card", f"The {kind} number is {length} digits long."
         yield "card", f"My {kind} number is printed in {length} point type."

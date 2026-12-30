@@ -326,8 +326,8 @@ def test_cli_bleep_with_words(tmp_path, words, wav, capsys, shape) -> None:
     assert out.exists() and _frames(out)[0] != _frames(wav)[0]
     assert "[payment number removed]" in printed and "[email removed]" in printed
     assert "Bleeped 2 span(s)" in printed
-    assert "00:01.650 - 00:08.250  Payment card" in printed
-    assert "00:09.650 - 00:12.650  Email address" in printed
+    assert "00:01.250 - 00:08.550  Payment card" in printed
+    assert "00:09.250 - 00:12.950  Email address" in printed
     for value in RAW_VALUES:
         assert value not in printed.lower()
 

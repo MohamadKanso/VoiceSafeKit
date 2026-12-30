@@ -5,7 +5,14 @@ from dataclasses import replace
 
 from voicesafekit.context import context_findings, contextualize_phone
 from voicesafekit.models import AnalysisResult, ConversationResult, ConversationTurn, Finding
-from voicesafekit.rules import INTENT_RULES, NOT_NAMES, PATTERN_RULES, PatternRule
+from voicesafekit.rules import (
+    INTENT_RULES,
+    NOT_NAMES,
+    NOT_QUANTITY,
+    PATTERN_RULES,
+    REFERENCE_CUE,
+    PatternRule,
+)
 from voicesafekit.spoken import NormalizedText, _normalized_changes
 
 SEVERITY_POINTS = {
@@ -93,6 +100,7 @@ def analyze_conversation(
 _NUMERIC_KINDS = frozenset({
     "phone", "payment_card", "payment_card_partial", "cvv", "ssn", "iban", "ip_address",
     "passport", "postcode", "national_insurance", "address", "id_number", "pin", "otp",
+    "private_fragment",
 })
 _ALL_RULES = PATTERN_RULES + INTENT_RULES
 _TEXT_RULES = tuple(r for r in _ALL_RULES if r.kind not in _NUMERIC_KINDS)
@@ -162,6 +170,13 @@ def _matches_for_rule(transcript: str, rule: PatternRule) -> list[Finding]:
         ):
             continue
 
+        if rule.kind == "phone" and not has_value_group and not matched_text.startswith("+"):
+            if len(_DIGIT.findall(matched_text)) <= 8 and (
+                REFERENCE_CUE.search(transcript[max(0, m_start - 64):m_start])
+                or not NOT_QUANTITY.match(transcript, m_end)
+            ):
+                continue
+
         if rule.kind == "payment_card" and not _looks_like_payment_card(
             matched_text, transcript, m_start, m_end
         ):
@@ -173,8 +188,9 @@ def _matches_for_rule(transcript: str, rule: PatternRule) -> list[Finding]:
         if rule.kind == "ip_address" and matched_text in ("0.0.0.0", "255.255.255.255"):
             continue
 
-        if rule.kind == "phone" and (
-            _looks_like_date(matched_text)
+        if rule.kind in {"phone", "private_fragment"} and (
+            not _DIGIT.search(matched_text)
+            or _looks_like_date(matched_text)
             or _looks_like_squashed_date(matched_text, transcript, m_start)
         ):
             continue
@@ -359,6 +375,7 @@ def _group_counts(findings: list[Finding]) -> dict[str, int]:
 _PLURAL_LABELS: dict[str, str] = {
     "Email address": "email addresses",
     "Phone number": "phone numbers",
+    "Unidentified personal number": "unidentified personal numbers",
     "Payment card-like number": "payment card-like numbers",
     "Partial card reference": "partial card references",
     "Incomplete card number": "incomplete card numbers",

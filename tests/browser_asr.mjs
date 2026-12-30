@@ -54,10 +54,11 @@ test("a missing address suffix in the word timings blocks audio export", () => {
 test("the WAV masks all three details, including split digits and the final .com", async () => {
   const words = alignWords(text, chunks, duration);
   const spans = audioSpans(words, findings, duration);
-  // Expected timestamps are independent of the detector. Include the default
-  // 180 ms of coverage on either side, while keeping speech between masks.
-  const expected = [[1, 1.5], [3, 4.5], [5.5, 7]].map(([start, end]) =>
-    ({ from: start - 0.18, to: end + 0.18 }));
+  // The card and email intervals touch after padding, with no exposed seam.
+  const expected = [
+    { from: 1 - 0.55, to: 1.5 + 0.45 },
+    { from: 3 - 0.55, to: 7 + 0.45 },
+  ];
   assert.deepEqual(spans, expected);
 
   const samples = Float32Array.from({ length: duration * RATE },
@@ -82,5 +83,31 @@ test("the WAV masks all three details, including split digits and the final .com
       assert.equal(quiet, original);
     }
   }
-  assert.deepEqual([...audible], [1, 2, 3]);
+  assert.deepEqual([...audible], [1, 2]);
+});
+
+test("when the word card is missing the entire number and address are still covered", () => {
+  const heard = chunks.filter(c => c.timestamp[0] >= 2.25);
+  heard.unshift({ text: " Okay, my", timestamp: [0, 2.25] });
+  const source = heard.map(c => c.text).join("").trim();
+  const result = analyze(source);
+  assert.equal(result.safeTranscript,
+    "Okay, my number is [detail removed]. My email is [email removed]. Thank you.");
+  const words = alignWords(source, heard, duration);
+  assert.deepEqual(audioSpans(words, result.findings, duration),
+    [{ from: 3 - 0.55, to: 7 + 0.45 }]);
+  assert.equal(analyze("My phone number is 7654 231.").safeTranscript,
+    "My phone number is [phone removed].");
+  assert.equal(analyze("My car number is 7654 231.").safeTranscript,
+    "My car number is [detail removed].");
+  assert.deepEqual(analyze("My order number is 7654 231.").findings, []);
+});
+
+test("weak email cue needs a fused address and leaves standalone sites alone", () => {
+  const mixed = "My number is 9476 205. My ammo is cedar73gml.com.";
+  assert.equal(analyze(mixed).safeTranscript,
+    "My number is [detail removed]. My ammo is [email removed].");
+  for (const control of ["My mail is delayed.", "My website is cedar73gml.com."]) {
+    assert.equal(analyze(control).safeTranscript, control);
+  }
 });

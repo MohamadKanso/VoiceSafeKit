@@ -54,6 +54,14 @@ _NOT_A_QUANTITY = (
     r"weeks?|days?|hours?|hrs|minutes?|mins?|seconds?|secs|times|calories|steps|"
     r"followers|views|likes|items|pieces|grams?|kg|kilos?|lit(?:re|er)s?|gb|mb)\b))"
 )
+# The broad phone pattern counts separators. A split eight-digit reference
+# can reach its nine-character threshold even without a phone cue.
+REFERENCE_CUE = re.compile(
+    r"\b(?:order|ticket|reference|invoice|model|error)\s+(?:number|no\.?)"
+    r"(?:\s+(?:is|was)|['’]s)?[ \t:#=-]*$",
+    re.IGNORECASE,
+)
+NOT_QUANTITY = re.compile(_NOT_A_QUANTITY, re.IGNORECASE)
 # A gap inside one sentence with no other number in it.
 _SAME_SENTENCE = r"[^.!?\n\d£$€]{0,40}?"
 # "pin" as a noun: not "pin it", "pin this message", "pin to the board".
@@ -84,15 +92,6 @@ _SIX_DIGIT_CODE = (
 # Speech-to-text hears "four nine nine zero" and writes "$4,990".
 _MONEY_SHAPED_CODE = r"(?P<v>[£$€]\s?\d{1,3},?\d{3})\b(?![.,]?\d)" + _NOT_A_QUANTITY
 _IS = r"(?:['’]s|\s*(?:is|was|=|:))\s*"
-
-# Seven and eight digit phone numbers look like order numbers and dates, so the
-# words right before them have to say it is a phone.
-_PHONE_WORDS = (
-    r"\b(?:(?:(?:phone|mobile|cell|telephone|tel)(?:\s+(?:number|no\.?))?"
-    r"|(?:my|his|her|their|our)\s+number)(?:['’]s|\s*(?:is|was|=|:))\s*"
-    r"|(?:call|text|ring|reach|phone)\s+(?:me|us|him|her|them)\s+(?:on|at)\s+)"
-)
-_SHORT_PHONE = r"(?P<v>\d{3,4}[\s.-]?\d{4})\b(?![-.,/ ]?\d)"
 
 # Speech recognition can lose groups of digits, punctuation and even the @.
 # Only relax the shape of a value directly after the speaker identifies it.
@@ -132,6 +131,39 @@ _CARD_FRAGMENT = (
     r"(?!" + _CARD_GAP + r"\d)(?![ \t]+(?:digits?|characters?|numbers?|years?|months?)\b)"
     + _NOT_A_QUANTITY
 )
+# A short local phone number can come back in any grouping. Avoid treating
+# an order, a date or a quantity as a phone just because it has seven digits.
+_PHONE_WORDS = (
+    r"\b(?:(?:phone|mobile|cell|telephone|tel)(?:\s+(?:number|no\.?))?"
+    r"|contact\s+number)\b" + _ASR_LINK
+    + r"|\b(?:call|text|ring|reach|phone)\s+(?:me|us|him|her|them)\s+(?:on|at)\s+"
+)
+_PERSONAL_NUMBER = r"\b(?:my|his|her|their|our|your)\s+number\b"
+# Preserve the existing phone interpretation of conventional local numbers.
+_LOCAL_PHONE = (
+    _PERSONAL_NUMBER + _IS + r"(?P<v>\d{3,4}[\s.-]?\d{4})\b(?![-.,/ ]?\d)"
+    + _NOT_A_QUANTITY
+)
+# When ASR drops "card" or hears "car", a bare personal number may be a
+# credential. Mask the surviving groups without storing them for restoration.
+_UNCERTAIN_NUMBER = (
+    r"(?:" + _PERSONAL_NUMBER + r"|\bcar[ \t-]+number\b"
+    r"|(?:^|[.!?,])[ \t]*number(?=['’]s\b|[ \t]+(?:is|was)\b|[ \t]*[:=]))"
+    + _ASR_LINK
+)
+
+
+def _number_run(minimum: int, maximum: int) -> str:
+    """Capture one personal number, including its internal pauses and separators."""
+    return (
+        r"(?P<v>" + _CARD_DIGIT + r"(?:" + _CARD_GAP + _CARD_DIGIT
+        + rf"){{{minimum - 1},{maximum - 1}}})\b"
+        r"(?!" + _CARD_GAP + r"\d)(?![ \t]+(?:digits?|characters?|numbers?)\b)"
+        + _NOT_A_QUANTITY
+    )
+
+
+_SHORT_RUN = _number_run(6, 12)
 _EMAIL_CUE = (
     r"\b(?:e[ -]?mail(?:[ \t]+address)?(?:[ \t]+on file)?(?:s\b|\b)"
     r"|(?:send|forward) (?:it|that|the receipt) to\b)"
@@ -166,6 +198,17 @@ _ASR_EMAIL = (
     r"|[ \t]+at[ \t]+" + _MAIL_PROVIDER + r"(?![ \t]{0,3}\.[ \t]{0,3}[a-z0-9])))"
     r"\b(?![._+-]?[a-z0-9]*@)(?![ \t]+(?:dot|period)\b)"
     r"(?![ \t]+(?:" + _MAIL_PROVIDER + r"|com|org|net)\b)"
+)
+# A weak sound-alike for "email" alone is ambiguous. Require a possessive,
+# a linking verb and a single mixed username/domain with digits and a TLD.
+# Do not extend this fallback to ordinary prose or standalone website names.
+_MISHEARD_MAIL = (
+    r"\b(?:my|your|his|her|their|our)[ \t]+"
+    r"(?:mail|[ei][ -]?(?:male|mel|mill|mell|meal)|[ae]m{1,2}o)"
+    r"(?:[ \t]+(?:address|addresses))?(?:['’]s|[ \t]+(?:is|was))\b"
+    + _ASR_PAUSE
+    + r"(?P<v>[a-z][a-z._-]{0,40}\d{1,16}[a-z]{2,24}" + _MAIL_DOT + _MAIL_TLD
+    + r")\b(?![._+-][a-z0-9]|@)"
 )
 _ONE_TIME_CODE = (
     r"\b(?:(?:verification|one[- ]time|login|log-in|sign[- ]in|auth(?:entication)?|"
@@ -337,6 +380,18 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         pattern=re.compile(_EMAIL_CUE + _ASR_EMAIL, re.IGNORECASE),
     ),
     PatternRule(
+        kind="email",
+        label="Email address",
+        severity="medium",
+        confidence=0.8,
+        explanation=(
+            "A possible email address follows a misheard introduction. "
+            "Listen for the start and end of the address before sharing."
+        ),
+        replacement="[email removed]",
+        pattern=re.compile(_MISHEARD_MAIL, re.IGNORECASE),
+    ),
+    PatternRule(
         kind="phone",
         label="Phone number",
         severity="medium",
@@ -352,7 +407,28 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         confidence=0.85,
         explanation="Phone numbers are personal data and should usually be redacted.",
         replacement="[phone removed]",
-        pattern=re.compile(_PHONE_WORDS + _SHORT_PHONE, re.IGNORECASE),
+        pattern=re.compile("(?:" + _PHONE_WORDS + ")" + _SHORT_RUN, re.IGNORECASE),
+    ),
+    PatternRule(
+        kind="phone",
+        label="Phone number",
+        severity="medium",
+        confidence=0.85,
+        explanation="Phone numbers are personal data and should usually be redacted.",
+        replacement="[phone removed]",
+        pattern=re.compile(_LOCAL_PHONE, re.IGNORECASE),
+    ),
+    PatternRule(
+        kind="private_fragment",
+        label="Unidentified personal number",
+        severity="medium",
+        confidence=0.85,
+        explanation=(
+            "The transcript includes a number that may be incomplete or misheard. "
+            "Listen for any missing digits before sharing."
+        ),
+        replacement="[detail removed]",
+        pattern=re.compile(_UNCERTAIN_NUMBER + _SHORT_RUN, re.IGNORECASE),
     ),
     PatternRule(
         kind="phone",
@@ -410,6 +486,24 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         explanation="This looks like a payment card number. Do not send it to an LLM.",
         replacement="[payment number removed]",
         pattern=re.compile(r"\b(?:\d[ -]?){12,23}\d\b"),
+    ),
+    # A misheard full number can fail the card checksum, while a shorter
+    # substring passes it. Give the entire run equal priority, after cards
+    # so a fully recognised card still wins an exact tie.
+    PatternRule(
+        kind="private_fragment",
+        label="Unidentified personal number",
+        severity="high",
+        confidence=0.85,
+        explanation=(
+            "The number could contain misheard card digits. "
+            "Review the entire number before sharing."
+        ),
+        replacement="[detail removed]",
+        pattern=re.compile(
+            "(?:" + _UNCERTAIN_NUMBER + "|" + _PHONE_WORDS + ")" + _number_run(13, 19),
+            re.IGNORECASE,
+        ),
     ),
     PatternRule(
         kind="payment_card_partial",

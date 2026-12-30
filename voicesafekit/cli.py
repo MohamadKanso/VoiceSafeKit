@@ -124,8 +124,7 @@ def _parser() -> argparse.ArgumentParser:
     bleep.add_argument(
         "--padding",
         type=float,
-        default=0.15,
-        help="Seconds added before and after each span (default 0.15).",
+        help="Set equal padding on both sides in seconds (default 0.55 before, 0.45 after).",
     )
     bleep.add_argument("--model", default="base.en", help="faster-whisper model (default base.en).")
     bleep.add_argument("--no-spoken", action="store_true", help="Skip spoken-form normalisation.")

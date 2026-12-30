@@ -1,5 +1,8 @@
 # SpokenPII
 
+[0.8.2 recorded speech results](RESULTS-0.8.2.md) include human digit recordings,
+fresh transcriptions of phone calls and a separate test of damaged number cues.
+
 [0.8.1 speech regression results](RESULTS-asr-repair.md) cover incomplete card
 numbers and damaged email addresses on two audio channels. Run
 `python benchmarks/asr_repair.py` and `python benchmarks/stress_asr.py`.
@@ -9,6 +12,7 @@ strict transcript masking, synthetic speech and stress tests.
 
 | File | What it is |
 |---|---|
+| `recorded_digits.py` | Verify the Python and browser WAV outputs with labelled recordings, including late starts and early ends. |
 | `strict_everyday.py` | Checks full coverage of the annotated excerpts in `data/everyday-spans.json`. |
 | `field_audio.py` | [Paired clean and simulated phone recordings](RESULTS-field-audio.md), with and without the agent’s question. |
 | `stress.py` | Warm transcript timings, long repeated inputs, dense timestamps and concurrent sessions. |

@@ -41,7 +41,8 @@ def test_damaged_asr_regressions():
     report = run(sys.executable, "benchmarks/stress_asr.py")
     for label, n in (("card", 648), ("email", 1000), ("hard-card", 324), ("hard-email", 240)):
         assert f"{label}: {n}/{n} fully masked (100.0%), 0 partial, 0 overshoot" in report
-    assert "control: 0/131 false alarms" in report
+    assert "lost-cue: 6762/6762 fully masked (100.0%), 0 partial, 0 overshoot" in report
+    assert "control: 0/158 false alarms" in report
 
 
 def test_concurrent_session_and_timing_smoke():

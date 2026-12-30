@@ -3,6 +3,20 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## 0.8.2 · Missing number cues and audio timing (30 December 2026)
+
+- Catch split personal numbers after wording such as “my number is” even if the
+  recogniser drops “card”. Ambiguous fragments use a non-restorable `DETAIL`
+  placeholder. Exclude short order references and quantities from phone matches.
+- Mask a fused address when the introduction sounds like “email” and the value
+  still contains a mixed username, digits and a domain ending.
+- Start masks 550 ms before each finding and finish 450 ms after it in the
+  browser, CLI and Python. Explicit padding values still apply to both sides.
+  The wider defaults may also hide nearby speech.
+- Handle point timestamps inside a bounded multi-word finding. Reject unusable
+  timings before writing a WAV.
+- Added [human speech tests and reproducible audio checks](benchmarks/RESULTS-0.8.2.md).
+
 ## 0.8.1 · Damaged card and email transcripts (29 December 2026)
 
 - Catch card fragments and interrupted digit groups after a card cue. A partial

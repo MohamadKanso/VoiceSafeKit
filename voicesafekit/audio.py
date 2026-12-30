@@ -39,6 +39,10 @@ AUDIO_EXTRA_HINT = (
     "or pass word timings yourself (words=... / --words words.json)."
 )
 _CHUNK_FRAMES = 65536
+# Word timestamps can miss the first syllable by more than the last.
+# Keep the browser's defaults in docs/audio.mjs in sync.
+_PREROLL = 0.55
+_POSTROLL = 0.45
 
 
 @dataclass(frozen=True)
@@ -88,6 +92,9 @@ class AudioRedaction:
     spans: tuple[AudioSpan, ...]
     safe_transcript: str
     result: AnalysisResult = field(repr=False)
+    # Padding and merging can hide an out-of-file timestamp. Preserve the
+    # last private word's onset so the WAV writer can check the source length.
+    _latest_start: float | None = field(default=None, repr=False, compare=False)
 
     @property
     def decision(self) -> str:
@@ -229,18 +236,24 @@ def _fill_missing_times(raw: list[tuple[str, float | None, float | None]]) -> li
 
 
 def redact_audio_spans(
-    words: Iterable[Word], *, spoken: bool = True, padding: float = 0.15
+    words: Iterable[Word], *, spoken: bool = True, padding: float | None = None
 ) -> AudioRedaction:
     """Find PII in the spoken words and return the time spans that must be bleeped.
 
     Words are joined into one transcript (each word's character span recorded),
     analysed with ``analyze_transcript``, and every PII finding (intent findings
     such as "medical" are not bleeped) is mapped to the words it overlaps. Spans
-    are padded by ``padding`` seconds each side, clamped at 0 and merged.
-    A private word without a usable time interval raises ``ValueError``.
+    start 0.55 seconds early and end 0.45 seconds late by default, then
+    clamp at zero and merge. Pass a number for ``padding`` to use that many
+    seconds on both sides, or zero to use the exact word boundaries.
+    A private word without a usable time interval raises ``ValueError``,
+    except for a point timestamp inside a fully bounded multi-word mask.
     """
-    if not math.isfinite(padding) or padding < 0:
-        raise ValueError("padding must be >= 0 and finite")
+    before, after = _PREROLL, _POSTROLL
+    if padding is not None:
+        if not math.isfinite(padding) or padding < 0:
+            raise ValueError("padding must be >= 0 and finite")
+        before = after = padding
     kept = [w for w in words if w.text.strip()]
     pieces: list[str] = []
     offsets: list[tuple[int, int]] = []
@@ -262,6 +275,7 @@ def redact_audio_spans(
     result = analyze_transcript(transcript, spoken=spoken)
 
     raw_spans: list[AudioSpan] = []
+    latest_start = None
     # Findings and word offsets are in transcript order. A single ASR word
     # can contain several findings, so advance past it only once it ends.
     first = 0
@@ -273,17 +287,28 @@ def redact_audio_spans(
         stop = first
         while stop < len(offsets) and offsets[stop][0] < finding.end:
             stop += 1
-        if first == stop:
-            continue
         hit = kept[first:stop]
-        if any(w.end <= max(0.0, w.start) for w in hit):
+        # Whisper sometimes puts a middle digit at a single instant.
+        # It is already covered if the same finding has timed words on
+        # both sides. Never infer where a missing first or last word ends.
+        if not hit or any(
+            w.end <= max(0.0, w.start)
+            and not (
+                0 < index < len(hit) - 1
+                and 0 <= w.start == w.end
+                and hit[0].end <= w.start <= hit[-1].start
+            )
+            for index, w in enumerate(hit)
+        ):
             raise ValueError(
                 "A private word has no usable time interval. Supply word start and end times."
             )
+        last = max(w.start for w in hit)
+        latest_start = last if latest_start is None else max(latest_start, last)
         raw_spans.append(
             AudioSpan(
-                start=max(0.0, min(w.start for w in hit) - padding),
-                end=max(w.end for w in hit) + padding,
+                start=max(0.0, min(w.start for w in hit) - before),
+                end=max(w.end for w in hit) + after,
                 kind=finding.kind,
                 label=finding.label,
             )
@@ -292,6 +317,7 @@ def redact_audio_spans(
         spans=tuple(_merge_spans(raw_spans)),
         safe_transcript=result.safe_transcript,
         result=result,
+        _latest_start=latest_start,
     )
 
 
@@ -346,7 +372,9 @@ def bleep_wav(
     in_path, out_path = Path(in_path), Path(out_path)
     if in_path.resolve() == out_path.resolve():
         raise ValueError("out_path must differ from in_path (the input is read while writing).")
+    latest_start = None
     if isinstance(spans, AudioRedaction):
+        latest_start = spans._latest_start
         spans = spans.spans
     pairs = sorted(
         (float(s.start), float(s.end)) if isinstance(s, AudioSpan) else (float(s[0]), float(s[1]))
@@ -358,6 +386,8 @@ def bleep_wav(
         nframes = src.getnframes()
         if width not in (1, 2, 3, 4):
             raise ValueError(f"Unsupported sample width: {width * 8}-bit")
+        if latest_start is not None and latest_start >= nframes / rate:
+            raise ValueError("A private word starts outside the recording. Check word timings.")
         frame_spans = _frame_spans(pairs, rate, nframes)
         tone = _ToneWriter(mode, freq, level, fade, rate, channels, width)
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -515,7 +545,7 @@ def bleep_file(
     model: Any = "base.en",
     language: str | None = "en",
     spoken: bool = True,
-    padding: float = 0.15,
+    padding: float | None = None,
     mode: str = "beep",
     freq: float = 1000.0,
 ) -> AudioRedaction:
@@ -523,7 +553,8 @@ def bleep_file(
 
     With ``words=None`` the file is transcribed with faster-whisper (needs
     ``pip install "voicesafekit[audio]"``); otherwise the given word timings are used
-    and nothing beyond the standard library is needed.
+    and nothing beyond the standard library is needed. See ``redact_audio_spans``
+    for padding defaults.
     """
     if words is None:
         words = transcribe_words(in_path, model=model, language=language)

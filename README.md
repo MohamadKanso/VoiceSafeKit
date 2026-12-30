@@ -392,6 +392,23 @@ if result.should_continue:
     send_to_llm(result.safe_transcript)
 ```
 
+## Wyoming
+
+Run the [offline middleware example](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/examples/integrations/wyoming_middleware.py)
+from the repository root with Python 3.10 or later.
+
+```bash
+python -m pip install "wyoming>=1.7"
+python -m examples.integrations.wyoming_middleware
+```
+
+Create one `PrivacySession` per conversation. For each event from speech recognition,
+call `await forward_transcript(event, session, assistant.write_event)` with a connected
+Wyoming assistant. The example waits for the final `Transcript` and sends only the
+protected text in a fresh event. Context and audio stay local. The function returns
+`None` for interim chunks and other events without a valid final transcript.
+Wait for a reply only on `SAFE` or `REDACT`. Handle `REVIEW` and `BLOCK` locally.
+
 ## CLI
 
 ```bash

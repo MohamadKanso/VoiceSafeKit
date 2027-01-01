@@ -3,6 +3,15 @@
 This file records the visible phases of VoiceSafeKit so the project history is
 easy to follow.
 
+## 0.9.0 · Short replies and audio checks (1 January 2027)
+
+* Mask short groups of digits, letters and mixed codes in Python and the browser.
+  Keep ambiguous fragments hidden during restoration.
+* Follow split answers through imperfectly transcribed questions on both sides of a call.
+* For a recording of just one private reply, use [whole clip masking](examples/README.md#audio).
+* [Compare five tools](benchmarks/COMPARISON.md) and [check the new speech tests](benchmarks/RESULTS-0.9.0.md).
+  Single reply detection rose from 18.6% to 77.3%. False alarms rose from 0.35% to 0.78%.
+
 ## 0.8.3 · Interrupted calls and spelling (30 December 2026)
 
 - Catch a brief first-name introduction after a greeting in Python and the browser.

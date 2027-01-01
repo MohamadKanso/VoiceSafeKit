@@ -53,7 +53,11 @@ def test_benchmark_page_matches_csv():
     page.feed((docs / "benchmarks.html").read_text())
     with (docs / "benchmarks.csv").open() as stream:
         results = {(r["tool"], r["input"]): r for r in csv.DictReader(stream)}
-    assert len(results) == len(page.rows) == 4
+    assert len(results) == len(page.rows) == 6
+    assert {tool for tool, mode in results if mode == "One reply"} == {
+        "VoiceSafeKit", "Microsoft Presidio", "scrubadub", "Mozilla Smart PII", "Piiranha",
+    }
+    assert ("VoiceSafeKit", "Call history") in results
     assert set(page.totals) == {"hidden", *TYPES}
     for attrs, cells in page.rows:
         mode = "Call history" if attrs["class"] == "session" else "One reply"

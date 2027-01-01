@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VoiceSafeKit Benchmarks</title>
-  <meta name="description" content="Compare VoiceSafeKit, Microsoft Presidio and scrubadub on the same call transcripts.">
+  <meta name="description" content="Compare five tools on 1,000 call transcripts. See how often each hides private details and flags ordinary replies.">
   <link rel="canonical" href="https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VoiceSafeKit">
   <meta property="og:url" content="https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html">
   <meta property="og:title" content="VoiceSafeKit Benchmarks">
-  <meta property="og:description" content="Compare VoiceSafeKit, Microsoft Presidio and scrubadub on the same call transcripts.">
+  <meta property="og:description" content="Compare five tools on 1,000 call transcripts. See how often each hides private details and flags ordinary replies.">
   <link
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3Cpath d='M11 18c3 3 7 3 10 0' fill='none' stroke='%23f6fff9' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"
   >
   <link rel="stylesheet" href="styles.css?v=bench1">
-  <link rel="stylesheet" href="benchmarks.css?v=1">
+  <link rel="stylesheet" href="benchmarks.css?v=090">
 </head>
 <body id="top">
   <header class="topbar">
@@ -32,7 +32,7 @@
     <div class="intro">
       <div>
         <h1>Benchmarks<span>.</span></h1>
-        <p>We tested three tools on the same 1,000 SpokenWOZ call transcripts.</p>
+        <p>We tested five tools on the same 1,000 SpokenWOZ call transcripts.</p>
       </div>
       <div class="controls">
         <select id="category" aria-label="Type of private detail" hidden>
@@ -65,16 +65,28 @@
             <tr><th scope="col">One reply</th><th scope="col">Hidden</th><th scope="col">False alarms</th></tr>
           </thead>
           <tbody>
+            <tr class="single" data-label="VoiceSafeKit" data-alarms="108" data-hidden="1715"
+                data-name="477" data-phonenumber="421" data-idnumber="746" data-email="43" data-platenumber="28">
+              <th scope="row">VoiceSafeKit<small>0.9.0</small></th>
+              <td>77.3%<small>1,715 / 2,220</small></td>
+              <td>0.78%<small>108 / 13,906</small></td>
+            </tr>
             <tr class="presidio" data-label="Presidio" data-alarms="2151" data-hidden="1034"
                 data-name="362" data-phonenumber="223" data-idnumber="431" data-email="10" data-platenumber="8">
               <th scope="row">Microsoft Presidio<small>2.2.366</small></th>
               <td>46.6%<small>1,034 / 2,220</small></td>
               <td>15.47%<small>2,151 / 13,906</small></td>
             </tr>
-            <tr class="single" data-label="VoiceSafeKit" data-alarms="49" data-hidden="413"
-                data-name="274" data-phonenumber="58" data-idnumber="75" data-email="6" data-platenumber="0">
-              <th scope="row">VoiceSafeKit<small>0.8.3</small></th>
-              <td>18.6%<small>413 / 2,220</small></td>
+            <tr class="mozilla" data-label="Mozilla" data-alarms="59" data-hidden="136"
+                data-name="78" data-phonenumber="13" data-idnumber="43" data-email="1" data-platenumber="1">
+              <th scope="row">Mozilla Smart PII<small>5febfa1</small></th>
+              <td>6.1%<small>136 / 2,220</small></td>
+              <td>0.42%<small>59 / 13,906</small></td>
+            </tr>
+            <tr class="piiranha" data-label="Piiranha" data-alarms="49" data-hidden="96"
+                data-name="91" data-phonenumber="0" data-idnumber="0" data-email="5" data-platenumber="0">
+              <th scope="row">Piiranha<small>888e40c</small></th>
+              <td>4.3%<small>96 / 2,220</small></td>
               <td>0.35%<small>49 / 13,906</small></td>
             </tr>
             <tr class="scrub" data-label="scrubadub" data-alarms="2" data-hidden="6"
@@ -86,18 +98,34 @@
           </tbody>
           <tbody>
             <tr><th colspan="3" scope="rowgroup">With call history</th></tr>
-            <tr class="session" data-label="VoiceSafeKit session" data-alarms="199" data-hidden="2147"
-                data-name="786" data-phonenumber="451" data-idnumber="791" data-email="80" data-platenumber="39">
-              <th scope="row">VoiceSafeKit<small>0.8.3</small></th>
-              <td>96.7%<small>2,147 / 2,220</small></td>
-              <td>1.43%<small>199 / 13,906</small></td>
+            <tr class="session" data-label="VoiceSafeKit session" data-alarms="192" data-hidden="2158"
+                data-name="786" data-phonenumber="455" data-idnumber="797" data-email="80" data-platenumber="40">
+              <th scope="row">VoiceSafeKit<small>0.9.0</small></th>
+              <td>97.2%<small>2,158 / 2,220</small></td>
+              <td>1.38%<small>192 / 13,906</small></td>
             </tr>
           </tbody>
         </table>
-        <p id="scope">Only the Python session sees earlier questions and replies. The browser checks a single transcript.</p>
+        <p id="scope">Only the Python session sees earlier questions and replies. The browser checks one transcript at a time.</p>
       </div>
     </div>
     <div class="reader methods">
+      <details id="recordings">
+        <summary>What happened on 40 new recordings?</summary>
+        <p>We transcribed both speakers in 40 calls. In the 29 calls that matched the reference closely enough,
+          the Python session hid <strong>45 of 47</strong> scored details. It missed two names and flagged 14 of 497 ordinary replies.</p>
+        <p>We also joined 6,000 human digit clips into 600 numbers. Word masking silenced 372 numbers completely.
+          Some sound remained in 146 and the tool rejected 82 for timing problems.</p>
+        <p>When each file contained only a private answer, the optional whole clip setting silenced all 600.
+          It removes every sound, so keep it off for full conversations.</p>
+        <p><a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.9.0.md">Recording tests and limits</a></p>
+      </details>
+      <details id="progress">
+        <summary>How did 0.9.0 compare with 0.8.3?</summary>
+        <p>On single replies, the share hidden rose from 18.6% to 77.3%. False alarms rose from 0.35% to 0.78%.</p>
+        <p>With call history, the share hidden rose from 96.7% to 97.2%. False alarms fell from 1.43% to 1.38%.
+          We still aim to hide 99.5% of details while flagging fewer than 0.5% of ordinary replies.</p>
+      </details>
       <details id="method">
         <summary>How we scored the calls</summary>
         <p>People made real calls using fictional details. We used the automatic transcripts supplied by
@@ -107,15 +135,15 @@
         <p><strong>False alarms</strong> count ordinary replies where the tool changed any text. This can include valid redactions outside the five categories.
           All filters use the same 13,906 ordinary replies. Each step on the horizontal axis multiplies the rate by ten.</p>
         <p>These results measure text redaction. They do not measure speech recognition or audio masking.
-          The session can use earlier turns, so compare the first three rows for equal input.</p>
+          The session can use earlier turns, so compare the first five rows for equal input.</p>
         <p class="sources"><a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/COMPARISON.md">Settings and code</a>
-          <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">Recording tests</a></p>
+          <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.9.0.md">Recording tests</a></p>
       </details>
     </div>
   </main>
 
   <footer id="learn">
-    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.8.3</a>
+    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.9.0</a>
     <nav aria-label="Project">
       <a href="index.html#demo">Demo</a>
       <a href="paper.html">Paper</a>
@@ -123,7 +151,7 @@
       <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report a miss</a>
     </nav>
   </footer>
-  <script src="benchmarks.js?v=1"></script>
+  <script src="benchmarks.js?v=090"></script>
   <script src="sections.js?v=editor1"></script>
 </body>
 </html>

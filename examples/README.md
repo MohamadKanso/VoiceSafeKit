@@ -93,6 +93,9 @@ By default the session does not store PINs, passwords or other credentials for
 restoration. Setting `restore_credentials=True` changes that behaviour. The returned
 `message.original` still contains the raw input. Keep it out of logs and prompts.
 
+Short spoken answers can produce a `[DETAIL_1]` placeholder when the type is
+unclear. These fragments stay hidden even with credential restoration enabled.
+
 ## Audio
 
 ```bash
@@ -115,6 +118,22 @@ The default mask starts 0.55 seconds early and ends 0.45 seconds late. Overlappi
 masks merge. Use `--padding 0.6` for equal margins or `padding=0` in Python for exact
 word boundaries. The writer supports 8, 16, 24 and 32 bit PCM WAV files on any number
 of channels. It keeps the audio outside each mask unchanged.
+
+For a clip that contains **only a private answer**, mask the entire file to
+cover any dropped words or timing errors.
+
+```python
+from voicesafekit.audio import bleep_file
+
+result = bleep_file("answer.wav", "muted.wav", expect="phone",
+                    private_reply=True, mode="silence")
+print(result.safe_transcript)  # [private reply removed]
+```
+
+This mutes everything in the clip, including any other speech. Any detected
+private detail can trigger it. If no detail is found, it raises `ValueError`.
+Withhold the original and any previous output on error. For a full call, use
+word masking instead and listen for missed speech before sharing.
 
 Listen to the whole recording before sharing. Speech recognition can skip words or
 get their timing wrong. Missing timings can prevent export.

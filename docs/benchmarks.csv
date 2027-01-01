@@ -1,5 +1,7 @@
 tool,version,input,hidden,details,false_alarms,ordinary_replies,phonenumber_hidden,phonenumber_total,idnumber_hidden,idnumber_total,name_hidden,name_total,email_hidden,email_total,platenumber_hidden,platenumber_total
-VoiceSafeKit,0.8.3,One reply,413,2220,49,13906,58,458,75,804,274,830,6,88,0,40
+Mozilla Smart PII,5febfa1,One reply,136,2220,59,13906,13,458,43,804,78,830,1,88,1,40
+Piiranha,888e40c,One reply,96,2220,49,13906,0,458,0,804,91,830,5,88,0,40
+VoiceSafeKit,0.9.0,One reply,1715,2220,108,13906,421,458,746,804,477,830,43,88,28,40
 scrubadub,2.0.1,One reply,6,2220,2,13906,4,458,1,804,0,830,1,88,0,40
 Microsoft Presidio,2.2.366,One reply,1034,2220,2151,13906,223,458,431,804,362,830,10,88,8,40
-VoiceSafeKit,0.8.3,Call history,2147,2220,199,13906,451,458,791,804,786,830,80,88,39,40
+VoiceSafeKit,0.9.0,Call history,2158,2220,192,13906,455,458,797,804,786,830,80,88,40,40

@@ -13,8 +13,13 @@
 - 0.7 Call-aware sessions, credential handling and fragmented phone numbers
 - 0.8 Labelled call export, audio review in the browser, strict transcript tests,
   simulated phone speech and stress checks
+- 0.9 Short replies, private answer audio masking and five tool comparison
 
 ## Next
+
+- Reduce false alarms on ordinary replies while aiming for 99.5% of details hidden
+  and fewer than 0.5% of ordinary replies flagged on the same test.
+- Measure how much speech remains audible after masking in full conversations.
 
 - Improve email coverage on noisy audio, especially fused words and missing separators.
 - Reduce over-redaction when callers change the subject after a request.

@@ -52,7 +52,7 @@ Repository = "https://github.com/MohamadKanso/VoiceSafeKit"
 Demo = "https://mohamadkanso.github.io/VoiceSafeKit/"
 Changelog = "https://github.com/MohamadKanso/VoiceSafeKit/blob/main/CHANGELOG.md"
 Issues = "https://github.com/MohamadKanso/VoiceSafeKit/issues"
-Benchmark = "https://github.com/MohamadKanso/VoiceSafeKit/tree/main/benchmarks"
+Benchmark = "https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html"
 
 [project.scripts]
 voicesafekit = "voicesafekit.cli:main"

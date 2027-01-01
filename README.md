@@ -28,8 +28,11 @@ Check the decision before sending text to a model. Keep `REVIEW` and `BLOCK` tur
 
 ## Accuracy
 
-On transcripts from 723 SpokenWOZ calls, the Python session masked **2,147 of 2,220**
-scored details (96.7%). It missed 73. The browser checks one transcript at a time.
-Review the text and listen to edited audio before sharing.
+On 1,000 SpokenWOZ call transcripts, the Python session hid **2,158 of 2,220**
+scored details (97.2%) and flagged 192 of 13,906 ordinary replies (1.38%).
+Checking each reply alone hid 77.3% with 0.78% false alarms.
+
+The browser checks one transcript at a time. Review the text and listen before
+sharing. [See the recording tests](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.9.0.md).
 
 [Benchmarks](https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html) · [Report a miss with fake data](https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml) · [Changelog](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/CHANGELOG.md) · [MIT licence](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/LICENSE)

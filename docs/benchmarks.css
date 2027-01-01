@@ -16,6 +16,8 @@
   grid-template-columns: minmax(0, 1.22fr) minmax(420px, 1fr);
 }
 .presidio { --series: #90bfff; }
+.mozilla { --series: #c5a3ff; }
+.piiranha { --series: #ff9baf; }
 .single { --series: #68e9db; }
 .scrub { --series: #f7bd77; }
 .session { --series: var(--accent); }
@@ -73,21 +75,33 @@ figcaption span { margin-left: 8px; }
 }
 .point button::before {
   content: "";
-  width: 11px;
-  height: 11px;
+  width: var(--size);
+  height: var(--size);
   background: currentColor;
   border-radius: 50%;
   box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 12%, transparent);
 }
 .session button::before { outline: 1px solid currentColor; outline-offset: 4px; }
+.point.close button { pointer-events: none; }
+.point.close button::before, .point.close button span { pointer-events: auto; }
+.point::before {
+  content: "";
+  position: absolute;
+  width: var(--length);
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transform: rotate(var(--angle)) translateX(8px);
+  opacity: .55;
+  pointer-events: none;
+}
 .point button span {
   position: absolute;
-  left: 100%;
+  left: calc(50% + var(--label-x, 16px));
+  top: calc(50% + var(--label-y, 0px));
   white-space: nowrap;
   text-shadow: 0 0 5px var(--bg), 0 0 3px var(--bg);
 }
-.point:is(.presidio, .session) button span { left: auto; right: 100%; }
-#plot[data-category="email"] .presidio button span { transform: translateY(-16px); }
 .point.active { z-index: 1; }
 .point.active button { color: var(--text); }
 .point.active button::before { background: var(--series); outline: 2px solid white; outline-offset: 4px; }
@@ -137,9 +151,8 @@ tr.active td { color: var(--series); }
 }
 @media (max-width: 580px) {
   figure { padding: 16px var(--pad); font-size: 14px; }
-  #plot { font-size: 11px; margin: 26px 9px 34px 38px; min-height: 240px; }
+  #plot { font-size: 11px; margin: 26px 9px 34px 38px; min-height: 302px; }
   .point button { font-size: 12px; }
-  .point.session button span { right: 50%; transform: translate(50%, 25px); }
   table, #scope { font-size: 14px; }
   thead th, th[colspan] { font-size: 13px; }
   td { font-size: 15px; }
@@ -155,6 +168,5 @@ tr.active td { color: var(--series); }
   small { font-size: 10px; }
   th[scope="row"] { max-width: 100px; }
   th[scope="row"]::before { top: 16px; }
-  .point.scrub button span { left: 12px; transform: translateY(-22px); }
   #readout { font-size: 13px; }
 }

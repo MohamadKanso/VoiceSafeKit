@@ -1,6 +1,9 @@
 # SpokenPII
 
-[Compare three tools on call transcripts](https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html) · [Reproduce the comparison](COMPARISON.md)
+[Compare five tools on call transcripts](https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html) · [Reproduce the comparison](COMPARISON.md)
+
+[0.9.0 recording tests](RESULTS-0.9.0.md) cover 40 new call recordings, 6,000
+spoken digit clips and checks on the samples in the exported WAV files.
 
 [0.8.3 recording tests](RESULTS-0.8.3.md) cover the 12 previous misses, two
 new batches of human calls, recognition of both speakers and a separate

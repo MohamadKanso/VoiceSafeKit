@@ -71,6 +71,56 @@ function highlight(active) {
   }
 }
 
+// Filters can bring the dots close together. Leave their positions exact
+// and choose the nearest clear space for each label, longest names first.
+function positionLabels() {
+  const frame = plot.getBoundingClientRect();
+  const labels = points.map(({ point, button }) => {
+    const dot = point.getBoundingClientRect();
+    const label = button.querySelector("span");
+    const { width, height } = label.getBoundingClientRect();
+    return { point, label, width, height, x: dot.left - frame.left, y: dot.top - frame.top };
+  });
+  // Keep neighbouring dots independently clickable, including at narrow widths.
+  for (const item of labels) {
+    const gap = Math.min(...labels.filter(other => other !== item)
+      .map(other => Math.hypot(item.x - other.x, item.y - other.y)));
+    item.point.classList.toggle("close", gap < 22);
+    item.point.style.setProperty("--size", Math.max(4, Math.min(11, gap - 1)) + "px");
+  }
+  const occupied = labels.map(({ x, y }) => ({
+    left: x - 12, right: x + 12, top: y - 12, bottom: y + 12
+  }));
+  for (const { point, label, x, y, width, height } of labels.sort((a, b) => b.width - a.width)) {
+    const limit = frame.width - width;
+    const centered = Math.max(0, Math.min(limit, x - width / 2));
+    const sides = [x + 16, x - width - 16];
+    if (point.classList.contains("piiranha")) sides.reverse();
+    const offsets = [...sides, centered].filter(left => left >= 0 && left <= limit);
+    findSpace:
+    for (let rise = 0; rise < frame.height; rise += height + 6) {
+      for (const dy of rise ? [-rise, rise] : [0]) {
+        const top = y + dy - height / 2;
+        const bottom = top + height;
+        if (top < -10 || bottom > frame.height + 4) continue;
+        for (const left of offsets) {
+          const right = left + width;
+          if (occupied.some(b => right > b.left && left < b.right &&
+              bottom > b.top && top < b.bottom)) continue;
+          occupied.push({ left: left - 6, right: right + 6, top: top - 4, bottom: bottom + 4 });
+          label.style.setProperty("--label-x", (left - x) + "px");
+          label.style.setProperty("--label-y", (top - y) + "px");
+          const dx = Math.max(left, Math.min(right, x)) - x;
+          const line = Math.hypot(dx, dy);
+          point.style.setProperty("--length", Math.max(0, line - 18) + "px");
+          point.style.setProperty("--angle", Math.atan2(dy, dx) + "rad");
+          break findSpace;
+        }
+      }
+    }
+  }
+}
+
 function update() {
   const option = category.selectedOptions[0];
   plot.dataset.category = option.value;
@@ -88,10 +138,13 @@ function update() {
     button.setAttribute("aria-label", label);
     button.title = label;
   }
+  positionLabels();
   highlight(selected);
 }
 
 category.addEventListener("change", update);
-update();
 category.hidden = false;
 plot.closest("figure").hidden = false;
+update();
+new ResizeObserver(positionLabels).observe(plot);
+document.fonts.ready.then(positionLabels);

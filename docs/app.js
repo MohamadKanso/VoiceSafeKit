@@ -3,6 +3,7 @@ import { RATE, MAX_SECONDS, alignWords, audioSpans, maskedWave } from "./audio.m
 // sample transcripts
 
 const samples = {
+  short: "Sure. One seven eight.",
   contact: "Hi, my name is Alex Rivera.\nEmail me at alex dot rivera at example dot com.",
   spoken:
     "Hi, my name is Alex Rivera. My card number is four two four two four two four two four two four two four two four two, my email is alex dot rivera at gmail dot com and the code they just texted me is four eight two nine one three.",

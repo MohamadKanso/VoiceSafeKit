@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://mohamadkanso.github.io/VoiceSafeKit/progress.html">
   <meta property="og:title" content="How VoiceSafeKit was built">
   <meta property="og:description" content="What broke in VoiceSafeKit, how it was fixed and what comes next.">
-  <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=20261229">
+  <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=090">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="VoiceSafeKit 0.8.0 protected 96.3% of scored details on transcripts from 723 recorded calls, up from 93.4% in 0.7.3.">
+  <meta property="og:image:alt" content="With call history, VoiceSafeKit 0.9.0 hid 97.2% of scored details and flagged 1.38% of ordinary replies on SpokenWOZ.">
   <meta name="twitter:card" content="summary_large_image">
   <link
     rel="icon"
@@ -36,22 +36,23 @@
     <div class="intro">
       <div>
         <h1>What’s changed<span>.</span></h1>
-        <p>VoiceSafeKit 0.8.3 follows names and numbers across pauses in a call.</p>
+        <p>VoiceSafeKit 0.9.0 catches more short answers, even without the question.</p>
       </div>
     </div>
 
     <section id="results">
       <h2>How often does it work?</h2>
-      <p>The Python session masked <strong>2,147 of 2,220</strong> scored details in transcripts
-        from 723 SpokenWOZ calls. It missed 73 and flagged 199 of 13,906 ordinary replies.</p>
-      <p>In a separate test using speech recognition on 300 calls, it masked 626 of 651 details.
-        Both tests measure text. Listen to edited audio before sharing.</p>
-      <p><a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">Recording tests and limits</a></p>
+      <p>The Python session masked <strong>2,158 of 2,220</strong> scored details in transcripts
+        from 723 SpokenWOZ calls. It missed 62 and flagged 192 of 13,906 ordinary replies.</p>
+      <p>Without call history, it hid 77.3% of details, up from 18.6%.
+        False alarms rose from 0.35% to 0.78%.</p>
+      <p><a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.9.0.md">Recording tests and limits</a></p>
     </section>
 
     <section id="check">
       <h2>Latest updates</h2>
       <dl>
+        <dt>0.9.0</dt><dd>Catch short digit groups and spelled answers. Mute an entire private reply in Python.</dd>
         <dt>0.8.3</dt><dd>Keep track of split answers, spelled names and repeated digits.</dd>
         <dt>0.8.2</dt><dd>Catch numbers when a word goes missing. Extend audio masks to cover timing errors.</dd>
         <dt>0.8.1</dt><dd>Mask incomplete card numbers and emails with missing separators.</dd>
@@ -79,7 +80,7 @@
   </main>
 
   <footer id="learn">
-    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.8.3</a>
+    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.9.0</a>
     <nav aria-label="Project">
       <a id="benchmark" href="benchmarks.html">Benchmarks</a>
       <a href="paper.html">Paper</a>

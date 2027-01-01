@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://mohamadkanso.github.io/VoiceSafeKit/">
   <meta property="og:title" content="VoiceSafeKit | Redact private details from calls">
   <meta property="og:description" content="Redact private details from transcripts and audio in your browser. Or use the Python library offline.">
-  <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=20261229">
+  <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=090">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="VoiceSafeKit 0.8.0 protected 96.3% of scored details on transcripts from 723 recorded calls, up from 93.4% in 0.7.3.">
+  <meta property="og:image:alt" content="With call history, VoiceSafeKit 0.9.0 hid 97.2% of scored details and flagged 1.38% of ordinary replies on SpokenWOZ.">
   <meta name="twitter:card" content="summary_large_image">
   <link
     rel="icon"
@@ -52,6 +52,7 @@
               <select id="sampleSelect" aria-label="Load an example">
                 <option value="" disabled selected>Choose an example</option>
                 <option value="contact">Name and email</option>
+                <option value="short">Short reply</option>
                 <option value="spoken">Spoken digits</option>
                 <option value="password">Password reset</option>
                 <option value="medical">Medical</option>
@@ -191,7 +192,7 @@
   </main>
 
   <footer id="learn">
-    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.8.3</a>
+    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.9.0</a>
     <nav aria-label="Project">
       <a id="benchmark" href="benchmarks.html">Benchmarks</a>
       <a href="paper.html">Paper</a>
@@ -200,6 +201,6 @@
     </nav>
   </footer>
   <div id="toastContainer" aria-live="polite"></div>
-  <script type="module" src="app.js?v=editor1"></script>
+  <script type="module" src="app.js?v=0.9.0"></script>
 </body>
 </html>

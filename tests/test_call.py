@@ -21,7 +21,7 @@ def test_split_answer_readback_and_new_call():
     assert [t.text for t in redact_call(turns)] == [
         turns[0][1], "[PHONE_1].", "[PHONE_1], right?", "[PHONE_2]."
     ]
-    assert next(redact_call([turns[1]])).text == "5 6 1."
+    assert next(redact_call([turns[1]])).text == "[DETAIL_1]."
     assert list(redact_call(turns))[1].text == "[PHONE_1]."
 
 

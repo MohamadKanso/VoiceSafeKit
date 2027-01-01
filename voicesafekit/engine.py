@@ -6,11 +6,16 @@ from dataclasses import replace
 from voicesafekit.context import context_findings, contextualize_phone
 from voicesafekit.models import AnalysisResult, ConversationResult, ConversationTurn, Finding
 from voicesafekit.rules import (
+    CUED_REPLY,
     INTENT_RULES,
+    NON_PRIVATE_REPLY,
     NOT_NAMES,
     NOT_QUANTITY,
+    OTHER_REPLY,
     PATTERN_RULES,
     REFERENCE_CUE,
+    SPELLED_TAIL,
+    SPOKEN_REPLY,
     PatternRule,
 )
 from voicesafekit.spoken import NormalizedText, _normalized_changes
@@ -43,6 +48,33 @@ def analyze_transcript(
     findings = _find_risks(transcript, spoken=spoken)
     if expect:
         findings = _with_context(transcript, findings, expect)
+    elif spoken and len(transcript) <= 160 and (
+        not findings or (
+            len(findings) == 1 and findings[0].kind == "phone"
+            and not transcript.lstrip().startswith("+")
+            and 1 <= len(_DIGIT.findall(transcript)) <= 6
+        )
+    ):
+        # Separators can make a short credential look like a telephone number.
+        # Never make such an unlabelled fragment restorable.
+        reply = (
+            SPOKEN_REPLY.fullmatch(transcript)
+            or SPELLED_TAIL.search(transcript)
+            or CUED_REPLY.search(transcript)
+        )
+        if (
+            reply and not NON_PRIVATE_REPLY.search(reply["v"])
+            and (not findings or (
+                reply.start("v") <= findings[0].start and reply.end("v") >= findings[0].end
+            ))
+            and not OTHER_REPLY.search(transcript[:reply.start("v")])
+        ):
+            findings = [Finding(
+                kind="private_fragment", label="Spoken fragment", severity="medium",
+                explanation="A short reply of digits or letters may be part of a private value.",
+                start=reply.start("v"), end=reply.end("v"), replacement="[detail removed]",
+                confidence=0.8, spoken=True,
+            )]
     score = _score(findings)
     decision = _decision(score, findings)
     safe_transcript = _redact(transcript, findings)

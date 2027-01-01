@@ -42,10 +42,15 @@ def counts(pii, clean, redact):
 
 def main():
     import scrubadub
+    from pii_models import MODELS, predict
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="SpokenWOZ test folder containing data.json")
+    parser.add_argument("--models", type=Path, help="Optional pinned ONNX model directories")
+    parser.add_argument("--only-models", action="store_true", help="Print just the ONNX rows")
     args = parser.parse_args()
+    if args.only_models and not args.models:
+        parser.error("--only-models requires --models")
     calls, texts, pii, clean, skipped = load_turns(args.directory, "dataset")
     print(f"{len(calls)} calls, {len({r['call'] for r in pii})} with scored details",
           file=sys.stderr)
@@ -60,6 +65,14 @@ def main():
             return mask(row["text"], detect(row["text"]))
 
         writer.writerow([tool, release, "One reply", *counts(pii, clean, redact)])
+
+    if args.models:
+        for key, (name, revision, labels) in MODELS.items():
+            spans = predict(args.models / key, (r["text"] for r in pii + clean), labels)
+            single(name, revision[:7], spans.__getitem__)
+            sys.stdout.flush()
+    if args.only_models:
+        return
 
     single("VoiceSafeKit", __version__, vsk_detector(True))
     scrubber = scrubadub.Scrubber(locale="en_US")

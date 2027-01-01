@@ -96,6 +96,8 @@ class AudioRedaction:
     # last private word's onset so the WAV writer can check the source length.
     _latest_start: float | None = field(default=None, repr=False, compare=False)
 
+    _reply_duration: float | None = field(default=None, repr=False, compare=False)
+
     @property
     def decision(self) -> str:
         return self.result.decision
@@ -236,7 +238,8 @@ def _fill_missing_times(raw: list[tuple[str, float | None, float | None]]) -> li
 
 
 def redact_audio_spans(
-    words: Iterable[Word], *, spoken: bool = True, padding: float | None = None
+    words: Iterable[Word], *, spoken: bool = True, padding: float | None = None,
+    expect: str | None = None, reply_duration: float | None = None,
 ) -> AudioRedaction:
     """Find PII in the spoken words and return the time spans that must be bleeped.
 
@@ -248,7 +251,16 @@ def redact_audio_spans(
     seconds on both sides, or zero to use the exact word boundaries.
     A private word without a usable time interval raises ``ValueError``,
     except for a point timestamp inside a fully bounded multi-word mask.
+
+    Pass an expected field for a short answer. For a recording containing
+    just that answer, set reply_duration in seconds to cover the entire clip
+    when a private detail is detected, including any lost edge words.
+    No match raises ValueError in this mode so the caller can withhold it.
     """
+    if reply_duration is not None and (
+        not expect or not math.isfinite(reply_duration) or reply_duration <= 0
+    ):
+        raise ValueError("reply_duration needs a positive duration and an expected field")
     before, after = _PREROLL, _POSTROLL
     if padding is not None:
         if not math.isfinite(padding) or padding < 0:
@@ -272,7 +284,17 @@ def redact_audio_spans(
         pieces.append(text)
         cursor += len(text)
     transcript = "".join(pieces)
-    result = analyze_transcript(transcript, spoken=spoken)
+    result = analyze_transcript(transcript, spoken=spoken, expect=expect)
+    if reply_duration is not None:
+        # An explicit single-field recording has trustworthy file boundaries
+        # even if the recogniser dropped the first or final word.
+        if not any(f.kind not in INTENT_KINDS for f in result.findings):
+            raise ValueError("No private answer detected. Withhold this recording for review.")
+        return AudioRedaction(
+            spans=(AudioSpan(0.0, reply_duration, expect, "Private reply"),),
+            safe_transcript="[private reply removed]", result=result,
+            _reply_duration=reply_duration,
+        )
 
     raw_spans: list[AudioSpan] = []
     latest_start = None
@@ -372,8 +394,9 @@ def bleep_wav(
     in_path, out_path = Path(in_path), Path(out_path)
     if in_path.resolve() == out_path.resolve():
         raise ValueError("out_path must differ from in_path (the input is read while writing).")
-    latest_start = None
+    latest_start = reply_duration = None
     if isinstance(spans, AudioRedaction):
+        reply_duration = spans._reply_duration
         latest_start = spans._latest_start
         spans = spans.spans
     pairs = sorted(
@@ -388,6 +411,8 @@ def bleep_wav(
             raise ValueError(f"Unsupported sample width: {width * 8}-bit")
         if latest_start is not None and latest_start >= nframes / rate:
             raise ValueError("A private word starts outside the recording. Check word timings.")
+        if reply_duration is not None and round(reply_duration * rate) != nframes:
+            raise ValueError("Private reply duration does not match this recording.")
         frame_spans = _frame_spans(pairs, rate, nframes)
         tone = _ToneWriter(mode, freq, level, fade, rate, channels, width)
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -546,6 +571,8 @@ def bleep_file(
     language: str | None = "en",
     spoken: bool = True,
     padding: float | None = None,
+    expect: str | None = None,
+    private_reply: bool = False,
     mode: str = "beep",
     freq: float = 1000.0,
 ) -> AudioRedaction:
@@ -553,12 +580,20 @@ def bleep_file(
 
     With ``words=None`` the file is transcribed with faster-whisper (needs
     ``pip install "voicesafekit[audio]"``); otherwise the given word timings are used
-    and nothing beyond the standard library is needed. See ``redact_audio_spans``
-    for padding defaults.
+    and nothing beyond the standard library is needed. Pass ``expect`` to
+    supply a field hint. Only for an isolated private answer, set
+    ``private_reply=True`` to mask the entire clip if a detail is found.
+    Otherwise it raises before writing. See ``redact_audio_spans`` for padding.
     """
     if words is None:
         words = transcribe_words(in_path, model=model, language=language)
-    redaction = redact_audio_spans(words, spoken=spoken, padding=padding)
+    duration = None
+    if private_reply:
+        with wave.open(str(in_path), "rb") as src:
+            duration = src.getnframes() / src.getframerate()
+    redaction = redact_audio_spans(
+        words, spoken=spoken, padding=padding, expect=expect, reply_duration=duration,
+    )
     bleep_wav(in_path, out_path, redaction, mode=mode, freq=freq)
     return redaction
 

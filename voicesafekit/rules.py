@@ -40,6 +40,57 @@ def _any_of(*words: str) -> str:
     return "(?:" + "|".join(_anycase(w) for w in words) + ")"
 
 
+# Short spoken replies lose their field label when a recording is split.
+# Match the whole reply before normalisation. Preserve the original offsets
+# and never let this fallback displace an explicit credential or a real cue.
+_PIECE = (
+    r"(?:(?:double|triple|treble)\s{1,4})?"
+    r"(?:[a-z0-9]|zero|one|two|three|four|five|six|seven|eight|nine|oh|nought)"
+)
+_BREAK = r"[\s,.'’\-]{1,8}"
+_FILLER = (
+    r"(?:yes|yeah|sure|okay|ok|uh|um|erm|ah|mm|hmm|well|certainly|alright|of course|"
+    r"so|and|then|afterwards|followed|follows|by|another|also|last|first|digits|phone|mobile|"
+    r"it['’]s|it|is|that['’]s|that|would|should|be|next|the|rest|my|id|number)"
+)
+SPOKEN_REPLY = re.compile(
+    r"^[\s,.:]{0,8}(?:" + _FILLER + r"[\s,.:]{1,8}){0,10}"
+    r"(?P<v>(?:" + _PIECE + _BREAK + r"){2,31}" + _PIECE
+    + r"|(?:\d{1,4}" + _BREAK + r"){2,10}\d{1,4}"
+    r"|(?:double|triple)\s+\d[\s,.]+(?:and )?\d{1,2}"
+    r"|(?:\d|one|two|three|four|five|six|seven|eight|nine)[\s,.]+(?:double|triple)\s+\d"
+    r"|\d{2,4}\s*,\s*\d{2,4}|\d{3,4} +\d{3,4}|\d{5,8})"
+    r"(?:[\s,.]{1,8}(?:okay|ok|yes|right|thanks|thank you))?[\s,.!?]{0,8}$", re.I,
+)
+# A short recogniser output can contain filler before a clearly spelled
+# value. Limit the match to the value and keep the surrounding text.
+SPELLED_TAIL = re.compile(
+    r"(?:\b(?:spell(?:ed|ing)?|spelt|is|be|by|then|last|next|as|number|digits?|it['’]s)"
+    r"[,:.\s]{1,8}|^)"
+    r"(?P<v>(?:[a-z0-9][ .,\-]{1,6}){2,30}[a-z0-9])"
+    r"[\s,.!?]{0,8}$", re.I,
+)
+# A short value with its field label can be sensitive even when speech
+# recognition fused the individual digits into one token.
+CUED_REPLY = re.compile(
+    r"\b(?:(?:phone|mobile|telephone|account|member|customer|my)\s+number|"
+    r"(?:(?:my|your) )?(?:i[ .]?d|identification)(?: number)?|"
+    r"verification code|passcode|my code|(?:it|that) (?:should|would) be)"
+    r"(?: is| was|['’]s)?[\s,.:]{1,10}(?P<v>\d{3,8})[\s,.!?]{0,8}$", re.I,
+)
+OTHER_REPLY = re.compile(
+    r"\b(?:time|cost|total|price|amount|year|score|version|flight|bus|room|table|"
+    r"order|invoice|ticket|booking|error|tracking|reference|model|status|product)"
+    r"(?: (?:number|code|no\.?))?(?: is| was|['’]s)?[\s,.:]{1,10}$", re.I,
+)
+# Times, dates, decimal amounts and contractions.
+NON_PRIVATE_REPLY = re.compile(
+    r"(?:\b[ap][. ]+m\b|^\d{1,2}[-./]\d{1,2}[-./]\d{2,4}$|"
+    r"^\d{4}[-./]\d{1,2}[-./]\d{1,2}$|^\d{1,3},\d{3}$|^i['’]m\b|"
+    r"^\d{1,3}\.\d{1,3}\.\d{1,3}$)", re.I,
+)
+
+
 # Not part of a longer number and not money: "£2500", "07700 900123".
 _NOT_MONEY = r"(?<![£$€\d])(?<!\d )(?<!\d-)"
 # "since 2015", "in 2019": a year, not a PIN or a code.
@@ -332,6 +383,9 @@ NOT_NAMES = frozenset(
     been getting personal details form field fields send text mobile contact
     bus train plane car taxi foot bike card cash default ltd limited inc company
     forgotten included displayed omitted printed too long short needed allowed
+    urgent important amazing excellent regarding perfect emergency wonderful
+    running feeling having making doing hoping waiting trying planning asking wishing
+    getting ringing bad late early sick worried confused sorry busy
     """.split()
 )
 
@@ -907,6 +961,20 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
         label="Person name",
         severity="medium",
         confidence=0.8,
+        explanation="The caller introduced themselves after a greeting.",
+        replacement="[name removed]",
+        pattern=re.compile(
+            r"\b(?:hi(?: there)?|hello|hey|good (?:morning|afternoon|evening|day))"
+            r"[\s,.!]{1,12}this is\s+"
+            r"(?P<v>" + _FULL_FIELD_NAME + r")(?=\s*(?:[,.!;]|$|speaking\b|calling\b))",
+            re.IGNORECASE,
+        ),
+    ),
+    PatternRule(
+        kind="person_name",
+        label="Person name",
+        severity="medium",
+        confidence=0.8,
         explanation="A speaker gave their name after a greeting.",
         replacement="[name removed]",
         # Only a greeting plus an introduction supports a lone first name.
@@ -919,6 +987,19 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
             r"Excellent|Reception|Emergency|Fine|Great|Wonderful)\b)"
             + _NAME_WORD + r")(?=\s*(?:[,.!;]|$|"
             + _any_of("speaking", "calling", "here", "from") + r"\b))"
+        ),
+    ),
+    PatternRule(
+        kind="name_spelling",
+        label="Spelled name",
+        severity="medium",
+        confidence=0.85,
+        explanation="A spoken spelling can reveal a name even after the name is masked.",
+        replacement="[spelling removed]",
+        pattern=re.compile(
+            r"\b(?:spelled|spelt|spells?|spelling(?: is)?|(?:first|last|my|full|sur) ?name is)"
+            r"(?:\s+(?:it|like|out|as|that|is|for you)){0,3}"
+            r"[\s,:.]{1,8}(?P<v>[a-z](?:[\s.,]{1,6}[a-z]){2,31})\b", re.I,
         ),
     ),
     PatternRule(
@@ -949,7 +1030,8 @@ PATTERN_RULES: tuple[PatternRule, ...] = (
             r"(?:full|legal|first|last|middle|given|family|preferred)\s+name|surname|"
             r"(?:" + "|".join(_RELATIONS) + r")['’]s\s+name|^name|name(?=\s+(?:on|for)\b))"
             r"(?:\s+(?:on|for)\s+(?:the |my )?(?:account|booking|reservation|order|file))?"
-            r"(?:['’]s|\s+(?:is|was|would be|should be)|\s*[:,])\s+"
+            r"(?:['’]s|\s+(?:is|was|would be|should be)|\s*[:,])"
+            r"[\s,.:]{1,12}(?:(?:uh|um|erm|er)[\s,.:]{1,8}){0,2}"
             r"(?P<v>(?:[a-z]\.\s*){0,2}" + _FIELD_NAME + ")",
             re.IGNORECASE,
         ),

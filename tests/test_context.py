@@ -55,10 +55,10 @@ def test_phone_number_in_chunks_is_caught_turn_by_turn() -> None:
     assert session.protect("yes that's right .").text == "yes that's right ."
 
 
-def test_without_call_context_chunks_are_missed() -> None:
+def test_without_call_context_chunks_stay_untyped() -> None:
     session = PrivacySession(call_aware=False)
     session.agent_said("Can I take your phone number, please?")
-    assert session.protect("9 1 6 .").text == "9 1 6 ."
+    assert session.protect("9 1 6 .").text == "[DETAIL_1] ."
 
 
 def test_spelled_name_is_caught() -> None:
@@ -125,7 +125,7 @@ def test_same_sentence_name_and_email_keep_their_words() -> None:
 def test_expect_can_be_passed_directly() -> None:
     result = analyze_transcript("9 1 6 .", expect="phone")
     assert result.safe_transcript == "[phone removed] ."
-    assert analyze_transcript("9 1 6 .").safe_transcript == "9 1 6 ."
+    assert analyze_transcript("9 1 6 .").safe_transcript == "[detail removed] ."
 
 
 def test_unknown_expectation_is_an_error() -> None:
@@ -137,7 +137,7 @@ def test_clear_forgets_the_open_request() -> None:
     session = PrivacySession()
     session.agent_said("Can I take your phone number?")
     session.clear()
-    assert session.protect("9 1 6 .").text == "9 1 6 ."
+    assert session.protect("9 1 6 .").text == "[DETAIL_1] ."
 
 
 def test_streamed_agent_chunks_are_joined() -> None:

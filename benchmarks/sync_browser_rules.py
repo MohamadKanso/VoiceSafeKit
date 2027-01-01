@@ -15,11 +15,16 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from voicesafekit.rules import (  # noqa: E402
+    CUED_REPLY,
     INTENT_RULES,
+    NON_PRIVATE_REPLY,
     NOT_NAMES,
     NOT_QUANTITY,
+    OTHER_REPLY,
     PATTERN_RULES,
     REFERENCE_CUE,
+    SPELLED_TAIL,
+    SPOKEN_REPLY,
 )
 
 APP = ROOT / "docs/app.js"
@@ -32,8 +37,16 @@ def js(value: object) -> str:
 
 
 def render() -> str:
+    cued = CUED_REPLY.pattern.replace("(?P<v>", "(?<v>")
+    tail = SPELLED_TAIL.pattern.replace("(?P<v>", "(?<v>")
+    reply = SPOKEN_REPLY.pattern.replace("(?P<v>", "(?<v>")
     lines = [
         BEGIN,
+        f'const CUED_REPLY = new RegExp({js(cued)}, "id");',
+        f'const OTHER_REPLY = new RegExp({js(OTHER_REPLY.pattern)}, "i");',
+        f'const SPELLED_TAIL = new RegExp({js(tail)}, "id");',
+        f'const SPOKEN_REPLY = new RegExp({js(reply)}, "id");',
+        f'const NON_PRIVATE_REPLY = new RegExp({js(NON_PRIVATE_REPLY.pattern)}, "i");',
         f"const NOT_NAMES = new Set({js(sorted(NOT_NAMES))});",
         f'const REFERENCE_CUE = new RegExp({js(REFERENCE_CUE.pattern)}, "i");',
         f'const NOT_QUANTITY = new RegExp({js("^" + NOT_QUANTITY.pattern)}, "i");',

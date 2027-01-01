@@ -3,6 +3,7 @@ import { RATE, MAX_SECONDS, alignWords, audioSpans, maskedWave } from "./audio.m
 // sample transcripts
 
 const samples = {
+  contact: "Hi, my name is Alex Rivera.\nEmail me at alex dot rivera at example dot com.",
   spoken:
     "Hi, my name is Alex Rivera. My card number is four two four two four two four two four two four two four two four two, my email is alex dot rivera at gmail dot com and the code they just texted me is four eight two nine one three.",
   password:
@@ -1096,9 +1097,13 @@ const findingsEl = document.querySelector("#findings");
 const findingStatsEl = document.querySelector("#findingStats");
 const safeTranscriptEl = document.querySelector("#safeTranscript");
 const guidanceEl = document.querySelector("#guidance");
-const heroDecision = document.querySelector("#heroDecision");
-const heroSummary = document.querySelector("#heroSummary");
-const sampleButtons = [...document.querySelectorAll("[data-sample]")];
+const warningText = document.querySelector("#warningText");
+const sampleSelect = document.querySelector("#sampleSelect");
+const maskTools = document.querySelector("#maskTools");
+const reviewToggle = document.querySelector("#reviewToggle");
+const optionsToggle = document.querySelector("#optionsToggle");
+const exportOptions = document.querySelector("#exportOptions");
+const saveExport = document.querySelector("#saveExport");
 const tabBtns = [...document.querySelectorAll(".tab-btn")];
 const risksTabEl = document.querySelector("#risksTab");
 const inspectTabEl = document.querySelector("#inspectTab");
@@ -1119,7 +1124,6 @@ const spokenToggleBtn = document.querySelector("#spokenToggle");
 let spokenMode = true;
 let mediaRecorder = null;
 let activeStream = null;
-let activeTab = "risks";
 let conversationMode = false;
 let conversationTurns = [];
 let lastResult = null;
@@ -1155,8 +1159,8 @@ function setBusy(busy) {
   startRecordingButton.disabled = busy || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder;
   audioSampleButton.disabled = uploadButton.disabled = busy;
   transcriptInput.readOnly = busy;
-  for (const button of [maskButton, undoButton, ...sampleButtons, addTurnBtn]) button.disabled = busy;
-  clearButton.textContent = busy ? "Cancel" : "Clear";
+  for (const button of [maskButton, undoButton, sampleSelect, addTurnBtn]) button.disabled = busy;
+  clearButton.querySelector("span").textContent = busy ? "Cancel" : "Clear";
 }
 
 function finishRecording() {
@@ -1198,7 +1202,7 @@ async function startRecording() {
     recorder.start();
     recorderCard.classList.add("recording");
     stopRecordingButton.disabled = false;
-    setStatus("Recording. Press stop when you finish.");
+    setStatus("Recording up to 2 minutes. Stop when ready.");
     recordLimit = setTimeout(stopRecording, MAX_SECONDS * 1000 - 500);
   } catch {
     if (id !== captureID) return;
@@ -1213,7 +1217,7 @@ async function startRecording() {
 async function trySampleAudio() {
   const id = ++captureID;
   setBusy(true);
-  setStatus("Opening the pre-transcribed sample…");
+  setStatus("Opening sample…");
   try {
     const [audio, words] = await Promise.all([
       fetch("./assets/sample-call.wav"), fetch("./assets/sample-call.json"),
@@ -1228,7 +1232,7 @@ async function trySampleAudio() {
     transcriptInput.value = text;
     clip = { samples: decoded.getChannelData(0), duration: decoded.duration,
       words: alignWords(text, result.chunks, decoded.duration) };
-    setStatus("Pre-transcribed sample · Synthetic voice and fictional details.");
+    setStatus("Sample with a synthetic voice and fictional details.");
     switchTab("inspect");
     setSpokenMode(true);
     clipReview.scrollIntoView({ block: "nearest" });
@@ -1278,7 +1282,7 @@ async function processAudio(file, id) {
       resetReview();
       transcriptInput.value = text;
       clip = { samples, duration: audio.duration, words: alignWords(text, data.result.chunks, audio.duration) };
-      setStatus("Transcript ready. Check the highlights before saving.");
+      setStatus("Transcript ready. Select missed words to hide them.");
       switchTab("inspect");
       setSpokenMode(true);
     };
@@ -1308,7 +1312,7 @@ function resetReview() {
   clip = null;
   clipReview.hidden = true;
   manual = [];
-  sampleButtons.forEach(btn => btn.classList.remove("active"));
+  setExportOpen(false);
 }
 
 function drawWave(samples, spans) {
@@ -1340,11 +1344,11 @@ function preview(masks) {
     return;
   }
   if (!spokenMode) {
-    clipAdvice.textContent = "Turn on spoken mode to preview audio with all automatic checks.";
+    clipAdvice.textContent = "Turn on spoken mode in Options to preview audio.";
     return;
   }
   if (!spans.length) {
-    clipAdvice.textContent = "No words masked. Select a detail in the transcript and choose Hide selection to mask it.";
+    clipAdvice.textContent = "Nothing masked yet. Select words and choose Hide selection.";
     return;
   }
   const seconds = spans.reduce((total, s) => total + (s.to - s.from), 0);
@@ -1353,7 +1357,7 @@ function preview(masks) {
   saveWave.href = player.src = previewURL;
   player.hidden = clipTools.hidden = wave.parentElement.hidden = false;
   drawWave(samples, spans);
-  clipAdvice.textContent = "Green shows masked audio. Masks start 0.55 s early and end 0.45 s late to cover timing errors. Listen for missed words and use Hide selection before saving. Editing text detaches the audio.";
+  clipAdvice.textContent = "Green marks hidden audio. Listen for missed words before saving. Editing text detaches the audio.";
 }
 
 function setSound(value) {
@@ -1372,6 +1376,9 @@ function addMask() {
     return;
   }
   manual.push({start, end});
+  transcriptInput.focus({ preventScroll: true });
+  transcriptInput.setSelectionRange(end, end);
+  togglePanel(reviewToggle, true);
   switchTab("inspect");
   refresh();
 }
@@ -1408,7 +1415,7 @@ function reviewedResult(text) {
 // highlight view
 
 function renderHighlightedTranscript(text, findings) {
-  if (!text.trim()) return '<span style="color:var(--dim)">Type a transcript to see the highlight view.</span>';
+  if (!text.trim()) return "Enter a transcript to see highlights.";
   if (!findings.length) return `<span class="safe-text">${escapeHtml(text)}</span>`;
   let html = "";
   let cursor = 0;
@@ -1439,8 +1446,8 @@ function toggleConversationMode() {
   conversationMode = !conversationMode;
   document.body.classList.toggle("conversation-mode", conversationMode);
   if (convToggleBtn) {
-    convToggleBtn.textContent = conversationMode ? "Conversation" : "Single";
-    convToggleBtn.classList.toggle("active", conversationMode);
+    convToggleBtn.textContent = conversationMode ? "Conversation on" : "Conversation off";
+    convToggleBtn.setAttribute("aria-checked", String(conversationMode));
   }
   if (addTurnBtn) addTurnBtn.hidden = !conversationMode;
   if (turnHistoryEl) turnHistoryEl.hidden = !conversationMode;
@@ -1538,7 +1545,7 @@ function renderConversationTimeline() {
           <span class="small-label">Peak score</span>
           <strong>${maxScore}/100</strong>
         </div>
-        ${allKinds.length ? `<div class="cumulative-stat wide"><span class="small-label">Entity kinds detected</span><strong>${allKinds.join(", ")}</strong></div>` : ""}
+        ${allKinds.length ? `<div class="cumulative-stat wide"><span class="small-label">Types</span><strong>${allKinds.join(", ")}</strong></div>` : ""}
       </div>`;
   }
 }
@@ -1554,12 +1561,22 @@ function explainMark(event) {
 transcriptHighlightEl.addEventListener("click", explainMark);
 transcriptHighlightEl.addEventListener("focusin", explainMark);
 
+function togglePanel(button, open = button.getAttribute("aria-expanded") !== "true") {
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
+  panel.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
+}
+
+function updateMaskTools() {
+  const { selectionStart, selectionEnd, value } = transcriptInput;
+  maskButton.hidden = !value.slice(selectionStart, selectionEnd).trim();
+  maskTools.hidden = maskButton.hidden && !manual.length;
+}
+
 function switchTab(name) {
-  activeTab = name;
   tabBtns.forEach(btn => {
     const current = btn.dataset.tab === name;
-    btn.classList.toggle("active", current);
-    btn.setAttribute("aria-selected", String(current));
+    btn.setAttribute("aria-pressed", String(current));
   });
   if (risksTabEl) risksTabEl.hidden = name !== "risks";
   if (inspectTabEl) inspectTabEl.hidden = name !== "inspect";
@@ -1567,13 +1584,26 @@ function switchTab(name) {
 
 // copy / export
 
+async function copyText(text, message) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(message);
+  } catch {
+    showToast("Copy unavailable. Select the text to copy it.", "error");
+  }
+}
+
 function copySafeTranscript() {
-  if (!lastResult || !transcriptInput.value.trim()) return;
-  if (!navigator.clipboard) return showToast("Copy unavailable. Select the output to copy.", "error");
-  navigator.clipboard
-    .writeText(lastResult.safeTranscript)
-    .then(() => showToast("Redacted transcript copied"))
-    .catch(() => showToast("Copy failed", "error"));
+  if (lastResult && transcriptInput.value.trim()) {
+    copyText(safeTranscriptEl.textContent, "Redacted text copied");
+  }
+}
+
+function setExportOpen(open) {
+  exportOptions.hidden = !open;
+  exportBtn.setAttribute("aria-expanded", String(open));
+  if (open) exportPassphraseInput.focus();
+  else exportPassphraseInput.value = "";
 }
 
 async function exportJSON() {
@@ -1582,12 +1612,7 @@ async function exportJSON() {
     showToast("Encrypted export is not available in this browser", "error");
     return;
   }
-  const options = exportPassphraseInput.closest(".export-options");
-  if (options.hidden) {
-    options.hidden = false;
-    exportPassphraseInput.focus();
-    return;
-  }
+  if (exportOptions.hidden) return;
   const passphrase = exportPassphraseInput.value;
   if (passphrase.length < 12) {
     exportPassphraseInput?.focus();
@@ -1596,7 +1621,7 @@ async function exportJSON() {
   }
   const payload = buildExportPayload();
   try {
-    exportBtn.disabled = true;
+    saveExport.disabled = exportBtn.disabled = true;
     const encrypted = await encryptExportPayload(payload, passphrase);
     const blob = new Blob([JSON.stringify(encrypted, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -1605,14 +1630,14 @@ async function exportJSON() {
     a.download = `voicesafekit-encrypted-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    exportPassphraseInput.value = "";
-    options.hidden = true;
+    setExportOpen(false);
     showToast("Encrypted JSON exported");
   } catch (error) {
     console.error(error);
     showToast("Encrypted export failed", "error");
   } finally {
-    exportBtn.disabled = false;
+    saveExport.disabled = false;
+    exportBtn.disabled = !transcriptInput.value.trim();
   }
 }
 
@@ -1621,7 +1646,7 @@ function buildExportPayload() {
     decision: lastResult.decision,
     score: lastResult.score,
     summary: lastResult.summary,
-    safe_transcript: lastResult.safeTranscript,
+    safe_transcript: safeTranscriptEl.textContent,
     assistant_guidance: lastResult.guidance,
     findings: lastResult.findings.map((f) => ({
       kind: f.kind,
@@ -1696,32 +1721,51 @@ function showToast(message, type = "success") {
   const toast = document.createElement("div");
   toast.className = `toast toast-${type}`;
   toast.textContent = message;
-  toastContainer.appendChild(toast);
+  toastContainer.replaceChildren(toast);
   setTimeout(() => toast.remove(), 3200);
 }
 
 // render
 
+// Use the actual mask positions. Brackets typed by the user are never highlighted.
+function renderOutput(text, masks) {
+  const output = document.createDocumentFragment();
+  let cursor = 0;
+  for (const mask of masks) {
+    const mark = document.createElement("mark");
+    mark.textContent = mask.replacement;
+    output.append(text.slice(cursor, mask.start), mark);
+    cursor = mask.end;
+  }
+  output.append(text.slice(cursor));
+  safeTranscriptEl.replaceChildren(output);
+}
+
 function render(result) {
   lastResult = result;
-  copyBtn.disabled = exportBtn.disabled = !transcriptInput.value.trim();
+  const hasText = Boolean(transcriptInput.value.trim());
+  copyBtn.disabled = !hasText;
+  exportBtn.disabled = !hasText || saveExport.disabled;
+  updateMaskTools();
   manualCount.textContent = manual.length ? manual.length + " manual" : "";
   undoButton.hidden = manualLegend.hidden = !manual.length;
   markDetail.hidden = true;
   markDetail.textContent = "";
   preview(result.masks);
   const groups = groupedFindings(result.findings);
-  const totalFlags = result.findings.length;
-
-  decisionEl.textContent = result.decision;
-  decisionEl.className = `decision-val ${result.decision.toLowerCase()}`;
-  heroDecision.textContent = result.decision;
+  const count = result.findings.length;
+  decisionEl.textContent = hasText ? result.decision : "Ready";
+  decisionEl.className = hasText ? result.decision.toLowerCase() : "";
   scoreEl.textContent = `${result.score}/100`;
-  summaryEl.textContent = result.summary;
-  heroSummary.textContent = result.summary;
-  safeTranscriptEl.textContent = result.safeTranscript || "No transcript yet.";
-
-  findingStatsEl.innerHTML = renderFindingStats(totalFlags, groups);
+  summaryEl.hidden = count > 0;
+  summaryEl.textContent = hasText ? result.summary : "Enter a transcript to check it.";
+  warningText.textContent = result.decision === "BLOCK"
+    ? "Do not share this message. Check the findings."
+    : result.decision === "REVIEW" ? "Review the findings before sharing."
+    : !spokenMode ? "Spoken mode is off. Spoken details may be missed."
+    : "Check for missed details before sharing.";
+  renderOutput(transcriptInput.value, result.masks);
+  findingStatsEl.textContent = `${count} ${count === 1 ? "finding" : "findings"}`;
   findingsEl.innerHTML = groups.length
     ? groups
         .map(
@@ -1731,19 +1775,13 @@ function render(result) {
               <strong>${group.displayLabel}</strong>
               <span class="sev-badge ${group.severity}">${group.severity}</span>
             </div>
-            <div class="finding-meta">
-              <span class="finding-count">${group.count} ${group.count === 1 ? "instance" : "instances"}</span>
-              ${group.spoken ? `<span class="spoken-badge" title="Found after reading spoken words as written form">caught in spoken form</span>` : ""}
-            </div>
+            ${group.spoken ? '<div class="finding-meta">Spoken form</div>' : ""}
             <p>${group.explanation}</p>
-            <div class="conf-track">
-              <div class="conf-fill ${group.severity}" style="width:${Math.round((group.confidence ?? 1) * 100)}%"></div>
-            </div>
             <span class="conf-label">${Math.round((group.confidence ?? 1) * 100)}% detection confidence</span>
           </article>`
         )
         .join("")
-    : `<article class="finding"><div class="finding-header"><strong>No automatic findings</strong></div><p>Review the transcript before sharing. You can hide extra details by selecting them.</p></article>`;
+    : "";
 
   if (transcriptHighlightEl) {
     transcriptHighlightEl.innerHTML = renderHighlightedTranscript(
@@ -1752,6 +1790,7 @@ function render(result) {
     );
   }
 
+  guidanceEl.hidden = !count;
   guidanceEl.innerHTML = result.guidance.map((item) => `<p>${item}</p>`).join("");
 }
 
@@ -1762,28 +1801,14 @@ function refresh() {
 function setSpokenMode(on) {
   spokenMode = on;
   if (spokenToggleBtn) {
-    spokenToggleBtn.classList.toggle("active", on);
     spokenToggleBtn.setAttribute("aria-checked", String(on));
-    spokenToggleBtn.textContent = on ? "Spoken mode: on" : "Spoken mode: off";
+    spokenToggleBtn.textContent = on ? "Spoken mode on" : "Spoken mode off";
   }
   refresh();
 }
 
 function setStatus(message) {
   recordingStatus.textContent = message;
-}
-
-function renderFindingStats(totalFlags, groups) {
-  if (!totalFlags) {
-    return `
-      <div class="finding-stat"><span class="small-label">Flags</span><strong>0</strong></div>
-      <div class="finding-stat"><span class="small-label">Types</span><strong>0</strong></div>`;
-  }
-  const highPriority = groups.filter((g) => ["high", "critical"].includes(g.severity)).length;
-  return `
-    <div class="finding-stat"><span class="small-label">Flags</span><strong>${totalFlags}</strong></div>
-    <div class="finding-stat"><span class="small-label">Types</span><strong>${groups.length}</strong></div>
-    <div class="finding-stat"><span class="small-label">High risk</span><strong>${highPriority}</strong></div>`;
 }
 
 function groupedFindings(findings) {
@@ -1813,8 +1838,7 @@ function groupedFindings(findings) {
 function setSample(name) {
   resetReview();
   transcriptInput.value = samples[name] || "";
-  sampleButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.sample === name));
-  setStatus("Record a clip or open a file to replace the sample.");
+  setStatus("");
   refresh();
 }
 
@@ -1864,16 +1888,14 @@ function clearAll() {
   cancelCapture();
   if (busy) return setStatus("Cancelled. Your previous transcript is unchanged.");
   resetReview();
-  exportPassphraseInput.value = "";
-  exportPassphraseInput.closest(".export-options").hidden = true;
   transcriptInput.value = "";
   fileInput.value = "";
   conversationTurns = [];
   if (turnHistoryEl) turnHistoryEl.innerHTML = "";
   if (turnCardsEl) turnCardsEl.innerHTML = "";
   if (conversationMode) renderConversationTimeline();
-  setStatus("Cleared. Record, upload, or type a new transcript.");
-  sampleButtons.forEach((btn) => btn.classList.remove("active"));
+  setStatus("");
+  transcriptInput.focus();
   refresh();
 }
 
@@ -1885,9 +1907,9 @@ clearButton.addEventListener("click", clearAll);
 fileInput.addEventListener("change", handleFileUpload);
 transcriptInput.addEventListener("input", () => {
   if (manual.length || clip) {
-    setStatus("Text changed. Audio and manual selections cleared. Review the new result.");
-    showToast("Text changed. Recheck manual redactions.", "error");
-  } else setStatus("Checking as you type.");
+    setStatus("Editing cleared the audio and manual masks.");
+    showToast("Check your edits before sharing.", "error");
+  } else setStatus("");
   resetReview();
   refresh();
 });
@@ -1908,17 +1930,45 @@ window.addEventListener("pagehide", () => {
   turnHistoryEl.innerHTML = turnCardsEl.innerHTML = "";
   renderConversationTimeline();
   refresh();
-  setStatus("Record a clip or open a file.");
+  setStatus("");
 });
-sampleButtons.forEach((btn) => btn.addEventListener("click", () => setSample(btn.dataset.sample)));
+sampleSelect.addEventListener("change", () => {
+  setSample(sampleSelect.value);
+  sampleSelect.value = "";
+});
 tabBtns.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 if (convToggleBtn) convToggleBtn.addEventListener("click", toggleConversationMode);
 if (addTurnBtn) addTurnBtn.addEventListener("click", addTurn);
-if (copyBtn) copyBtn.addEventListener("click", copySafeTranscript);
-if (exportBtn) exportBtn.addEventListener("click", exportJSON);
+copyBtn.addEventListener("click", copySafeTranscript);
+exportBtn.addEventListener("click", () => {
+  setExportOpen(exportOptions.hidden);
+});
+saveExport.addEventListener("click", exportJSON);
+document.querySelector("#cancelExport").addEventListener("click", () => {
+  setExportOpen(false);
+  exportBtn.focus();
+});
+document.querySelector("#copyInstall").addEventListener("click", (event) => {
+  copyText(event.currentTarget.querySelector("code").textContent, "Install command copied");
+});
+reviewToggle.addEventListener("click", () => togglePanel(reviewToggle));
+optionsToggle.addEventListener("click", () => togglePanel(optionsToggle));
+transcriptInput.addEventListener("select", updateMaskTools);
+transcriptInput.addEventListener("selectionchange", updateMaskTools);
+document.addEventListener("selectionchange", () => {
+  if (document.activeElement === transcriptInput) updateMaskTools();
+});
 if (spokenToggleBtn) spokenToggleBtn.addEventListener("click", () => setSpokenMode(!spokenMode));
 
 document.addEventListener("keydown", (e) => {
+  if (e.target === exportPassphraseInput) {
+    if (e.key === "Enter" && !saveExport.disabled) exportJSON();
+    if (e.key === "Escape") {
+      setExportOpen(false);
+      exportBtn.focus();
+    }
+    return;
+  }
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
     e.preventDefault();
     if (!transcriptInput.readOnly) conversationMode ? addTurn() : copySafeTranscript();
@@ -1926,8 +1976,8 @@ document.addEventListener("keydown", (e) => {
 });
 
 if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-  setStatus("No microphone here. Typing still works.");
+  startRecordingButton.title = "Recording unavailable in this browser";
   startRecordingButton.disabled = true;
 }
 
-setSample("spoken");
+setSample("contact");

@@ -20,544 +20,72 @@
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3Cpath d='M11 18c3 3 7 3 10 0' fill='none' stroke='%23f6fff9' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"
   >
-  <link rel="stylesheet" href="styles.css?v=20261220b">
+  <link rel="stylesheet" href="styles.css?v=editor1">
 </head>
-<body class="progress">
-  <div class="site-bar" id="siteBar">
+<body>
   <header class="topbar">
-    <a class="brand" href="index.html" aria-label="VoiceSafeKit home">
-      <span class="brand-mark" aria-hidden="true">
-        <span></span><span></span><span></span><span></span>
-      </span>
-      <span>VoiceSafeKit</span>
-    </a>
-    <nav class="bar-sections" aria-label="On this page">
-      <a href="#early">Early</a>
-      <a href="#v03">0.3</a>
-      <a href="#v04">0.4</a>
-      <a href="#v05">0.5</a>
-      <a href="#v06">0.6</a>
-      <a href="#v07">0.7</a>
-      <a href="#results">Results</a>
-      <a href="#check">Check</a>
-      <a href="#next">Next</a>
-    </nav>
-    <nav class="bar-pages" aria-label="Pages">
-      <a class="page-btn" href="index.html">Home <span aria-hidden="true">&rarr;</span></a>
-      <a class="page-btn" href="paper.html">Paper <span aria-hidden="true">&rarr;</span></a>
-      <a class="page-btn current" href="progress.html" aria-current="page">Progress</a>
-      <a class="page-btn" href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>VoiceSafeKit</a>
+    <nav aria-label="Main">
+      <a href="index.html#demo">Demo</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </nav>
   </header>
-  </div>
 
-  <main class="progress-page" id="top">
-    <section class="progress-hero">
-      <p class="eyebrow">Progress</p>
-      <h1>What broke and how it was fixed.</h1>
-      <p>Every fix, in order.</p>
+  <main class="reader">
+    <div class="intro">
+      <div>
+        <h1>What’s changed<span>.</span></h1>
+        <p>VoiceSafeKit 0.8.3 follows names and numbers across pauses in a call.</p>
+      </div>
+    </div>
+
+    <section id="results">
+      <h2>How often does it work?</h2>
+      <p>The Python session masked <strong>2,147 of 2,220</strong> scored details in transcripts
+        from 723 SpokenWOZ calls. It missed 73 and flagged 199 of 13,906 ordinary replies.</p>
+      <p>In a separate test using speech recognition on 300 calls, it masked 626 of 651 details.
+        Both tests measure text. Listen to edited audio before sharing.</p>
+      <p><a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">Test results and limits</a></p>
     </section>
 
-    <section class="progress-summary-grid" aria-label="Current progress summary">
-      <article>
-        <span class="small-label">Now</span>
-        <strong>Phase 0.8</strong>
-        <p>Review a recording, mask missed words and save a bleeped or silent edit.</p>
-      </article>
-      <article>
-        <span class="small-label">Latest result</span>
-        <strong>96.7% on real calls</strong>
-        <p>2,147 of 2,220 scored details on the SpokenWOZ test transcripts.</p>
-      </article>
-      <article>
-        <span class="small-label">Shipped 30 December 2026</span>
-        <strong>v0.8.3</strong>
-        <p>Catch brief introductions and keep track of names and numbers across pauses.</p>
-      </article>
+    <section id="check">
+      <h2>Latest updates</h2>
+      <dl>
+        <dt>0.8.3</dt><dd>Keep track of split answers, spelled names and repeated digits.</dd>
+        <dt>0.8.2</dt><dd>Catch numbers when a word goes missing. Extend audio masks to cover timing errors.</dd>
+        <dt>0.8.1</dt><dd>Mask incomplete card numbers and emails with missing separators.</dd>
+        <dt>0.8.0</dt><dd>Redact a whole call in Python or edit a recording in the browser.</dd>
+      </dl>
+      <details id="early">
+        <summary>Earlier versions</summary>
+        <dl>
+          <dt id="v07">0.7</dt><dd>Use the agent’s question to recognise short replies.</dd>
+          <dt id="v06">0.6</dt><dd>Bleep recordings and connect Open WebUI or LiteLLM.</dd>
+          <dt id="v05">0.5</dt><dd>Read numbers spoken as words. Connect Pipecat or LiveKit.</dd>
+          <dt id="v04">0.4</dt><dd>Encrypt exports with a key you choose.</dd>
+          <dt id="v03">0.3</dt><dd>Flag sensitive IDs, distress and coercion.</dd>
+          <dt>0.1 to 0.2</dt><dd>Check text in Python, the browser and OpenVoiceOS.</dd>
+        </dl>
+        <p><a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/CHANGELOG.md">Full changelog</a></p>
+      </details>
     </section>
 
-    <section class="progress-section" id="early">
-      <div class="section-heading">
-        <p class="eyebrow">Early versions</p>
-        <h2>First fixes</h2>
-      </div>
-
-      <div class="progress-timeline">
-        <article class="progress-item resolved">
-          <div class="progress-marker">01</div>
-          <div>
-            <span class="status-chip">Resolved</span>
-            <h3>Recording made audio but no transcript.</h3>
-            <p>Whisper now runs in the browser and types out what you said.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">02</div>
-          <div>
-            <span class="status-chip">Resolved</span>
-            <h3>Card numbers were read as phone numbers.</h3>
-            <p>Card shaped numbers and words like debit or credit now win.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">03</div>
-          <div>
-            <span class="status-chip">Resolved</span>
-            <h3>The interface was hard to follow.</h3>
-            <p>Rebuilt around three clear steps: Capture, Check, Protect.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">04</div>
-          <div>
-            <span class="status-chip">Resolved</span>
-            <h3>There was no visible history.</h3>
-            <p>Added a changelog, phase labels and this page.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">05</div>
-          <div>
-            <span class="status-chip">Resolved</span>
-            <h3>Two emails meant two identical warnings.</h3>
-            <p>Warnings of one type are grouped. Both emails are still removed.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">06</div>
-          <div>
-            <span class="status-chip">Resolved</span>
-            <h3>Natural password talk was missed.</h3>
-            <p>Now catches lines like &ldquo;my password was something like WinterSecure!2026&rdquo;.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">07</div>
-          <div>
-            <span class="status-chip">Resolved</span>
-            <h3>&ldquo;My card ends in 4821&rdquo; was missed.</h3>
-            <p>Partial card mentions now get their own warning.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">08</div>
-          <div>
-            <span class="status-chip">Resolved</span>
-            <h3>Long transcripts made a very tall warning list.</h3>
-            <p>Added totals and grouped warnings in a list that scrolls.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="progress-section" id="v03">
-      <div class="section-heading">
-        <p class="eyebrow">Phase 0.3, 3 June 2026</p>
-        <h2>Intelligence and context</h2>
-      </div>
-
-      <div class="progress-timeline">
-        <article class="progress-item resolved">
-          <div class="progress-marker">09</div>
-          <div>
-            <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>SSNs, IBANs and CVV codes were missing.</h3>
-            <p>Added all three, with checksums to avoid false alarms.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">10</div>
-          <div>
-            <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Dates of birth and IP addresses were missing.</h3>
-            <p>Both are now part of the core engine.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">11</div>
-          <div>
-            <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Distress and coercion went unnoticed.</h3>
-            <p>Two new signals give the assistant guidance for each.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">12</div>
-          <div>
-            <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Every finding looked equally certain.</h3>
-            <p>Each finding now has a confidence that shapes the risk score.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">13</div>
-          <div>
-            <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>You couldn't see which words were flagged.</h3>
-            <p>The Inspect tab highlights them in the transcript.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">14</div>
-          <div>
-            <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Conversations were checked one turn at a time.</h3>
-            <p>Conversation mode adds up the risk across a whole session.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">15</div>
-          <div>
-            <span class="status-chip">Shipped 3 Jun 2026</span>
-            <h3>Results couldn't be copied or saved.</h3>
-            <p>Added Copy and Export.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="progress-section" id="v04">
-      <div class="section-heading">
-        <p class="eyebrow">Phase 0.4, 15 June 2026</p>
-        <h2>Saved export protection</h2>
-      </div>
-
-      <div class="progress-timeline">
-        <article class="progress-item resolved">
-          <div class="progress-marker">16</div>
-          <div>
-            <span class="status-chip">Shipped 15 Jun 2026</span>
-            <h3>Saved exports kept private details readable.</h3>
-            <p>Exports are now encrypted with <code>AES-256-GCM</code> in the browser and the CLI.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">17</div>
-          <div>
-            <span class="status-chip">Implementation note</span>
-            <h3>Encryption had to keep everything local.</h3>
-            <p>Text is still checked in memory. Only the saved file is encrypted.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="progress-section" id="v05">
-      <div class="section-heading">
-        <p class="eyebrow">Phase 0.5, 7 November 2026</p>
-        <h2>Built for speech</h2>
-      </div>
-
-      <div class="progress-timeline">
-        <article class="progress-item resolved">
-          <div class="progress-marker">18</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Spoken card numbers came back SAFE.</h3>
-            <p>Spoken numbers, emails and dates are now turned into written form before checking.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">19</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Everyday requests were flagged. A real password was missed.</h3>
-            <p>Each rule now follows how people actually talk.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">20</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Some card numbers were only partly hidden.</h3>
-            <p>The whole number is now matched. The benchmark fails any partial redaction.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">21</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>PINs, codes, passports and more had no detector.</h3>
-            <p>Eight new detectors. Only the value is removed so the assistant still understands.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">22</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Redaction stopped agents saying values back.</h3>
-            <p>The AI sees <code>[EMAIL_1]</code> while the voice says the real address. By default, sessions discard PINs and codes after redaction.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">23</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Voice frameworks had no drop in.</h3>
-            <p>Added Pipecat and LiveKit support, tested against both in CI.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">24</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>There was no proof it worked on speech.</h3>
-            <p>Added the SpokenPII benchmark with Presidio alongside.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">25</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>The browser app and the Python library could drift apart.</h3>
-            <p>Checked against each other on 7,650 inputs. Every one matched. The library now has no dependencies.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="progress-section" id="v06">
-      <div class="section-heading">
-        <p class="eyebrow">Phase 0.6, 7 November 2026</p>
-        <h2>Reach and real speech</h2>
-      </div>
-
-      <div class="progress-timeline">
-        <article class="progress-item resolved">
-          <div class="progress-marker">26</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #6</span>
-            <h3>Whisper wrote numbers like lists. 7 of 108 leaked.</h3>
-            <p>Digit groups after a sensitive word are joined. Years and prices are left alone.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">27</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #7</span>
-            <h3>In Pipecat a card number split across two frames leaked.</h3>
-            <p>A half finished number now waits 0.8 seconds for the rest.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">28</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>Only voice framework users could use it.</h3>
-            <p>Added Open WebUI and LiteLLM filters.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">29</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026</span>
-            <h3>The recording still held the card number.</h3>
-            <p><code>voicesafekit bleep</code> beeps it out of the audio.</p>
-          </div>
-        </article>
-        <article class="progress-item resolved">
-          <div class="progress-marker">30</div>
-          <div>
-            <span class="status-chip">Shipped 7 Nov 2026 &middot; Issue #9</span>
-            <h3>The real speech score had been tuned on.</h3>
-            <p>A new set was recorded first and scored once: 106 of 108 protected.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="progress-section" id="v07">
-      <div class="section-heading">
-        <p class="eyebrow">Phase 0.7, 19 December 2026</p>
-        <h2>Real calls</h2>
-      </div>
-
-      <div class="progress-timeline">
-        <article class="progress-item current">
-          <div class="progress-marker">31</div>
-          <div>
-            <span class="status-chip">Found 18 Dec 2026</span>
-            <h3>On real phone calls 94% of details got through.</h3>
-            <p>Callers give numbers in pieces across turns. Checking one line at a time caught 6%.</p>
-          </div>
-        </article>
-        <article class="progress-item current">
-          <div class="progress-marker">32</div>
-          <div>
-            <span class="status-chip">Shipped 19 Dec 2026</span>
-            <h3>The filter heard the answer but not the question.</h3>
-            <p>Now it hears the agent ask. 93% caught with 1.6% false alarms. Presidio: 47% and 15.5%.</p>
-          </div>
-        </article>
-        <article class="progress-item current">
-          <div class="progress-marker">33</div>
-          <div>
-            <span class="status-chip">Shipped 19 Dec 2026</span>
-            <h3>The dataset's own transcripts might flatter the result.</h3>
-            <p>We transcribed the calls again with Whisper: 94%.</p>
-          </div>
-        </article>
-        <article class="progress-item current">
-          <div class="progress-marker">34</div>
-          <div>
-            <span class="status-chip">Found 19 Dec 2026</span>
-            <h3>Everyday wording slipped through.</h3>
-            <p>&ldquo;My PIN's 7392&rdquo; and &ldquo;Hi, it's Sarah Collins&rdquo; got past. One sentence at a time it caught 68%.</p>
-          </div>
-        </article>
-        <article class="progress-item current">
-          <div class="progress-marker">35</div>
-          <div>
-            <span class="status-chip">Shipped 19 Dec 2026</span>
-            <h3>PINs, codes, birth dates and names in any wording.</h3>
-            <p>84% on 138 new sentences with no false alarms. Presidio: 65% with 13.</p>
-          </div>
-        </article>
-        <article class="progress-item current">
-          <div class="progress-marker">36</div>
-          <div>
-            <span class="status-chip">Shipped 29 Dec 2026</span>
-            <h3>Review the recording as well as the transcript.</h3>
-            <p>Listen to a masked sample, hide additional words and export the edited audio.
-              The new call command handles split answers and agent read-backs.
-              <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.0.md">See the accuracy and speed tests.</a></p>
-          </div>
-        </article>
-        <article class="progress-item current">
-          <div class="progress-marker">37</div>
-          <div>
-            <span class="status-chip">Shipped 29 Dec 2026</span>
-            <h3>Speech recognition cut a card number short and merged an email address.</h3>
-            <p>VoiceSafeKit now uses the words introducing each detail to catch damaged values.
-              <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-asr-repair.md">See the audio tests.</a></p>
-          </div>
-        </article>
-        <article class="progress-item current">
-          <div class="progress-marker">38</div>
-          <div>
-            <span class="status-chip">Shipped 30 Dec 2026</span>
-            <h3>A missing word and a late bleep could leave digits exposed.</h3>
-            <p>Even when speech recognition drops &ldquo;card&rdquo;, the checker can now catch
-              a split number after &ldquo;my number is&rdquo;. Audio masks start earlier and end later.
-              <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.2.md">See the tests on recorded speech.</a></p>
-          </div>
-        </article>
-        <article class="progress-item current">
-          <div class="progress-marker">39</div>
-          <div>
-            <span class="status-chip">Shipped 30 Dec 2026</span>
-            <h3>Callers paused, spelled names and repeated digits.</h3>
-            <p>The Python session now protects all 12 missed details from the previous
-              recording test. New calls still exposed gaps.
-              <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">See the fresh recording tests.</a></p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="progress-section" id="results">
-      <div class="section-heading">
-        <p class="eyebrow">Results</p>
-        <h2>Earlier comparisons from v0.7</h2>
-      </div>
-
-      <div class="progress-summary-grid" aria-label="Benchmark headline numbers">
-        <article>
-          <span class="small-label">Real phone calls</span>
-          <strong>93% vs 47%</strong>
-          <p>723 recorded calls against Presidio. One line at a time: 6%.</p>
-        </article>
-        <article>
-          <span class="small-label">False alarms on calls</span>
-          <strong>1.6% vs 15.5%</strong>
-          <p>Across 13,906 ordinary lines.</p>
-        </article>
-        <article>
-          <span class="small-label">Everyday sentences</span>
-          <strong>84% vs 65%</strong>
-          <p>138 sentences written without seeing the rules. No false alarms.</p>
-        </article>
-        <article>
-          <span class="small-label">Computer voice</span>
-          <strong>99% vs 65%</strong>
-          <p>108 lines read aloud, transcribed by Whisper and scored once.</p>
-        </article>
-        <article>
-          <span class="small-label">Spoken test sentences</span>
-          <strong>100% vs 21%</strong>
-          <p>270 sentences with the details said as words.</p>
-        </article>
-      </div>
-      <p class="progress-note">
-        The computer voice sets share an author with the rules, so treat them as checks rather
-        than proof. Everything reruns from <code>benchmarks/</code>.
-      </p>
-    </section>
-
-    <section class="progress-section" id="check">
-      <div class="section-heading">
-        <p class="eyebrow">Quick check</p>
-        <h2>What you should see</h2>
-      </div>
-      <p class="progress-note">
-        Load the Spoken digits sample. The card, email, code and name are all removed.
-        Turn spoken mode off and only the name is caught.
-      </p>
-    </section>
-
-    <section class="progress-section" id="next">
-      <div class="section-heading">
-        <p class="eyebrow">Still open</p>
-        <h2>What comes next</h2>
-      </div>
-
-      <div class="progress-summary-grid">
-        <article>
-          <span class="small-label">Next up</span>
-          <strong>Long spellings on calls</strong>
-          <p>&ldquo;c for charlie, r for roger&rdquo; and &ldquo;double 8&rdquo; inside a number.</p>
-        </article>
-        <article>
-          <span class="small-label">Next up</span>
-          <strong>Names and dates with no cue</strong>
-          <p>&ldquo;Siobhan O'Sullivan, that's me&rdquo; and a date with no birth word.</p>
-        </article>
-        <article>
-          <span class="small-label">Next up</span>
-          <strong>Unclear email addresses</strong>
-          <p>Recover more details when speech recognition changes the email spelling.</p>
-        </article>
-        <article>
-          <span class="small-label">Next up</span>
-          <strong>Unexpected replies</strong>
-          <p>Reduce false alarms when callers answer a different question.</p>
-        </article>
-        <article>
-          <span class="small-label">Open</span>
-          <strong>Home Assistant</strong>
-          <p>A filter for voice satellites. <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/2">Issue #2</a></p>
-        </article>
-        <article>
-          <span class="small-label">Future</span>
-          <strong>More languages</strong>
-          <p>French, German, Spanish and Arabic.</p>
-        </article>
-      </div>
-      <p class="progress-note">
-        Found a miss? <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report it</a>
-        with fake data. Each one becomes a test.
-      </p>
+    <section id="next">
+      <h2>What’s next?</h2>
+      <p>Catch more emails in noisy calls and reduce false alarms when a caller changes the subject.
+        <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/ROADMAP.md">Roadmap</a></p>
     </section>
   </main>
 
-  <footer>
-    <span>Not legal, medical or security advice.</span>
-    <a href="index.html">Home</a>
-    <a href="paper.html">Paper</a>
-    <a href="progress.html">Progress</a>
-    <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub</a>
+  <footer id="learn">
+    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.8.3</a>
+    <nav aria-label="Project">
+      <a id="benchmark" href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">Benchmarks</a>
+      <a href="paper.html">Paper</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report a miss</a>
+    </nav>
   </footer>
-
-  <script src="sections.js?v=20261220a"></script>
+  <script src="sections.js?v=editor1"></script>
 </body>
 </html>

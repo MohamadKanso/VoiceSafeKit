@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VoiceSafeKit</title>
-  <meta name="description" content="Keeps card numbers, codes and other private details out of your voice AI, even when people say them out loud.">
+  <meta name="description" content="Redact private details from transcripts and audio in your browser. Or use the Python library offline.">
   <link rel="canonical" href="https://mohamadkanso.github.io/VoiceSafeKit/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VoiceSafeKit">
   <meta property="og:url" content="https://mohamadkanso.github.io/VoiceSafeKit/">
-  <meta property="og:title" content="VoiceSafeKit: keep spoken card numbers away from your voice AI">
-  <meta property="og:description" content="Keeps card numbers, codes and other private details out of your voice AI, even when people say them out loud.">
+  <meta property="og:title" content="VoiceSafeKit | Redact private details from calls">
+  <meta property="og:description" content="Redact private details from transcripts and audio in your browser. Or use the Python library offline.">
   <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=20261229">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,515 +20,185 @@
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3Cpath d='M11 18c3 3 7 3 10 0' fill='none' stroke='%23f6fff9' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"
   >
-  <link rel="stylesheet" href="styles.css?v=20261229">
-<style data-redesign="editorial-square">
-  :root { --bg: #040605 !important; --surface: #080d0a !important; --surface-2: #0d1510 !important; --glass: rgba(0, 255, 132, 0.05) !important; --text: #f0fdf4 !important; --muted: #7a9a87 !important; --dim: #445a4e !important; --line: rgba(0, 255, 132, 0.28) !important; --line-soft: rgba(240, 253, 244, 0.1) !important; --green: #00ff84 !important; --green-2: #97ffd0 !important; --amber: #c8ff4d !important; --red: #ff5c5c !important; }
-  *, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
-  body { background: var(--bg) !important; color: var(--text) !important; background-image: none !important; }
-  body::before { display: none; }
-  .brand-mark span { background: var(--green); box-shadow: none; }
-  .brand-mark span:nth-child(2), .brand-mark span:nth-child(3) { box-shadow: inset 0 0 0 1px var(--green); }
-  .hero-console, .panel, .demo-shell, .recorder-card, .result-panel, .protect-panel, .conv-timeline { border-color: var(--line); }
-  .panel-title, .panel-tabs, .demo-header, .workflow { border-color: var(--line-soft); }
-  .button.primary, .action-btn { background: var(--green); color: #040605; border-color: var(--green); }
-  .button.secondary, .ghost-button, .sample-buttons button { color: var(--text); border-color: var(--line); }
-  .eyebrow, .small-label, .text-label { color: var(--green-2); }
-  .score-cell.active, .review { background: var(--surface-2); border-color: var(--line); }
-</style>
+  <link rel="stylesheet" href="styles.css?v=editor1">
 </head>
-<body class="home">
-  <div class="site-bar" id="siteBar">
+<body id="top">
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="VoiceSafeKit home">
-      <span class="brand-mark" aria-hidden="true">
-        <span></span><span></span><span></span><span></span>
-      </span>
-      <span>VoiceSafeKit</span>
-    </a>
-    <nav class="bar-sections" aria-label="On this page">
-      <a href="#why">Why</a>
-      <a href="#demo">Try it</a>
-      <a href="#benchmark">Results</a>
-      <a href="#integrations">Use it</a>
-      <a href="#learn">Learn more</a>
-    </nav>
-    <nav class="bar-pages" aria-label="Pages">
-      <a class="page-btn current" href="index.html" aria-current="page">Home</a>
-      <a class="page-btn" href="paper.html">Paper <span aria-hidden="true">&rarr;</span></a>
-      <a class="page-btn" href="progress.html">Progress <span aria-hidden="true">&rarr;</span></a>
-      <a class="page-btn" href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>VoiceSafeKit</a>
+    <nav aria-label="Main">
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/tree/main/examples">Docs</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </nav>
   </header>
-  </div>
 
-  <main id="top">
-
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Privacy for voice AI &middot; v0.8.3</p>
-        <h1>Catch the private details people say out loud.</h1>
-        <p>
-          Hear a private detail bleeped out, select any words the detector missed and save the edited call.
-          The Python session protected 96.7% of scored details on transcripts from 723 recorded calls.
-        </p>
-        <div class="hero-actions">
-          <a class="button primary" href="#demo">Try it</a>
-          <a class="button secondary" href="paper.html">How it works</a>
-          <a class="button secondary" href="progress.html">Progress</a>
-        </div>
+  <main>
+    <div class="intro" id="why">
+      <div>
+        <h1>Redact private details from calls<span>.</span></h1>
+        <p>Paste a transcript or try a recording. Everything runs in your browser.</p>
       </div>
+      <svg class="signal" aria-hidden="true" viewBox="-2 0 319 60">
+        <path d="M0 29v2 M9 29v2 M18 28v4 M27 27v6 M36 25v10 M45 22v16 M54 26v8 M63 25v10 M72 24v12 M81 19v22 M90 14v32 M99 9v42 M108 19v22 M117 23v14 M126 20v20 M135 10v40 M144 0v60 M153 6v48 M162 14v32 M171 20v20 M180 23v14 M189 25v10 M198 19v22 M207 16v28 M216 9v42 M225 16v28 M234 25v10 M243 20v20 M252 24v12 M261 26v8 M270 26v8 M279 28v4 M288 29v2 M297 29v2 M306 29v2 M315 29v2"/>
+      </svg>
+    </div>
 
-      <div class="hero-console" aria-label="VoiceSafeKit system summary">
-        <div class="console-top">
-          <span>VOICE / SAFE / KIT v0.8.3</span>
-          <span id="heroDecision">REVIEW</span>
-        </div>
-        <div class="glyph-board" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
-        <div class="signal-lines" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span>
-        </div>
-        <p id="heroSummary">Private details found.</p>
-      </div>
-    </section>
-
-    <!-- Why: spoken forms -->
-    <section id="why" class="workflow">
-      <div class="section-heading">
-        <p class="eyebrow">The problem</p>
-        <h2>Speech to text writes what people say.</h2>
-        <p class="section-lede">
-          Filters look for digits and @ signs. Transcripts are full of words.
-        </p>
-      </div>
-      <div class="compare-table" role="table" aria-label="Spoken transcripts compared">
-        <div class="compare-row compare-head" role="row">
-          <span role="columnheader">Transcript</span>
-          <span role="columnheader">Typical filter</span>
-          <span role="columnheader">VoiceSafeKit</span>
-        </div>
-        <div class="compare-row" role="row">
-          <code role="cell">my card is four two four two four two four two four two four two four two four two</code>
-          <span role="cell" class="compare-miss">Missed</span>
-          <span role="cell" class="compare-hit">my card is [CARD_1]</span>
-        </div>
-        <div class="compare-row" role="row">
-          <code role="cell">email me at alex dot rivera at gmail dot com</code>
-          <span role="cell" class="compare-miss">Missed</span>
-          <span role="cell" class="compare-hit">email me at [EMAIL_1]</span>
-        </div>
-        <div class="compare-row" role="row">
-          <code role="cell">my social is four seven one, five five, eight eight four three</code>
-          <span role="cell" class="compare-miss">Missed</span>
-          <span role="cell" class="compare-hit">my social is [SSN removed]</span>
-        </div>
-        <div class="compare-row" role="row">
-          <code role="cell">the code they just texted me is four eight two nine one three</code>
-          <span role="cell" class="compare-miss">Missed</span>
-          <span role="cell" class="compare-hit">[OTP_1] plus a scam warning</span>
-        </div>
-        <div class="compare-row" role="row">
-          <code role="cell">Agent: &ldquo;Can I take your phone number?&rdquo; &rarr; Caller: 9 1 6.</code>
-          <span role="cell" class="compare-miss">Missed</span>
-          <span role="cell" class="compare-hit">[PHONE_2]</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live demo -->
-    <section id="demo" class="demo-shell">
-      <div class="demo-header">
-        <div>
-          <p class="eyebrow">Runs in your browser</p>
-          <h2>Try it</h2>
-        </div>
-      </div>
-
-      <!-- Three-column pipeline -->
-      <div class="app-grid">
-
-        <!-- Column 1: Capture -->
-        <section class="panel capture-panel">
-          <div class="panel-title">
-            <span class="step-badge">01</span>
-            <strong>Capture</strong>
-            <button id="convToggle" class="conv-toggle" title="Switch between one message and a conversation">Single</button>
+    <section id="demo" aria-label="Transcript editor">
+      <div class="editor">
+        <div class="pane">
+          <div class="pane-head">
+            <label for="transcriptInput">Transcript</label>
+            <label class="examples">Examples <svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+              <select id="sampleSelect" aria-label="Load an example">
+                <option value="" disabled selected>Choose an example</option>
+                <option value="contact">Name and email</option>
+                <option value="spoken">Spoken digits</option>
+                <option value="password">Password reset</option>
+                <option value="medical">Medical</option>
+                <option value="identity">Identity theft</option>
+                <option value="coercion">Coercion</option>
+                <option value="safe">Safe reminder</option>
+              </select>
+            </label>
           </div>
-
-          <!-- Turn history (conversation mode) -->
-          <div id="turnHistory" class="turn-history" hidden>
-            <p class="turn-history-empty">No turns yet.</p>
-          </div>
-
-          <p class="panel-desc">Try a sample, paste a transcript or redact a recording.</p>
-
-          <div class="sample-buttons" aria-label="Load a sample transcript">
-            <button data-sample="spoken">Spoken digits</button>
-            <button data-sample="password">Password reset</button>
-            <button data-sample="medical">Medical</button>
-            <button data-sample="identity">Identity theft</button>
-            <button data-sample="coercion">Coercion</button>
-            <button data-sample="safe">Safe</button>
-          </div>
-
-          <!-- Recorder -->
-          <div class="recorder-card">
-            <div class="recorder-info">
-              <span class="small-label">On-device transcription</span>
-              <p id="recordingStatus" role="status">Record a clip or open a file.</p>
-              <div class="waveform" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-              </div>
-            </div>
-            <div class="recorder-actions">
-              <button class="icon-button" id="startRecording" title="Start recording" aria-label="Start recording">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="9" y="2" width="6" height="12" rx="3"/>
-                  <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/>
-                </svg> Record
-              </button>
-              <button class="icon-button stop" id="stopRecording" title="Stop recording" aria-label="Stop recording" disabled>
-                <span aria-hidden="true"></span> Stop
-              </button>
-            </div>
-          </div>
-
-          <div class="upload-row">
-            <button type="button" class="ghost-button" id="sampleAudio">Try sample audio</button>
-            <button type="button" class="ghost-button" id="uploadButton">Open audio or text</button>
-            <input id="fileInput" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.webm,.txt,.md,.json,text/plain">
-            <button class="ghost-button" id="clearButton">Clear</button>
-          </div>
-          <p class="capture-note">Audio stays here. Record or open a clip up to 2 minutes long. Only your own clips need a speech model download.</p>
-
-          <!-- Transcript box -->
-          <div class="transcript-head">
-            <label class="text-label" for="transcriptInput">Transcript</label>
-            <button id="spokenToggle" class="spoken-toggle active" type="button" role="switch" aria-checked="true"
-              title="Read spoken numbers, emails and dates as written form">Spoken mode: on</button>
-          </div>
-          <p class="spoken-hint">Reads &ldquo;four two&rdquo; as 42. Turn it off to see what a plain filter misses.</p>
+          <div id="turnHistory" class="turn-history" hidden></div>
           <textarea id="transcriptInput" spellcheck="false" autocorrect="off" autocomplete="off"
-            placeholder="Type, paste or record." aria-describedby="selectionHint"></textarea>
-          <div class="mask-tools">
-            <button type="button" id="maskSelection" class="ghost-button">Hide selection</button>
-            <button type="button" id="undoMask" class="ghost-button" hidden>Undo</button>
+            placeholder="Type or paste a transcript" aria-describedby="selectionHint"></textarea>
+          <div class="mask-tools" id="maskTools" hidden>
+            <button id="maskSelection">Hide selection</button>
+            <button id="undoMask" hidden>Undo</button>
             <span id="manualCount" role="status"></span>
-            <a href="#protectedOutput">View result &darr;</a>
           </div>
-          <p class="capture-note" id="selectionHint">Select words above to hide them in both the text and the audio.</p>
-
-          <!-- Add Turn button (conversation mode) -->
-          <button id="addTurnBtn" class="add-turn-btn" hidden title="Add this turn (Cmd+Enter)">
-            + Add Turn
-          </button>
-          <p class="shortcut-hint" id="shortcutHint" hidden>Cmd+Enter adds a turn</p>
-        </section>
-
-        <!-- Column 2: Check -->
-        <section class="panel result-panel">
-          <div class="panel-title">
-            <span class="step-badge">02</span>
-            <strong>Check</strong>
-            <div class="panel-tabs" role="tablist">
-              <button class="tab-btn active" data-tab="risks" role="tab" aria-selected="true">Risks</button>
-              <button class="tab-btn" data-tab="inspect" role="tab" aria-selected="false">Inspect</button>
-            </div>
+          <div class="toolbar recorder-card">
+            <button id="startRecording" title="Record up to 2 minutes. Downloads a speech model."><svg class="icon mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg> Record</button>
+            <button id="stopRecording" disabled><svg class="icon stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" fill="currentColor"/></svg> Stop</button>
+            <button id="uploadButton" title="Audio up to 2 minutes or a text file"><svg class="icon folder" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6l2 2h10v12H3z"/></svg> Open file</button>
+            <input id="fileInput" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.webm,.txt,.md,.json,text/plain">
+            <button id="sampleAudio" title="Try sample audio with fictional details"><svg class="icon audio" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11v2m5-7v12m5-16v20m5-15v10m5-7v4"/></svg> Sample audio</button>
+            <button id="clearButton"><svg class="icon bin" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg> <span>Clear</span></button>
           </div>
+          <p id="recordingStatus" role="status"></p>
+          <button id="addTurnBtn" class="primary" title="Cmd or Ctrl and Enter" hidden>Add turn</button>
+        </div>
 
-          <div class="score-row">
-            <div class="score-cell">
-              <span class="small-label">Decision</span>
-              <strong id="decision" class="decision-val review">REVIEW</strong>
-            </div>
-            <div class="score-cell">
-              <span class="small-label">Risk score</span>
-              <strong id="score">80/100</strong>
-            </div>
+        <div class="pane" id="protectedOutput">
+          <div class="pane-head">
+            <h2>Redacted text</h2>
+            <button id="exportBtn" title="Export encrypted JSON" aria-expanded="false" aria-controls="exportOptions"><svg class="icon export" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/></svg> Export</button>
+            <button id="copyBtn" class="primary" title="Copy redacted text"><svg class="icon copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg> Copy</button>
           </div>
-
-          <p id="summary" class="summary-text"></p>
-
-          <!-- Risks tab -->
-          <div id="risksTab">
-            <div id="findingStats" class="finding-stats" aria-label="Finding totals"></div>
-            <div id="findings" class="findings"></div>
+          <pre id="safeTranscript" tabindex="0" aria-label="Redacted text"></pre>
+          <div class="export-options" id="exportOptions" hidden>
+            <label for="exportPassphrase">Encryption key</label>
+            <input id="exportPassphrase" aria-describedby="exportWarning" type="password"
+              minlength="12" autocomplete="new-password" placeholder="At least 12 characters">
+            <p id="exportWarning">The encrypted file includes original flagged details. Keep your key private.</p>
+            <button id="cancelExport">Cancel</button>
+            <button id="saveExport" class="primary">Save encrypted JSON</button>
           </div>
-
-          <!-- Inspect tab -->
-          <div id="inspectTab" hidden>
-            <div class="highlight-legend" aria-label="Colour legend">
-              <span class="legend-item legend-medium">Medium</span>
-              <span class="legend-item legend-high">High</span>
-              <span class="legend-item legend-critical">Critical</span>
-              <span class="legend-item legend-manual" id="manualLegend" hidden>Manual</span>
-              <span class="legend-hint">Tap a mark to see why</span>
-            </div>
-            <div id="transcriptHighlight" class="transcript-highlight" aria-live="polite"></div>
-            <p id="markDetail" role="status" hidden></p>
-          </div>
-
-          <section id="clipReview" class="clip-review" hidden aria-label="Audio review">
-            <div class="clip-row">
-              <strong class="small-label">Audio preview</strong>
-              <span id="clipStats"></span>
-            </div>
-            <div class="clip-wave" hidden>
-              <canvas id="wave" width="1000" height="104" aria-hidden="true"></canvas>
-              <span id="playhead"></span>
-            </div>
-            <audio id="previewAudio" controls controlslist="nodownload" preload="metadata" aria-label="Redacted audio" hidden></audio>
-            <div class="clip-row" id="clipTools" hidden>
-              <div role="group" aria-label="Mask sound">
-                <button type="button" class="ghost-button" id="tone" aria-pressed="true">Bleep</button>
-                <button type="button" class="ghost-button" id="silence" aria-pressed="false">Silence</button>
-              </div>
-              <a id="saveWave" download="voicesafekit-redacted.wav">Save WAV &darr;</a>
-            </div>
-            <p id="clipAdvice" role="status"></p>
-          </section>
-        </section>
-
-        <!-- Row 2: Protect (full width) -->
-        <section class="panel protect-panel" id="protectedOutput">
-          <div class="panel-title">
-            <span class="step-badge">03</span>
-            <strong>Protect</strong>
-            <div class="protect-actions">
-              <button id="copyBtn" class="action-btn" title="Copy the redacted transcript">Copy</button>
-              <button id="exportBtn" class="action-btn" title="Save an encrypted copy">Export encrypted</button>
-            </div>
-          </div>
-
-          <p class="panel-desc">Review before sharing. Automatic checks can miss details.</p>
-
-          <div class="export-options" hidden>
-            <label class="text-label" for="exportPassphrase">Export key</label>
-            <input
-              id="exportPassphrase" aria-describedby="exportWarning"
-              type="password"
-              minlength="12"
-              autocomplete="new-password"
-              placeholder="12+ characters"
-            >
-            <p id="exportWarning">Encrypted JSON includes the original flagged values. Keep the key private.</p>
-          </div>
-
-          <div class="protect-body">
-            <div class="protect-col">
-              <label class="text-label">Redacted transcript</label>
-              <pre id="safeTranscript"></pre>
-            </div>
-            <div class="protect-col">
-              <label class="text-label">What to do next</label>
-              <div id="guidance" class="guidance"></div>
-            </div>
-          </div>
-        </section>
-
+          <div class="toolbar warning"><svg class="icon alert" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3zM12 9v5m0 3v.1"/></svg> <span id="warningText">Check for missed details before sharing.</span></div>
+        </div>
       </div>
 
-      <!-- Conversation timeline (hidden until conversation mode) -->
-      <section id="convTimeline" class="conv-timeline" hidden aria-label="Conversation turn history">
-        <div class="conv-timeline-header">
-          <p class="eyebrow">Conversation</p>
-          <h3>Turn history</h3>
+      <div class="status-bar">
+        <div role="status">
+          <strong id="decision"></strong>
+          <button id="reviewToggle" aria-expanded="false" aria-controls="review">
+            <span id="findingStats">Findings</span> <svg class="icon down" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+          </button>
         </div>
-        <div id="cumulativeRisk" class="cumulative-risk"></div>
-        <div id="turnCards" class="turn-cards"></div>
+        <button id="optionsToggle" aria-expanded="false" aria-controls="options"><svg class="icon sliders" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h6m6 0h8M2 18h10m6 0h4"/><circle cx="11" cy="6" r="3"/><circle cx="15" cy="18" r="3"/></svg> Options</button>
+      </div>
+
+      <div id="options" hidden>
+        <div>
+          <button id="spokenToggle" role="switch" aria-checked="true">Spoken mode on</button>
+          <p>Read “four two” as 42.</p>
+        </div>
+        <div>
+          <button id="convToggle" role="switch" aria-checked="false">Conversation off</button>
+          <p>Track turns separately. Use Python for answers split across turns.</p>
+        </div>
+        <p id="selectionHint">Select words to hide them in text and audio. Your clips need a speech model download. Limit 2 minutes or 24 MB.</p>
+      </div>
+
+      <section id="review" aria-label="Findings" hidden>
+        <div class="review-head">
+          <div class="panel-tabs" role="group" aria-label="Review mode">
+            <button class="tab-btn" data-tab="risks" aria-pressed="true" aria-controls="risksTab">Risks</button>
+            <button class="tab-btn" data-tab="inspect" aria-pressed="false" aria-controls="inspectTab">Inspect</button>
+          </div>
+          <span>Risk score <strong id="score"></strong></span>
+        </div>
+        <div id="risksTab">
+          <p id="summary"></p>
+          <div id="findings"></div>
+          <div id="guidance"></div>
+        </div>
+        <div id="inspectTab" hidden>
+          <div class="highlight-legend">
+            <span class="pii-medium">Medium</span>
+            <span class="pii-high">High</span>
+            <span class="pii-critical">Critical</span>
+            <span class="pii-manual" id="manualLegend" hidden>Manual</span>
+            <span>Select a highlight to see why.</span>
+          </div>
+          <div id="transcriptHighlight"></div>
+          <p id="markDetail" role="status" hidden></p>
+        </div>
       </section>
 
-    </section>
-
-    <!-- Benchmark -->
-    <section id="benchmark" class="workflow">
-      <div class="section-heading">
-        <p class="eyebrow">Results</p>
-        <h2>Tested on real phone calls.</h2>
-        <p class="section-lede">
-          Human callers gave fictional details in pieces and spelled names out loud.
-          We replayed SpokenWOZ transcripts through the Python call-aware session.
-        </p>
-      </div>
-      <div class="steps bench-grid">
-        <article>
-          <span>Official test set</span>
-          <h3>96.7%</h3>
-          <p>2,147 of 2,220 details protected across 723 calls, up from 2,074 in v0.7.3.</p>
-        </article>
-        <article>
-          <span>4,200 additional calls</span>
-          <h3>96.3%</h3>
-          <p>8,953 of 9,301 details protected. Callers supplied scorable details in 2,990 calls.</p>
-        </article>
-        <article>
-          <span>False alarms</span>
-          <h3>1.4%</h3>
-          <p>199 of 13,906 ordinary replies in the official test set were flagged.</p>
-        </article>
-      </div>
-      <p class="section-note">
-        This browser demo checks a single transcript. Use <code>voicesafekit call --demo</code>
-        for split answers. Speech recognition and timing can miss details.
-        <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">0.8.3 voice tests</a> &middot;
-        <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-field-audio.md">Synthetic voice tests</a>
-      </p>
-    </section>
-
-    <!-- Integrations -->
-    <section id="integrations" class="workflow">
-      <div class="section-heading">
-        <p class="eyebrow">Use it</p>
-        <h2>The AI sees placeholders. The voice says the real thing.</h2>
-        <p class="section-lede">
-          Works with Pipecat, LiveKit, Open WebUI and LiteLLM. It can bleep recordings too.
-          By default, sessions discard PINs and codes after redaction. No dependencies.
-        </p>
-        <div class="jump-chips" aria-label="Jump to a setup">
-          <a href="#use-pipecat">Pipecat</a>
-          <a href="#use-livekit">LiveKit</a>
-          <a href="#use-openwebui">Open WebUI</a>
-          <a href="#use-litellm">LiteLLM</a>
-          <a href="#use-bleep">Bleep recordings</a>
-          <a href="#use-python">Python or CLI</a>
+      <section id="clipReview" class="clip-review" hidden aria-label="Audio review">
+        <div class="clip-row">
+          <strong>Audio preview</strong>
+          <span id="clipStats"></span>
         </div>
-      </div>
-      <pre class="code-panel"><span class="code-dim">User says    :</span> Hi, my name is Alex Rivera. My card number is four two four two four two four two
-               four two four two four two four two and my email is alex dot rivera at gmail dot com.
-<span class="code-dim">LLM receives :</span> Hi, my name is <span class="code-hit">[NAME_1]</span>. My card number is <span class="code-hit">[CARD_1]</span> and my email is <span class="code-hit">[EMAIL_1]</span>.
-<span class="code-dim">TTS says     :</span> Thanks Alex Rivera. I'll send the receipt to alex dot rivera at gmail dot com.</pre>
-      <div class="steps code-grid">
-        <article id="use-pipecat">
-          <span>Pipecat</span>
-          <pre class="code-panel small"><code>guard_in, restore_out, guard_ctx = (
-    voicesafe_processors()
-)
-
-Pipeline([
-    transport.input(), stt,
-    guard_in,          # PII -&gt; [CARD_1]
-    user_aggregator, llm,
-    restore_out,       # real values for TTS
-    tts, transport.output(),
-    guard_ctx, assistant_aggregator,
-])</code></pre>
-        </article>
-        <article id="use-livekit">
-          <span>LiveKit Agents</span>
-          <pre class="code-panel small"><code>from voicesafekit.integrations.livekit import (
-    VoiceSafeAgent,
-)
-
-class Assistant(VoiceSafeAgent):   # not Agent
-    def __init__(self):
-        super().__init__(
-            instructions="You are helpful.",
-        )</code></pre>
-        </article>
-        <article id="use-openwebui">
-          <span>Open WebUI</span>
-          <pre class="code-panel small"><code># Admin Panel &gt; Functions &gt; + &gt; paste
-# examples/openwebui/voicesafekit_filter.py
-
-"my card is four two four two ..."
-  -&gt; model sees "my card is [CARD_1]"
-  -&gt; you see the real value in the reply</code></pre>
-        </article>
-        <article id="use-litellm">
-          <span>LiteLLM proxy</span>
-          <pre class="code-panel small"><code>guardrails:
-  - guardrail_name: voicesafekit
-    litellm_params:
-      guardrail: voicesafekit.integrations.litellm.VoiceSafeGuardrail
-      mode: [pre_call, post_call]
-      default_on: true</code></pre>
-        </article>
-        <article id="use-bleep">
-          <span>Bleep recordings</span>
-          <pre class="code-panel small"><code>voicesafekit bleep call.wav -o call.bleeped.wav
-
-Bleeped 3 span(s)
-  00:00.950 - 00:01.870  Person name
-  00:02.990 - 00:07.330  Payment card-like number
-  00:07.730 - 00:08.850  PIN</code></pre>
-        </article>
-        <article id="use-python">
-          <span>Python or CLI</span>
-          <pre class="code-panel small"><code>pip install -U voicesafekit
-voicesafekit call --demo
-
-from voicesafekit import PrivacySession
-s = PrivacySession()
-s.protect("my pin is four eight two one").text
-# 'my pin is [PIN_1]' (never restorable)
-
-echo "..." | voicesafekit redact</code></pre>
-        </article>
-      </div>
+        <div class="clip-wave" hidden>
+          <canvas id="wave" width="1000" height="104" aria-hidden="true"></canvas>
+          <span id="playhead"></span>
+        </div>
+        <audio id="previewAudio" controls controlslist="nodownload" preload="metadata" aria-label="Redacted audio" hidden></audio>
+        <div class="clip-row" id="clipTools" hidden>
+          <div role="group" aria-label="Mask sound">
+            <button type="button" id="tone" aria-pressed="true">Bleep</button>
+            <button type="button" id="silence" aria-pressed="false">Silence</button>
+          </div>
+          <a id="saveWave" download="voicesafekit-redacted.wav">Save WAV &darr;</a>
+        </div>
+        <p id="clipAdvice" role="status"></p>
+      </section>
     </section>
 
-    <!-- Learn more -->
-    <section id="learn" class="workflow">
-      <div class="section-heading">
-        <p class="eyebrow">Learn more</p>
-        <h2>The paper, the progress log and the code.</h2>
-      </div>
-      <div class="learn-grid">
-        <article class="learn-card">
-          <span>The paper</span>
-          <h3><a href="paper.html">How VoiceSafeKit works</a></h3>
-          <ol>
-            <li><a href="paper.html#ch-problem">The problem</a></li>
-            <li><a href="paper.html#ch-how">How it works</a></li>
-            <li><a href="paper.html#ch-use">Use it</a></li>
-            <li><a href="paper.html#ch-results">Results</a></li>
-            <li><a href="paper.html#ch-limits">Limits and next</a></li>
-          </ol>
-        </article>
-        <article class="learn-card">
-          <span>Progress</span>
-          <h3><a href="progress.html">Every fix in order</a></h3>
-          <ol>
-            <li><a href="progress.html#v05">0.5 Speech</a></li>
-            <li><a href="progress.html#v06">0.6 Reach</a></li>
-            <li><a href="progress.html#v07">0.7 Real calls</a></li>
-            <li><a href="progress.html#results">Results</a></li>
-            <li><a href="progress.html#next">What comes next</a></li>
-          </ol>
-        </article>
-        <article class="learn-card">
-          <span>The code</span>
-          <h3><a href="https://github.com/MohamadKanso/VoiceSafeKit">Open source, MIT</a></h3>
-          <ol>
-            <li><a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub</a></li>
-            <li><a href="https://pypi.org/project/voicesafekit/">PyPI</a></li>
-            <li><a href="https://github.com/MohamadKanso/VoiceSafeKit/releases">Releases</a></li>
-            <li><a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report a miss</a></li>
-          </ol>
-        </article>
-      </div>
+    <section id="convTimeline" hidden aria-label="Conversation">
+      <h2>Turn history</h2>
+      <div id="cumulativeRisk"></div>
+      <div id="turnCards"></div>
     </section>
+
+    <div class="install" id="integrations">
+      <button id="copyInstall" title="Copy install command" aria-label="Copy install command">
+        <svg class="icon prompt" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 4 8 8-8 8m10-1h8"/></svg> <code>pip install voicesafekit</code> <svg class="icon copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+      </button>
+      <!-- Old bookmarks open the matching setup guide in this row. -->
+      <a id="use-pipecat" href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/examples/integrations/README.md#pipecat">Pipecat guide ↗</a>
+      <a id="use-livekit" href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/examples/integrations/README.md#livekit-agents">LiveKit guide ↗</a>
+      <a id="use-openwebui" href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/examples/integrations/README.md#open-webui">Open WebUI guide ↗</a>
+      <a id="use-litellm" href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/examples/integrations/README.md#litellm">LiteLLM guide ↗</a>
+      <a id="use-bleep" href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/examples/README.md#audio">Audio guide ↗</a>
+      <a id="use-python" href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/examples/README.md#python">Python guide <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+    <noscript>Enable JavaScript for the editor or use the Python guide.</noscript>
   </main>
 
-  <footer>
-    <span>Not legal, medical or security advice.</span>
-    <a href="paper.html">How it works</a>
-    <a href="progress.html">Progress</a>
-    <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub</a>
-    <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report a miss</a>
+  <footer id="learn">
+    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.8.3</a>
+    <nav aria-label="Project">
+      <a id="benchmark" href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">Benchmarks</a>
+      <a href="paper.html">Paper</a>
+      <a href="progress.html">Progress</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report a miss</a>
+    </nav>
   </footer>
-
-  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
-  <script type="module" src="app.js?v=0.8.2"></script>
-  <script src="sections.js?v=20261220a"></script>
+  <div id="toastContainer" aria-live="polite"></div>
+  <script type="module" src="app.js?v=editor1"></script>
 </body>
 </html>

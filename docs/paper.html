@@ -4,253 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How VoiceSafeKit Works</title>
-  <meta name="description" content="How VoiceSafeKit works: spoken PII detection, reversible placeholders, call-aware redaction and the benchmarks.">
+  <meta name="description" content="How VoiceSafeKit recognises spoken details, masks them and measures what it missed.">
   <link rel="canonical" href="https://mohamadkanso.github.io/VoiceSafeKit/paper.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VoiceSafeKit">
   <meta property="og:url" content="https://mohamadkanso.github.io/VoiceSafeKit/paper.html">
   <meta property="og:title" content="How VoiceSafeKit works">
-  <meta property="og:description" content="How VoiceSafeKit works: spoken PII detection, reversible placeholders, call-aware redaction and the benchmarks.">
+  <meta property="og:description" content="How VoiceSafeKit recognises spoken details, masks them and measures what it missed.">
   <meta property="og:image" content="https://mohamadkanso.github.io/VoiceSafeKit/assets/social.png?v=20261229">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="VoiceSafeKit 0.8.0 protected 96.3% of scored details on transcripts from 723 recorded calls, up from 93.4% in 0.7.3.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=editor1">
   <style>
-    :root {
-      --bg: #030504;
-      --panel: rgba(7,14,11,0.9);
-      --green: #00ff84;
+    .paper {
+      --green: var(--accent);
       --green-2: #97ffd0;
-      --text: #f6fff9;
-      --muted: #8aa596;
-      --dim: #526a5c;
-      --line: rgba(0,255,132,0.28);
-      --line-soft: rgba(246,255,249,0.1);
-      --amber: #c8ff4d;
-      --red: #ff5c5c;
+      --dim: #a1afa8;
+      --line-soft: var(--subtle);
+      --panel: var(--surface);
+      overflow-wrap: anywhere;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: radial-gradient(circle at 20% 10%, rgba(0,255,132,0.12), transparent 30%),
-                  radial-gradient(circle at 80% 20%, rgba(151,255,208,0.06), transparent 28%),
-                  linear-gradient(180deg, #030504, #010201 80%);
-      color: var(--text);
-      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-      font-weight: 350;
-      line-height: 1.7;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at 1px 1px, rgba(0,255,132,0.18) 1px, transparent 0) 0 0 / 22px 22px;
-      mask-image: linear-gradient(180deg, black 0%, transparent 70%);
-      z-index: 0;
-    }
-
-    /* Progress bar */
-    #progress-bar {
-      position: fixed;
-      top: 0; left: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--green), var(--green-2));
-      width: 0%;
-      z-index: 100;
-      transition: width 0.1s ease;
-      box-shadow: 0 0 12px rgba(0,255,132,0.7);
-    }
-
-    /* Topbar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      padding: 18px 32px;
-      background: rgba(3,5,4,0.88);
-      border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(14px);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 500;
-      text-decoration: none;
-    }
-
-    .brand-mark {
-      width: 28px; height: 28px;
-      display: grid;
-      grid-template-columns: repeat(2,1fr);
-      gap: 3px; padding: 5px;
-      border: 1px solid var(--line);
-    }
-
-    .brand-mark span { background: var(--green); }
-    .brand-mark span:nth-child(2), .brand-mark span:nth-child(3) {
-      background: transparent;
-      box-shadow: inset 0 0 0 1px rgba(0,255,132,0.5);
-    }
-
-    .topbar nav { display: flex; align-items: center; gap: 20px; }
-    .topbar nav a { color: var(--muted); font-size: 13px; text-decoration: none; }
-    .topbar nav a:hover { color: var(--green); }
-    .topbar .bar-sections { flex: 1; }
-    .topbar .bar-pages { flex: none; gap: 8px; padding-left: 24px; border-left: 1px solid var(--line-soft); }
-    .bar-pages .page-btn {
-      padding: 7px 12px;
-      border: 1px solid var(--line);
-      color: var(--text);
-      font-size: 13px;
-      white-space: nowrap;
-      transition: border-color 0.15s, color 0.15s;
-    }
-    .bar-pages .page-btn span { margin-left: 3px; color: var(--green); }
-    .bar-pages .page-btn:hover, .bar-pages .page-btn:focus-visible { border-color: var(--green); color: var(--green); }
-    .bar-pages .page-btn.current { background: var(--green); border-color: var(--green); color: #040605; }
-
-    .back-link {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--green);
-      font-size: 13px;
-      font-family: "SFMono-Regular", Consolas, monospace;
-      text-decoration: none;
-    }
-
-    /* Layout */
-    .page-wrap {
-      position: relative;
-      z-index: 1;
-      width: min(820px, calc(100vw - 40px));
-      margin: 0 auto;
-      padding: 64px 0 120px;
-    }
-
-    /* Paper header */
-    .paper-header {
-      padding-bottom: 48px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 64px;
-    }
-
-    .paper-label {
-      color: var(--green);
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 20px;
-    }
-
-    h1.paper-title {
-      font-size: clamp(32px, 5vw, 52px);
-      font-weight: 280;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      margin-bottom: 20px;
-    }
-
-    h1.paper-title em {
-      color: var(--green);
-      font-style: normal;
-    }
-
-    .paper-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 24px;
-    }
-
-    .paper-meta span {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .meta-dot {
-      width: 6px; height: 6px;
-      background: var(--green);
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    /* Abstract */
-    .abstract-box {
-      background: rgba(0,255,132,0.04);
-      border: 1px solid var(--line);
-      border-left: 3px solid var(--green);
-      padding: 24px 28px;
-      margin-bottom: 64px;
-    }
-
-    .abstract-box .abstract-label {
-      color: var(--green);
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .abstract-box p {
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.75;
-    }
-
-    /* Sections */
-    .section {
-      margin-bottom: 72px;
-      scroll-margin-top: 80px; /* Contents links land below the sticky top bar */
-    }
-
-    .section-num {
-      color: var(--green);
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    h2.section-title {
-      font-size: clamp(22px, 3.5vw, 32px);
-      font-weight: 320;
-      line-height: 1.15;
-      margin-bottom: 24px;
-    }
-
-    p {
-      color: var(--muted);
-      margin-bottom: 16px;
-      font-size: 15px;
-    }
-
-    strong { color: var(--text); font-weight: 520; }
-    a { color: var(--green-2); text-decoration: underline; text-underline-offset: 3px; }
-
+    .paper .section { margin: 40px 0; }
+    .paper .section p { margin-bottom: 16px; line-height: 1.7; }
+    .paper .section a { display: inline; }
+    .paper .section .section-title { margin: 0 0 18px; }
+    .paper .flow-diagram { flex-wrap: wrap; }
+    .paper table { display: block; max-width: 100%; overflow-x: auto; }
+    .paper .chapter-chips { margin-bottom: 20px; }
+    .paper .section-num { color: var(--accent); font: 13px var(--mono); }
     /* Architecture diagram */
     .arch-diagram {
       display: grid;
@@ -563,21 +347,6 @@
     .callout p { margin: 0; font-size: 14px; }
     .callout .callout-icon { color: var(--green); font-size: 11px; font-family: "SFMono-Regular", Consolas, monospace; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 8px; }
 
-    /* Footer */
-    footer.paper-footer {
-      padding: 40px 0 24px;
-      border-top: 1px solid var(--line-soft);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      font-size: 13px;
-      color: var(--dim);
-    }
-
-    footer.paper-footer a { color: var(--green-2); text-decoration: none; }
-
     /* Heading links */
     .heading-link {
       margin-left: 12px;
@@ -591,123 +360,6 @@
     h2.section-title:hover .heading-link, .heading-link:focus { opacity: 1; }
     .heading-link:hover { color: var(--green); }
     .anchor-alias { display: block; scroll-margin-top: 90px; }
-    .paper-intro { color: var(--muted); font-size: 15px; margin-top: 14px; }
-
-    /* Key numbers */
-    .key-numbers {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin: -24px 0 48px;
-    }
-    .key-number {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 18px 16px;
-      border: 1px solid var(--line-soft);
-      background: rgba(0,0,0,0.3);
-      color: var(--muted);
-      text-decoration: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .key-number:hover { border-color: var(--green); box-shadow: 0 0 24px rgba(0,255,132,0.1); }
-    .key-number strong {
-      color: var(--green);
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 26px;
-      font-weight: 500;
-      line-height: 1.1;
-    }
-    .key-number span { font-size: 13px; line-height: 1.45; }
-    .key-number em { color: var(--dim); font-size: 12px; font-style: normal; margin-top: auto; }
-
-    /* Contents map */
-    .contents-map { margin-bottom: 24px; }
-    .contents-label, .chapter-kicker {
-      color: var(--green);
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-    .contents-grid {
-      border: 1px solid var(--line);
-      background: var(--panel);
-    }
-    .chapter-card {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-      gap: 8px 32px;
-      padding: 22px 24px;
-      border-top: 1px solid var(--line-soft);
-      transition: background 0.2s;
-    }
-    .chapter-card:first-child { border-top: 0; }
-    .chapter-card:hover { background: rgba(0,255,132,0.03); }
-    .chapter-card-title {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      color: var(--text);
-      font-size: 19px;
-      font-weight: 400;
-      text-decoration: none;
-    }
-    .chapter-card-title span {
-      color: var(--green);
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-    .chapter-card-title:hover { color: var(--green-2); }
-    .chapter-card p { grid-column: 1; font-size: 13px; line-height: 1.55; margin: 0; }
-    .chapter-card ol {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      list-style: none;
-      columns: 2;
-      column-gap: 20px;
-      align-self: center;
-    }
-    .chapter-card li { break-inside: avoid; }
-    .chapter-card li a {
-      display: flex;
-      gap: 10px;
-      padding: 4px 0;
-      color: var(--muted);
-      font-size: 13px;
-      text-decoration: none;
-    }
-    .chapter-card li a span { color: var(--dim); font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; padding-top: 2px; }
-    .chapter-card li a:hover { color: var(--green-2); }
-
-    /* Chapter dividers */
-    .chapter-head {
-      margin: 112px 0 56px;
-      padding-top: 32px;
-      border-top: 1px solid var(--line);
-      position: relative;
-    }
-    .chapter-head::before {
-      content: "";
-      position: absolute;
-      top: -1px; left: 0;
-      width: 72px; height: 3px;
-      background: var(--green);
-      box-shadow: 0 0 16px rgba(0,255,132,0.6);
-    }
-    h2.chapter-title {
-      font-size: clamp(32px, 5vw, 46px);
-      font-weight: 280;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-    }
-    .chapter-summary { font-size: 16px; max-width: 620px; }
     .chapter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     .chapter-chips a {
       border: 1px solid var(--line-soft);
@@ -719,109 +371,7 @@
     }
     .chapter-chips a:hover { border-color: var(--green); color: var(--green-2); }
 
-    /* Contents sidebar (desktop) and sheet (phone) */
-    .toc-sidebar h4 {
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 10px;
-      color: var(--green);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-bottom: 12px;
-    }
-    .toc-sidebar a {
-      display: flex;
-      gap: 8px;
-      font-size: 12.5px;
-      line-height: 1.4;
-      color: var(--dim);
-      text-decoration: none;
-      padding: 4px 0 4px 12px;
-      border-left: 2px solid transparent;
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .toc-sidebar a span { font-family: "SFMono-Regular", Consolas, monospace; font-size: 10.5px; padding-top: 1px; }
-    .toc-sidebar a:hover, .toc-sidebar a.active { color: var(--green-2); border-left-color: var(--green); }
-    .toc-group { margin-top: 14px; }
-    .toc-sidebar a.toc-chapter {
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding-left: 0;
-      border-left: 0;
-      margin-bottom: 2px;
-    }
-    .toc-group.current a.toc-chapter, .toc-sidebar a.toc-chapter:hover { color: var(--green); }
-    .toc-toggle { display: none; }
-
-    @media (min-width: 980px) {
-      .page-outer {
-        display: grid;
-        grid-template-columns: 210px minmax(0, 800px);
-        justify-content: center;
-        gap: 56px;
-        padding: 0 32px;
-      }
-      .toc-sidebar {
-        position: sticky;
-        top: 70px;
-        align-self: start;
-        max-height: calc(100vh - 86px);
-        overflow-y: auto;
-        padding: 64px 4px 40px 0;
-        scrollbar-width: thin;
-      }
-      .page-wrap { width: auto; min-width: 0; margin: 0; }
-    }
-
-    @media (max-width: 979px) {
-      .toc-sidebar {
-        position: fixed;
-        left: 0; right: 0; bottom: 0;
-        z-index: 60;
-        max-height: 72vh;
-        overflow-y: auto;
-        padding: 22px 24px 96px;
-        background: rgba(3,5,4,0.97);
-        border-top: 1px solid var(--line);
-        box-shadow: 0 -24px 60px rgba(0,0,0,0.6);
-        transform: translateY(105%);
-        transition: transform 0.25s ease;
-      }
-      .toc-sidebar.open { transform: none; }
-      .toc-sidebar a { font-size: 14px; padding: 7px 0 7px 12px; }
-      .toc-toggle {
-        display: block;
-        position: fixed;
-        right: 18px; bottom: 18px;
-        z-index: 70;
-        padding: 11px 18px;
-        border: 1px solid var(--green);
-        background: rgba(3,5,4,0.92);
-        color: var(--green);
-        font-family: "SFMono-Regular", Consolas, monospace;
-        font-size: 12px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        cursor: pointer;
-        box-shadow: 0 0 22px rgba(0,255,132,0.18);
-      }
-      .key-numbers { grid-template-columns: repeat(2, 1fr); }
-      .topbar nav a[href="#contents"] { display: none; }
-    }
-
     @media (max-width: 640px) {
-      .topbar { padding: 14px 16px; gap: 12px; }
-      .chapter-head { margin-top: 80px; }
-      .key-number strong { font-size: 22px; }
-      .chapter-card { grid-template-columns: 1fr; }
-      .chapter-card ol { grid-column: 1; grid-row: auto; margin-top: 8px; }
-      .topbar nav { gap: 14px; }
-      .topbar nav a { white-space: nowrap; font-size: 12.5px; }
-      .topbar .brand > span:last-child { display: none; }
-      .topbar .bar-pages { gap: 6px; padding-left: 0; border-left: 0; }
-      .bar-pages .page-btn { padding: 6px 9px; font-size: 12px; }
       .severity-table { display: block; overflow-x: auto; font-size: 13px; }
       .severity-table th, .severity-table td { padding: 10px; }
       .arch-diagram { grid-template-columns: 1fr; }
@@ -831,178 +381,40 @@
       .flow-arrow { width: auto; line-height: 26px; transform: rotate(90deg); }
     }
 
-    @media (max-width: 420px) {
-      .bar-pages .page-btn span { display: none; }
-    }
   </style>
 </head>
 <body>
-
-<div id="progress-bar"></div>
-
-<header class="topbar">
-  <a class="brand" href="index.html" aria-label="VoiceSafeKit home">
-    <span class="brand-mark" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
-    </span>
-    <span>VoiceSafeKit</span>
-  </a>
-  <nav class="bar-sections" aria-label="On this page">
-    <a href="#contents">Contents</a>
-  </nav>
-  <nav class="bar-pages" aria-label="Pages">
-    <a class="page-btn" href="index.html">Home <span aria-hidden="true">&rarr;</span></a>
-    <a class="page-btn current" href="paper.html" aria-current="page">Paper</a>
-    <a class="page-btn" href="progress.html">Progress <span aria-hidden="true">&rarr;</span></a>
-    <a class="page-btn" href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
-  </nav>
-</header>
-
-<div class="page-outer">
-  <aside class="toc-sidebar" id="toc" aria-label="Contents">
-    <h4>Contents</h4>
-    <a href="#abstract">Summary</a>
-    <div class="toc-group">
-      <a class="toc-chapter" href="#ch-problem">1 · The problem</a>
-      <a href="#problem"><span>01</span>The problem</a>
-    </div>
-    <div class="toc-group">
-      <a class="toc-chapter" href="#ch-how">2 · How it works</a>
-      <a href="#architecture"><span>02</span>Architecture</a>
-      <a href="#spoken-forms"><span>03</span>Spoken forms</a>
-      <a href="#detection"><span>04</span>Detection rules</a>
-      <a href="#detectors"><span>05</span>More detectors</a>
-      <a href="#confidence"><span>06</span>Confidence</a>
-      <a href="#conversations"><span>07</span>Conversations</a>
-      <a href="#false-alarms"><span>08</span>False alarms</a>
-      <a href="#placeholders"><span>09</span>Placeholders</a>
-    </div>
-    <div class="toc-group">
-      <a class="toc-chapter" href="#ch-use">3 · Use it</a>
-      <a href="#integrations"><span>10</span>Integrations</a>
-      <a href="#browser-speech"><span>11</span>Speech in the browser</a>
-      <a href="#stack"><span>12</span>Tech stack</a>
-    </div>
-    <div class="toc-group">
-      <a class="toc-chapter" href="#ch-results">4 · Results</a>
-      <a href="#benchmark"><span>13</span>SpokenPII benchmark</a>
-      <a href="#real-calls"><span>14</span>Real phone calls</a>
-      <a href="#everyday"><span>15</span>Everyday wording</a>
-    </div>
-    <div class="toc-group">
-      <a class="toc-chapter" href="#ch-limits">5 · Limits and next</a>
-      <a href="#decisions"><span>16</span>Design decisions</a>
-      <a href="#limitations"><span>17</span>Limitations</a>
-      <a href="#next"><span>18</span>What comes next</a>
-      <a href="#closing"><span>19</span>Closing</a>
-    </div>
-  </aside>
-  <button class="toc-toggle" type="button" aria-controls="toc" aria-expanded="false">Contents</button>
-
-  <div class="page-wrap">
-
-    <!-- Paper header -->
-    <div class="paper-header">
-      <p class="paper-label">Technical paper &middot; v0.7.1</p>
-      <h1 class="paper-title">How <em>VoiceSafeKit</em> works</h1>
-      <p class="paper-intro">
-        Speech-to-text writes what people say, not what they mean. This paper explains how VoiceSafeKit reads personal data in that spoken form and keeps it away from the language model behind a voice assistant.
-      </p>
-      <div class="paper-meta">
-        <span><span class="meta-dot"></span>Mohamad Kanso</span>
-        <span><span class="meta-dot"></span>December 2026</span>
-        <span><span class="meta-dot"></span>Spoken PII, Privacy and Voice Agents</span>
-      </div>
-    </div>
-
-    <!-- Key numbers -->
-    <div class="key-numbers" aria-label="Key numbers">
-      <a class="key-number" href="#real-calls"><strong>93%</strong><span>of details caught on 723 real phone calls</span><em>Presidio 47%</em></a>
-      <a class="key-number" href="#everyday"><strong>84%</strong><span>of everyday sentences caught</span><em>Presidio 65%</em></a>
-      <a class="key-number" href="#real-calls"><strong>1.6%</strong><span>false alarms on real calls</span><em>Presidio 15.5%</em></a>
-      <a class="key-number" href="#benchmark"><strong>&lt;0.1 ms</strong><span>per check, with no dependencies</span><em>Runs on your own machine</em></a>
-    </div>
-
-    <!-- Abstract -->
-    <div class="abstract-box section" id="abstract">
-      <span class="abstract-label">Summary</span>
-      <p>
-        Speech-to-text engines write what people say. A card number arrives as "four two four two four two&hellip;", an email as "alex dot rivera at gmail dot com" and a phone number as "oh seven seven double oh&hellip;". Text-only PII tools, regex filters and NER models alike, are built for written text and pass all three straight to the model. VoiceSafeKit sits between speech-to-text and the language model. It rewrites spoken forms into written ones, checks the written form and maps every finding back to the words that were said. On a live call it also listens to the agent, so a detail given in pieces ("5 6 1." &hellip; "9 1 6.") is caught once it has been asked for. Version 0.7.1 is a Python library with no runtime dependencies, a browser app that transcribes on the user's device and drop-ins for Pipecat, LiveKit Agents, Open WebUI and LiteLLM. On 723 real phone calls it protects 93% of the details callers gave with 1.6% false alarms; Microsoft Presidio protects 47% with 15.5%. On 138 everyday sentences it protects 84% with no false alarms, against 65% with 13 of 30. This paper explains the problem, the design, how it was measured and where it still fails.
-      </p>
-    </div>
-
-    <!-- Contents map -->
-    <nav class="contents-map section" id="contents" aria-label="Contents">
-      <p class="contents-label">Contents</p>
-      <div class="contents-grid">
-        <article class="chapter-card">
-          <a class="chapter-card-title" href="#ch-problem"><span>Chapter 1</span>The problem</a>
-          <p>Speech to text writes numbers as words. Text filters miss them.</p>
-          <ol>
-            <li><a href="#problem"><span>01</span>The problem</a></li>
-          </ol>
-        </article>
-        <article class="chapter-card">
-          <a class="chapter-card-title" href="#ch-how"><span>Chapter 2</span>How it works</a>
-          <p>Rewrite speech into written form, check it, then swap each detail for a placeholder.</p>
-          <ol>
-            <li><a href="#architecture"><span>02</span>Architecture</a></li>
-            <li><a href="#spoken-forms"><span>03</span>Spoken forms</a></li>
-            <li><a href="#detection"><span>04</span>Detection rules</a></li>
-            <li><a href="#detectors"><span>05</span>More detectors</a></li>
-            <li><a href="#confidence"><span>06</span>Confidence</a></li>
-            <li><a href="#conversations"><span>07</span>Conversations</a></li>
-            <li><a href="#false-alarms"><span>08</span>False alarms</a></li>
-            <li><a href="#placeholders"><span>09</span>Placeholders</a></li>
-          </ol>
-        </article>
-        <article class="chapter-card">
-          <a class="chapter-card-title" href="#ch-use"><span>Chapter 3</span>Use it</a>
-          <p>Drop it into Pipecat, LiveKit, Open WebUI or LiteLLM. Or try it in the browser.</p>
-          <ol>
-            <li><a href="#integrations"><span>10</span>Integrations</a></li>
-            <li><a href="#browser-speech"><span>11</span>Speech in the browser</a></li>
-            <li><a href="#stack"><span>12</span>Tech stack</a></li>
-          </ol>
-        </article>
-        <article class="chapter-card">
-          <a class="chapter-card-title" href="#ch-results"><span>Chapter 4</span>Results</a>
-          <p>Tested on computer voices, 723 real phone calls and everyday sentences.</p>
-          <ol>
-            <li><a href="#benchmark"><span>13</span>SpokenPII benchmark</a></li>
-            <li><a href="#real-calls"><span>14</span>Real phone calls</a></li>
-            <li><a href="#everyday"><span>15</span>Everyday wording</a></li>
-          </ol>
-        </article>
-        <article class="chapter-card">
-          <a class="chapter-card-title" href="#ch-limits"><span>Chapter 5</span>Limits and next</a>
-          <p>What it still misses and where it goes next.</p>
-          <ol>
-            <li><a href="#decisions"><span>16</span>Design decisions</a></li>
-            <li><a href="#limitations"><span>17</span>Limitations</a></li>
-            <li><a href="#next"><span>18</span>What comes next</a></li>
-            <li><a href="#closing"><span>19</span>Closing</a></li>
-          </ol>
-        </article>
-      </div>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>VoiceSafeKit</a>
+    <nav aria-label="Main">
+      <a href="index.html#demo">Demo</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </nav>
+  </header>
 
-    <!-- Chapter 1: The problem -->
-    <header class="chapter-head section" id="ch-problem">
-      <h2 class="chapter-title">The problem</h2>
-      <p class="chapter-summary">Speech to text writes numbers as words. Text filters miss them.</p>
-      <p class="chapter-chips"><a href="#problem">The problem</a></p>
-    </header>
+  <main class="reader paper">
+    <div class="intro" id="abstract">
+      <div>
+        <h1>How VoiceSafeKit works<span>.</span></h1>
+        <p>VoiceSafeKit reads “four two” as 42, checks for private details and masks the
+          original words. A Python session can use the agent’s question to recognise short replies.</p>
+        <p class="byline">Mohamad Kanso · December 2026 · This paper covers v0.7.1.
+          <a href="progress.html#results">Latest results</a></p>
+      </div>
+    </div>
 
+    <div id="contents">
+    <details id="ch-problem">
+      <summary>Why spoken details get missed</summary>
     <div class="section" id="problem">
       <span class="anchor-alias" id="s1" aria-hidden="true"></span>
       <p class="section-num">01 · The problem</p>
       <h2 class="section-title">Voice assistants and the data they leak<a class="heading-link" href="#problem" aria-label="Link to this section">#</a></h2>
       <p>
-        Voice assistants are becoming more capable because they can now pass what a user says directly to a large language model. That creates a real risk. When someone speaks to an assistant, they often include private details without thinking: a card number to pay for something, an email address for a receipt, a one-time code a "bank" asked them to read out. The assistant transcribes all of it and sends it upstream.
+        When someone pays by phone, they might read out a card number or give an email address for a receipt. A voice assistant can send both to a language model as part of the transcript.
       </p>
       <p>
-        There is usually nothing in between and the tools that do exist were built for a different kind of text. PII filters look for <code style="color: var(--green-2); font-size: 13px;">4242 4242 4242 4242</code> and <code style="color: var(--green-2); font-size: 13px;">alex.rivera@gmail.com</code>. Speech-to-text engines often write something else:
+        Filters that look for digits or an @ sign can miss the same details written as words.
       </p>
 
       <div class="code-block">
@@ -1044,15 +456,11 @@
         </p>
       </div>
     </div>
+    </details>
 
-
-    <!-- Chapter 2: How it works -->
-    <header class="chapter-head section" id="ch-how">
-      <h2 class="chapter-title">How it works</h2>
-      <p class="chapter-summary">Rewrite speech into written form, check it, then swap each detail for a placeholder.</p>
+    <details id="ch-how">
+      <summary>How detection works</summary>
       <p class="chapter-chips"><a href="#architecture">Architecture</a> <a href="#spoken-forms">Spoken forms</a> <a href="#detection">Detection rules</a> <a href="#detectors">More detectors</a> <a href="#confidence">Confidence</a> <a href="#conversations">Conversations</a> <a href="#false-alarms">False alarms</a> <a href="#placeholders">Placeholders</a></p>
-    </header>
-
     <div class="section" id="architecture">
       <span class="anchor-alias" id="s2" aria-hidden="true"></span>
       <p class="section-num">02 · Architecture</p>
@@ -1720,15 +1128,11 @@
         The restored value is the form the user first used. Because the first mention was spoken, the TTS voice says "alex dot rivera at gmail dot com" rather than trying to pronounce an @ sign.
       </p>
     </div>
+    </details>
 
-
-    <!-- Chapter 3: Use it -->
-    <header class="chapter-head section" id="ch-use">
-      <h2 class="chapter-title">Use it</h2>
-      <p class="chapter-summary">Drop it into Pipecat, LiveKit, Open WebUI or LiteLLM. Or try it in the browser.</p>
+    <details id="ch-use">
+      <summary>Connecting a voice assistant</summary>
       <p class="chapter-chips"><a href="#integrations">Integrations</a> <a href="#browser-speech">Speech in the browser</a> <a href="#stack">Tech stack</a></p>
-    </header>
-
     <div class="section" id="integrations">
       <span class="anchor-alias" id="s15" aria-hidden="true"></span>
       <p class="section-num">10 · Integrations</p>
@@ -1932,15 +1336,11 @@
         </p>
       </div>
     </div>
+    </details>
 
-
-    <!-- Chapter 4: Results -->
-    <header class="chapter-head section" id="ch-results">
-      <h2 class="chapter-title">Results</h2>
-      <p class="chapter-summary">Tested on computer voices, 723 real phone calls and everyday sentences.</p>
+    <details id="ch-results">
+      <summary>Test results for 0.7.1</summary>
       <p class="chapter-chips"><a href="#benchmark">SpokenPII benchmark</a> <a href="#real-calls">Real phone calls</a> <a href="#everyday">Everyday wording</a></p>
-    </header>
-
     <div class="section" id="benchmark">
       <span class="anchor-alias" id="s16" aria-hidden="true"></span>
       <p class="section-num">13 · SpokenPII benchmark</p>
@@ -2169,15 +1569,11 @@
         <pre class="code"><span class="n">python benchmarks/everyday.py --presidio</span></pre>
       </div>
     </div>
+    </details>
 
-
-    <!-- Chapter 5: Limits and next -->
-    <header class="chapter-head section" id="ch-limits">
-      <h2 class="chapter-title">Limits and next</h2>
-      <p class="chapter-summary">What it still misses and where it goes next.</p>
+    <details id="ch-limits">
+      <summary>Limits and design choices</summary>
       <p class="chapter-chips"><a href="#decisions">Design decisions</a> <a href="#limitations">Limitations</a> <a href="#next">What comes next</a> <a href="#closing">Closing</a></p>
-    </header>
-
     <div class="section" id="decisions">
       <span class="anchor-alias" id="s6" aria-hidden="true"></span>
       <p class="section-num">16 · Design decisions</p>
@@ -2285,34 +1681,25 @@
 
       <div class="callout" style="margin-top: 28px;">
         <span class="callout-icon">Try it</span>
-        <p>The live application is at <a href="https://mohamadkanso.github.io/VoiceSafeKit/" target="_blank">mohamadkanso.github.io/VoiceSafeKit</a>: say a card number out loud and watch it disappear. The full source, the benchmark and the Pipecat and LiveKit examples are on <a href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank">GitHub</a> and the library installs with <code>pip install voicesafekit</code>.</p>
+        <p>Open <a href="https://mohamadkanso.github.io/VoiceSafeKit/" target="_blank">mohamadkanso.github.io/VoiceSafeKit</a> and try a sample with fictional details. The full source, the benchmark and the Pipecat and LiveKit examples are on <a href="https://github.com/MohamadKanso/VoiceSafeKit" target="_blank">GitHub</a> and the library installs with <code>pip install voicesafekit</code>.</p>
       </div>
     </div>
+    </details>
 
+    </div>
+  </main>
 
-    <footer class="paper-footer">
-      <span>VoiceSafeKit, Mohamad Kanso, updated December 2026</span>
-      <div style="display:flex; gap: 20px;">
-        <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub</a>
-        <a href="progress.html">Progress</a>
-        <a href="index.html#demo">Live app</a>
-        <a href="index.html">Back to home</a>
-      </div>
-    </footer>
-
-  </div><!-- end page-wrap -->
-
-
-</div><!-- end page-outer -->
-
+  <footer id="learn">
+    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.8.3</a>
+    <nav aria-label="Project">
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">Benchmarks</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/tree/main/examples">Docs</a>
+      <a href="progress.html">Progress</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report a miss</a>
+    </nav>
+  </footer>
+  <script src="sections.js?v=editor1"></script>
 <script>
-  // Scroll progress bar
-  window.addEventListener("scroll", () => {
-    const total = document.documentElement.scrollHeight - window.innerHeight;
-    document.getElementById("progress-bar").style.width =
-      Math.round((window.scrollY / total) * 100) + "%";
-  });
-
   // Animate score bars when they come into view
   const barObserver = new IntersectionObserver(
     (entries) => entries.forEach((e) => {
@@ -2326,52 +1713,17 @@
   );
   document.querySelectorAll(".score-demo-card").forEach((c) => barObserver.observe(c));
 
-  // Contents: highlight where you are, in the sidebar and its chapter
-  const toc = document.getElementById("toc");
-  const tocLinks = [...toc.querySelectorAll("a[href^='#']")];
-  const tocTargets = tocLinks
-    .map((a) => document.getElementById(a.getAttribute("href").slice(1)))
-    .filter(Boolean);
-  function markCurrent() {
-    let current = tocTargets[0];
-    for (const t of tocTargets) if (t.getBoundingClientRect().top <= 140) current = t;
-    let activeLink = null;
-    tocLinks.forEach((a) => {
-      const on = a.getAttribute("href") === "#" + current.id;
-      a.classList.toggle("active", on);
-      if (on) activeLink = a;
-    });
-    toc.querySelectorAll(".toc-group").forEach((g) =>
-      g.classList.toggle("current", !!activeLink && g.contains(activeLink)));
-    if (activeLink && toc.scrollHeight > toc.clientHeight) {
-      const top = activeLink.offsetTop, bottom = top + activeLink.offsetHeight;
-      if (top < toc.scrollTop + 40 || bottom > toc.scrollTop + toc.clientHeight - 40)
-        toc.scrollTop = top - toc.clientHeight / 2;
-    }
-  }
-  window.addEventListener("scroll", markCurrent, { passive: true });
-  window.addEventListener("hashchange", markCurrent);
-  markCurrent();
-
-  // Phones: the contents open as a sheet from the Contents button
-  const tocToggle = document.querySelector(".toc-toggle");
-  function setTocOpen(open) {
-    toc.classList.toggle("open", open);
-    tocToggle.setAttribute("aria-expanded", String(open));
-    tocToggle.textContent = open ? "Close" : "Contents";
-  }
-  tocToggle.addEventListener("click", () => setTocOpen(!toc.classList.contains("open")));
-  toc.addEventListener("click", (e) => { if (e.target.closest("a")) setTocOpen(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setTocOpen(false); });
-
   // Copy button
-  function copyCode(btn) {
+  async function copyCode(btn) {
     const code = btn.closest(".code-block").querySelector("pre.code").textContent;
-    navigator.clipboard.writeText(code).then(() => {
+    try {
+      await navigator.clipboard.writeText(code);
       btn.textContent = "Copied";
       btn.classList.add("copied");
-      setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1800);
-    });
+    } catch {
+      btn.textContent = "Select code to copy";
+    }
+    setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1800);
   }
 </script>
 

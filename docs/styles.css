@@ -247,8 +247,14 @@ mark { background: #023321; color: var(--accent); }
   .toolbar button .icon { display: none; }
 }
 @media (max-width: 440px) {
+  .topbar nav { gap: 12px; }
+  .topbar .arrow { display: none; }
   .toolbar button { font-size: 14px; }
   .install { justify-content: center; }
+}
+@media (max-width: 380px) {
+  .topbar { gap: 8px; }
+  .topbar nav { gap: 9px; font-size: 13px; }
 }
 @media (max-width: 365px) {
   .topbar, nav, .status-bar, .status-bar > div, .pane-head, .toolbar, #optionsToggle { gap: 8px; }
@@ -257,6 +263,11 @@ mark { background: #023321; color: var(--accent); }
   .pane-head .primary { padding: 0 8px; }
   #decision { padding-right: 8px; }
   #safeTranscript { height: 128px; }
+}
+
+@media (max-width: 355px) {
+  .brand { font-size: 16px; gap: 6px; }
+  .topbar nav { font-size: 12px; gap: 7px; }
 }
 
 /* Short release notes and the technical paper */

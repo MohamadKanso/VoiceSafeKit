@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoiceSafeKit Benchmarks</title>
+  <meta name="description" content="Compare VoiceSafeKit, Microsoft Presidio and scrubadub on the same call transcripts.">
+  <link rel="canonical" href="https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VoiceSafeKit">
+  <meta property="og:url" content="https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html">
+  <meta property="og:title" content="VoiceSafeKit Benchmarks">
+  <meta property="og:description" content="Compare VoiceSafeKit, Microsoft Presidio and scrubadub on the same call transcripts.">
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030504'/%3E%3Cpath d='M7 8h18v16H7z' fill='none' stroke='%2300ff84' stroke-width='2'/%3E%3Cpath d='M11 18c3 3 7 3 10 0' fill='none' stroke='%23f6fff9' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E"
+  >
+  <link rel="stylesheet" href="styles.css?v=bench1">
+  <link rel="stylesheet" href="benchmarks.css?v=1">
+</head>
+<body id="top">
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>VoiceSafeKit</a>
+    <nav aria-label="Main">
+      <a href="index.html#demo">Demo</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/tree/main/examples">Docs</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit">GitHub <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Benchmarks<span>.</span></h1>
+        <p>We tested three tools on the same 1,000 SpokenWOZ call transcripts.</p>
+      </div>
+      <div class="controls">
+        <select id="category" aria-label="Type of private detail" hidden>
+          <option value="hidden" data-total="2220">All details</option>
+          <option value="name" data-total="830">Names</option>
+          <option value="phonenumber" data-total="458">Phone numbers</option>
+          <option value="idnumber" data-total="804">ID numbers</option>
+          <option value="email" data-total="88">Emails</option>
+          <option value="platenumber" data-total="40">Number plates</option>
+        </select>
+        <a href="benchmarks.csv" download="voicesafekit-spokenwoz.csv">CSV <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+      </div>
+    </div>
+
+    <div class="comparison">
+      <figure hidden aria-label="Details hidden versus false alarms" aria-describedby="scope">
+        <div class="axes">
+          <strong>Details hidden ↑</strong>
+          <span>↖ Better</span>
+        </div>
+        <output id="readout" hidden></output>
+        <div id="plot"></div>
+        <figcaption>← Fewer false alarms <span>Log scale</span></figcaption>
+      </figure>
+
+      <div class="results">
+        <table id="results" data-ordinary="13906">
+          <caption class="sr-only">Redaction results by tool and input</caption>
+          <thead>
+            <tr><th scope="col">One reply</th><th scope="col">Hidden</th><th scope="col">False alarms</th></tr>
+          </thead>
+          <tbody>
+            <tr class="presidio" data-label="Presidio" data-alarms="2151" data-hidden="1034"
+                data-name="362" data-phonenumber="223" data-idnumber="431" data-email="10" data-platenumber="8">
+              <th scope="row">Microsoft Presidio<small>2.2.366</small></th>
+              <td>46.6%<small>1,034 / 2,220</small></td>
+              <td>15.47%<small>2,151 / 13,906</small></td>
+            </tr>
+            <tr class="single" data-label="VoiceSafeKit" data-alarms="49" data-hidden="413"
+                data-name="274" data-phonenumber="58" data-idnumber="75" data-email="6" data-platenumber="0">
+              <th scope="row">VoiceSafeKit<small>0.8.3</small></th>
+              <td>18.6%<small>413 / 2,220</small></td>
+              <td>0.35%<small>49 / 13,906</small></td>
+            </tr>
+            <tr class="scrub" data-label="scrubadub" data-alarms="2" data-hidden="6"
+                data-name="0" data-phonenumber="4" data-idnumber="1" data-email="1" data-platenumber="0">
+              <th scope="row">scrubadub<small>2.0.1</small></th>
+              <td>0.3%<small>6 / 2,220</small></td>
+              <td>0.014%<small>2 / 13,906</small></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr><th colspan="3" scope="rowgroup">With call history</th></tr>
+            <tr class="session" data-label="VoiceSafeKit session" data-alarms="199" data-hidden="2147"
+                data-name="786" data-phonenumber="451" data-idnumber="791" data-email="80" data-platenumber="39">
+              <th scope="row">VoiceSafeKit<small>0.8.3</small></th>
+              <td>96.7%<small>2,147 / 2,220</small></td>
+              <td>1.43%<small>199 / 13,906</small></td>
+            </tr>
+          </tbody>
+        </table>
+        <p id="scope">Only the Python session sees earlier questions and replies. The browser checks a single transcript.</p>
+      </div>
+    </div>
+    <div class="reader methods">
+      <details id="method">
+        <summary>How we scored the calls</summary>
+        <p>People made real calls using fictional details. We used the automatic transcripts supplied by
+          <a href="https://spokenwoz.github.io/">SpokenWOZ</a>. Of 1,000 calls, 723 had at least one detail we could score.</p>
+        <p><strong>Hidden</strong> counts how often the scorer could no longer find a labelled detail or a recognisable fragment.
+          One number split across three replies can count three times. We skip details the scorer could not find before redaction.</p>
+        <p><strong>False alarms</strong> count ordinary replies where the tool changed any text. This can include valid redactions outside the five categories.
+          All filters use the same 13,906 ordinary replies. Each step on the horizontal axis multiplies the rate by ten.</p>
+        <p>These results measure text redaction. They do not measure speech recognition or audio masking.
+          The session can use earlier turns, so compare the first three rows for equal input.</p>
+        <p class="sources"><a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/COMPARISON.md">Settings and code</a>
+          <a href="https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md">Recording tests</a></p>
+      </details>
+    </div>
+  </main>
+
+  <footer id="learn">
+    <a href="https://pypi.org/project/voicesafekit/">VoiceSafeKit v0.8.3</a>
+    <nav aria-label="Project">
+      <a href="index.html#demo">Demo</a>
+      <a href="paper.html">Paper</a>
+      <a href="progress.html">Progress</a>
+      <a href="https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml">Report a miss</a>
+    </nav>
+  </footer>
+  <script src="benchmarks.js?v=1"></script>
+  <script src="sections.js?v=editor1"></script>
+</body>
+</html>

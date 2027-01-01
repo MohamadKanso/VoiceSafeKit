@@ -1,0 +1,160 @@
+.controls, .axes, .sources { display: flex; align-items: center; gap: 20px; }
+.controls { flex: none; font-size: 15px; }
+.controls a { min-height: 42px; color: var(--accent); }
+.controls select {
+  min-height: 42px;
+  appearance: none;
+  padding: 9px 36px 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%23b3c1ba' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  cursor: pointer;
+}
+.comparison { background: var(--surface); border: 1px solid var(--line); }
+.comparison:has(figure:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(420px, 1fr);
+}
+.presidio { --series: #90bfff; }
+.single { --series: #68e9db; }
+.scrub { --series: #f7bd77; }
+.session { --series: var(--accent); }
+
+/* The axes stay fixed when switching detail type. */
+figure {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 22px 28px;
+  border-right: 1px solid var(--line);
+  font-size: 15px;
+}
+.axes { justify-content: space-between; }
+.axes, #readout { min-height: 24px; }
+#readout { display: block; font-variant-numeric: tabular-nums; }
+.axes span, figcaption span { color: var(--muted); font-size: 13px; }
+figcaption { text-align: center; }
+figcaption span { margin-left: 8px; }
+#plot {
+  position: relative;
+  margin: 30px 6px 38px 46px;
+  flex: 1;
+  min-height: 280px;
+  font: 12px var(--mono);
+  color: var(--muted);
+  border-right: 1px solid var(--subtle);
+}
+.tick { position: absolute; }
+.tick span { position: absolute; }
+.tick.x { height: 100%; border-left: 1px dashed var(--subtle); }
+.tick.x span { top: calc(100% + 10px); transform: translateX(-50%); }
+.tick.y { width: 100%; border-top: 1px solid var(--subtle); }
+.tick.y span { right: calc(100% + 10px); transform: translateY(-50%); }
+.tick.y.origin { border-top-color: var(--line); }
+.tick.x.origin { border-left: 1px solid var(--line); }
+
+.point {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--y);
+  width: 0;
+  height: 0;
+  color: var(--series);
+}
+.point button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  min-height: 32px;
+  justify-content: center;
+  border-radius: 50%;
+  color: inherit;
+  font: 550 14px system-ui, sans-serif;
+}
+.point button::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 12%, transparent);
+}
+.session button::before { outline: 1px solid currentColor; outline-offset: 4px; }
+.point button span {
+  position: absolute;
+  left: 100%;
+  white-space: nowrap;
+  text-shadow: 0 0 5px var(--bg), 0 0 3px var(--bg);
+}
+.point:is(.presidio, .session) button span { left: auto; right: 100%; }
+#plot[data-category="email"] .presidio button span { transform: translateY(-16px); }
+.point.active { z-index: 1; }
+.point.active button { color: var(--text); }
+.point.active button::before { background: var(--series); outline: 2px solid white; outline-offset: 4px; }
+#guide {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border: dashed currentColor;
+  border-width: 1px 1px 0 0;
+  opacity: .7;
+  pointer-events: none;
+}
+
+.results { padding: 10px var(--pad) 18px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 11px 0; border-bottom: 1px solid var(--subtle); text-align: right; }
+th { font-weight: 550; }
+th:first-child { text-align: left; }
+thead th, th[colspan] { color: var(--muted); font-size: 14px; border-color: var(--line); }
+th[colspan] { padding-top: 18px; }
+th[scope="row"] { position: relative; padding-left: 19px; }
+th[scope="row"]::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--series);
+}
+td + td { padding-left: 12px; }
+td { font: 550 17px/1.35 var(--mono); }
+small { display: block; margin-top: 2px; color: var(--muted); font: 12px/1.4 var(--mono); }
+tr.active { background: color-mix(in srgb, var(--series) 7%, transparent); }
+tr.active td { color: var(--series); }
+#scope { margin-top: 14px; color: var(--muted); font-size: 14px; }
+.reader.methods { max-width: none; margin-top: 28px; }
+.methods p { max-width: 75ch; margin-bottom: 14px; color: var(--muted); }
+.methods .sources { flex-wrap: wrap; }
+@media (max-width: 960px) {
+  .comparison:has(figure:not([hidden])) { grid-template-columns: 1fr; }
+  figure { border-right: none; border-bottom: 1px solid var(--line); }
+  .intro { align-items: start; flex-direction: column; }
+  .controls { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 580px) {
+  figure { padding: 16px var(--pad); font-size: 14px; }
+  #plot { font-size: 11px; margin: 26px 9px 34px 38px; min-height: 240px; }
+  .point button { font-size: 12px; }
+  .point.session button span { right: 50%; transform: translate(50%, 25px); }
+  table, #scope { font-size: 14px; }
+  thead th, th[colspan] { font-size: 13px; }
+  td { font-size: 15px; }
+  small { font-size: 11px; }
+  th[scope="row"] { padding-left: 15px; }
+  .reader.methods { margin-top: 18px; }
+}
+@media (max-width: 425px) {
+  td small { word-spacing: -.22em; }
+}
+@media (max-width: 375px) {
+  table, thead th, th[colspan] { font-size: 12px; }
+  small { font-size: 10px; }
+  th[scope="row"] { max-width: 100px; }
+  th[scope="row"]::before { top: 16px; }
+  .point.scrub button span { left: 12px; transform: translateY(-22px); }
+  #readout { font-size: 13px; }
+}

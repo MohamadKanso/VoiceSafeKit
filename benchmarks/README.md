@@ -1,5 +1,7 @@
 # SpokenPII
 
+[Compare three tools on call transcripts](https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html) · [Reproduce the comparison](COMPARISON.md)
+
 [0.8.3 recording tests](RESULTS-0.8.3.md) cover the 12 previous misses, two
 new batches of human calls, recognition of both speakers and a separate
 [split-number test](speech_commands.py) built from recorded digits.

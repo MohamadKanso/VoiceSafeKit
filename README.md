@@ -32,4 +32,4 @@ On transcripts from 723 SpokenWOZ calls, the Python session masked **2,147 of 2,
 scored details (96.7%). It missed 73. The browser checks one transcript at a time.
 Review the text and listen to edited audio before sharing.
 
-[How we tested](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/benchmarks/RESULTS-0.8.3.md) · [Report a miss with fake data](https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml) · [Changelog](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/CHANGELOG.md) · [MIT licence](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/LICENSE)
+[Benchmarks](https://mohamadkanso.github.io/VoiceSafeKit/benchmarks.html) · [Report a miss with fake data](https://github.com/MohamadKanso/VoiceSafeKit/issues/new?template=missed_spoken_pii.yml) · [Changelog](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/CHANGELOG.md) · [MIT licence](https://github.com/MohamadKanso/VoiceSafeKit/blob/main/LICENSE)
